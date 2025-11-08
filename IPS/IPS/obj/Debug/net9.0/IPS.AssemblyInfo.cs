@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IPS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ce9de278fde692931d0f8b6ab31a1c615ddfe769")]
 [assembly: System.Reflection.AssemblyProductAttribute("IPS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IPS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

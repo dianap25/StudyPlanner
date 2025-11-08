@@ -8095,11 +8095,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/IPS/IPS/IPS.csproj",
+      "projectUniqueName": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/IPS.csproj",
       "projectName": "IPS",
-      "projectPath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/IPS/IPS/IPS.csproj",
+      "projectPath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/IPS.csproj",
       "packagesPath": "/Users/dianapelin/.nuget/packages/",
-      "outputPath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/IPS/IPS/obj/",
+      "outputPath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/dianapelin/.nuget/NuGet/NuGet.Config"

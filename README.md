@@ -3,20 +3,31 @@
 
 
 # Project launch
+
+# Backend
 cd IPS
+#
 dotnet build
+#
 dotnet run
 
 # Home page
-http://localhost:5283/
+https://localhost:5001/
 
-# Login
-http://localhost:5283/Identity/Account/Login
 
-# Registration
-http://localhost:5283/Identity/Account/Register
+# Frontend
+cd frontend
+#
+npm run dev
+#
+http://localhost:5173
 
 
 # Database
 
 Server: 144.24.192.175,1433
+# Connection info: appsettings.json -> back
+
+# Example
+## Controllers/TestControllers + Models/Products -> Back
+## src/App.tsx -> Front

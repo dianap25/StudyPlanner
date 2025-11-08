@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ZTSwFBHKwK0=",
+  "dgSpecHash": "ttppPAdK/I8=",
   "success": true,
-  "projectFilePath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/IPS/IPS/IPS.csproj",
+  "projectFilePath": "/Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/IPS.csproj",
   "expectedPackageFiles": [
     "/Users/dianapelin/.nuget/packages/azure.core/1.38.0/azure.core.1.38.0.nupkg.sha512",
     "/Users/dianapelin/.nuget/packages/azure.identity/1.11.4/azure.identity.1.11.4.nupkg.sha512",
