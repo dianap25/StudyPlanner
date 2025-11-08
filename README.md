@@ -11,7 +11,8 @@ dotnet build
 #
 dotnet run
 
-# Home page
+#
+Home page (Back)
 https://localhost:5001/
 
 
@@ -26,8 +27,11 @@ http://localhost:5173
 # Database
 
 Server: 144.24.192.175,1433
-# Connection info: appsettings.json -> back
+#
+Connection info: appsettings.json -> back
 
 # Example
-## Controllers/TestControllers + Models/Products -> Back
-## src/App.tsx -> Front
+##
+Controllers/TestControllers + Models/Products -> Back
+##
+src/App.tsx -> Front
