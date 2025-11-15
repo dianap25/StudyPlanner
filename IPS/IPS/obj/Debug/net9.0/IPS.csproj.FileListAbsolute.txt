@@ -816,3 +816,4 @@
 /Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/obj/Debug/net9.0/IPS.pdb
 /Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/obj/Debug/net9.0/IPS.genruntimeconfig.cache
 /Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/obj/Debug/net9.0/ref/IPS.dll
+/Users/dianapelin/Documents/PW/PW sem5/PZSP/pzsp-ips/IPS/IPS/bin/Debug/net9.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll
