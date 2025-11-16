@@ -70,7 +70,7 @@ export default function RegisterPage() {
                 </form>
 
                 <p className="auth-footer">
-                    Already have account? <Link to="/">Login</Link>
+                    Already have an account? <Link to="/">Login</Link>
                 </p>
             </div>
         </div>
