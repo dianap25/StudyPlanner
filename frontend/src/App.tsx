@@ -1,31 +1,15 @@
-import { useEffect, useState } from 'react';
-import { api } from './api';
-
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-}
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
-  const [products, setProducts] = useState<Product[]>([]);
-
-  useEffect(() => {
-    api.get<{ id: number; name: string; price: number }[]>('/products')
-      .then(({ data }) => setProducts(data))
-      .catch((e) => console.error('API error:', e));
-  }, []);
-
-
   return (
-    <main style={{ padding: 20 }}>
-      <h1>Products</h1>
-      <ul>
-        {products.map(p => (
-          <li key={p.id}>{p.name} — {p.price} zł</li>
-        ))}
-      </ul>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
