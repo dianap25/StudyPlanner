@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AutoMapper;
 using IPS.Data;
 using IPS.Dtos;
 using IPS.Models;
@@ -13,26 +14,30 @@ namespace IPS.Controllers;
 public class SchedulesController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private readonly IMapper _mapper;
 
-    public SchedulesController(ApplicationDbContext context)
+    public SchedulesController(ApplicationDbContext context, IMapper mapper)
     {
         _context = context;
+        _mapper = mapper;
     }
 
     [Authorize]
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Schedule>>> GetSchedules()
+    public async Task<ActionResult<IEnumerable<ScheduleDetails>>> GetSchedules()
     {
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         List<Schedule> schedules = await _context.Schedules
                     .Where(s => s.UserId == currentUserId)
                     .ToListAsync();
-        return Ok(schedules);
+
+        var response = _mapper.Map<List<ScheduleDetails>>(schedules);
+        return Ok(response);
     }
 
     [Authorize]
     [HttpGet("{id}")]
-    public async Task<ActionResult<Schedule>> getScheduleById(int id)
+    public async Task<ActionResult<ScheduleDetails>> getScheduleById(int id)
     {
         var schedule = await _context.Schedules.FindAsync(id);
         if (schedule == null)
@@ -46,32 +51,30 @@ public class SchedulesController : ControllerBase
             return Unauthorized();
         }
 
-        return Ok(schedule);
+        var response = _mapper.Map<ScheduleDetails>(schedule);
+        return Ok(response);
     }
 
     [Authorize]
     [HttpPost]
-    public async Task<ActionResult<Schedule>> CreateSchedule(ScheduleInput schedule)
+    public async Task<ActionResult<ScheduleDetails>> CreateSchedule(ScheduleInput schedule)
     {
         var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var newSchedule = new Schedule
-        {
-            Name = schedule.Name,
-            SemesterNumber = schedule.SemesterNumber,
-            DateCreated = DateTime.Now,
-            UserId = currentUserId
-        };
+        var newSchedule = _mapper.Map<Schedule>(schedule);
+        newSchedule.UserId = currentUserId;
+        newSchedule.DateCreated = DateTime.Now;
 
         _context.Schedules.Add(newSchedule);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(getScheduleById), new {id = newSchedule.Id}, newSchedule);
+        var response = _mapper.Map<ScheduleDetails>(newSchedule);
+        return CreatedAtAction(nameof(getScheduleById), new { id = newSchedule.Id }, response);
     }
 
     [Authorize]
     [HttpPost("{id}/copy")]
-    public async Task<ActionResult<Schedule>> CopySchedule(int id)
+    public async Task<ActionResult<ScheduleDetails>> CopySchedule(int id)
     {
         var original = await _context.Schedules.FindAsync(id);
         if (original == null)
@@ -96,7 +99,8 @@ public class SchedulesController : ControllerBase
         _context.Schedules.Add(copy);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(getScheduleById), new {id = copy.Id}, copy);
+        var response = _mapper.Map<ScheduleDetails>(copy);
+        return CreatedAtAction(nameof(getScheduleById), new { id = copy.Id }, response);
     }
 
     [Authorize]
