@@ -10,6 +10,6 @@ public class Course
 
     public string FacultyId { get; set; }
 
-    public List<string> Terms { get; set; }
+    public List<string> Terms { get; set; } = new();
 
 }

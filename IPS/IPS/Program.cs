@@ -1,4 +1,5 @@
 using IPS.Data;
+using IPS.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
     { options.SignIn.RequireConfirmedAccount = false; }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultUI().AddDefaultTokenProviders();
 
+builder.Services.AddHttpClient<UsosApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
+});
 var app = builder.Build();
 
 
