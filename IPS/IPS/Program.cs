@@ -1,6 +1,10 @@
 using System.Text;
 using IPS.Data;
+<<<<<<< HEAD
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+=======
+using IPS.Services;
+>>>>>>> 8b585a7 (Get all faculties)
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -59,6 +63,10 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 builder.Services.AddAutoMapper(typeof(Program));
 
+builder.Services.AddHttpClient<UsosApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
+});
 var app = builder.Build();
 
 using var scope = app.Services.CreateScope();
