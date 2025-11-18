@@ -8,21 +8,21 @@ export default function SchedulesView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const fetchSchedules = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await ScheduleService.getSchedules();
+      setSchedules(data ?? []);
+    } catch (err: any) {
+      setError(err.response?.data?.error || "Failed to load schedules");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchSchedules = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const data = await ScheduleService.getSchedules();
-        setSchedules(data ?? []);
-      } catch (err: any) {
-        setError(err.response?.data?.error || "Failed to load schedules");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchSchedules();
   }, []);
 
@@ -33,7 +33,11 @@ export default function SchedulesView() {
     <div className="container mt-0">
       <div className="list-group">
         {schedules.map((schedule: ISchedule) => (
-          <ScheduleItem key={schedule.id} {...schedule} />
+          <ScheduleItem
+            key={schedule.id}
+            {...schedule}
+            refresh={fetchSchedules}
+          />
         ))}
       </div>
     </div>

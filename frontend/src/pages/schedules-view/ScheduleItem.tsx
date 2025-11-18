@@ -1,3 +1,5 @@
+import { ScheduleService } from "../../services/ScheduleService";
+
 export interface ISchedule {
   id: number;
   name: string;
@@ -5,7 +7,21 @@ export interface ISchedule {
   dateCreated: string;
 }
 
-export default function ScheduleItem(props: ISchedule) {
+interface ScheduleItemProps extends ISchedule {
+  refresh: () => void;
+}
+
+export default function ScheduleItem(props: ScheduleItemProps) {
+  const handleDelete = async () => {
+    await ScheduleService.deleteSchedule(props.id);
+    props.refresh();
+  };
+
+  const handleCopy = async () => {
+    await ScheduleService.copySchedule(props.id);
+    props.refresh();
+  };
+
   return (
     <div className="list-group-item d-flex justify-content-between align-items-center">
       <div>
@@ -15,8 +31,15 @@ export default function ScheduleItem(props: ISchedule) {
       </div>
 
       <div className="btn-group">
-        <button className="btn btn-outline-primary btn-sm">Copy</button>
-        <button className="btn btn-outline-danger btn-sm">Delete</button>
+        <button className="btn btn-outline-primary btn-sm" onClick={handleCopy}>
+          Copy
+        </button>
+        <button
+          className="btn btn-outline-danger btn-sm"
+          onClick={handleDelete}
+        >
+          Delete
+        </button>
       </div>
     </div>
   );
