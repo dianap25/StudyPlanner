@@ -1,0 +1,41 @@
+import { useEffect, useState } from "react";
+import type { ISchedule } from "./ScheduleItem";
+import { ScheduleService } from "../../services/ScheduleService";
+import ScheduleItem from "./ScheduleItem";
+
+export default function SchedulesView() {
+  const [schedules, setSchedules] = useState<ISchedule[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchSchedules = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await ScheduleService.getSchedules();
+        setSchedules(data ?? []);
+      } catch (err: any) {
+        setError(err.response?.data?.error || "Failed to load schedules");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSchedules();
+  }, []);
+
+  if (loading) return <p>Loading schedules...</p>;
+  if (error) return <p style={{ color: "red" }}>{error}</p>;
+
+  return (
+    <div className="container mt-0">
+      <div className="list-group">
+        {schedules.map((schedule: ISchedule) => (
+          <ScheduleItem key={schedule.id} {...schedule} />
+        ))}
+      </div>
+    </div>
+  );
+}
