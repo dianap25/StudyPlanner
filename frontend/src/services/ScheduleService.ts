@@ -1,10 +1,6 @@
 import api from "../api";
+import type { ScheduleInput } from "../pages/schedules-view/NewScheduleForm";
 import type { ISchedule } from "../pages/schedules-view/ScheduleItem";
-
-export interface ScheduleInput {
-  name: string;
-  semesterNumber: number;
-}
 
 async function getSchedules(): Promise<ISchedule[] | null> {
   try {

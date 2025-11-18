@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import SchedulesView from "./pages/schedules-view/SchedulesView";
+import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <Route path="/" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
+        <Route path="/schedules/create" element={<NewScheduleForm />} />
       </Routes>
     </BrowserRouter>
   );

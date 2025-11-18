@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { ISchedule } from "./ScheduleItem";
 import { ScheduleService } from "../../services/ScheduleService";
 import ScheduleItem from "./ScheduleItem";
@@ -7,6 +8,7 @@ export default function SchedulesView() {
   const [schedules, setSchedules] = useState<ISchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const fetchSchedules = async () => {
     setLoading(true);
@@ -31,6 +33,12 @@ export default function SchedulesView() {
 
   return (
     <div className="container mt-0">
+      <button
+        className="btn btn-primary btn-sm"
+        onClick={() => navigate("/schedules/create")}
+      >
+        Create a new schedule
+      </button>
       <div className="list-group">
         {schedules.map((schedule: ISchedule) => (
           <ScheduleItem

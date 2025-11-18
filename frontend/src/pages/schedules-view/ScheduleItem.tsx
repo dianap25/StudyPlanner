@@ -31,13 +31,10 @@ export default function ScheduleItem(props: ScheduleItemProps) {
       </div>
 
       <div className="btn-group">
-        <button className="btn btn-outline-primary btn-sm" onClick={handleCopy}>
+        <button className="btn btn-primary btn-sm" onClick={handleCopy}>
           Copy
         </button>
-        <button
-          className="btn btn-outline-danger btn-sm"
-          onClick={handleDelete}
-        >
+        <button className="btn btn-danger btn-sm" onClick={handleDelete}>
           Delete
         </button>
       </div>
