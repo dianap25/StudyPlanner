@@ -10,8 +10,12 @@
     </PropertyGroup>
 
     <ItemGroup>
+<<<<<<< HEAD
       <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
       <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.10" />
+=======
+      <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+>>>>>>> c456bae (Add courseIds scraper)
       <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.10" />
       <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="9.0.10" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.10" />
