@@ -15,7 +15,7 @@ var corsPolicy = "AllowFrontend";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicy, policy =>
-        policy.WithOrigins("http://localhost:5173")   
+        policy.WithOrigins("http://localhost:5173")
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -58,6 +58,7 @@ builder.Services
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 builder.Services.AddControllers();
+builder.Services.AddAutoMapper(typeof(Program));
 
 var app = builder.Build();
 
