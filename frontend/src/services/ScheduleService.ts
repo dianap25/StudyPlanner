@@ -2,7 +2,7 @@ import api from "../api";
 import type { ScheduleInput } from "../pages/schedules-view/NewScheduleForm";
 import type { ISchedule } from "../pages/schedules-view/ScheduleItem";
 
-async function getSchedules(): Promise<ISchedule[] | null> {
+async function getSchedules(): Promise<ISchedule[]> {
   try {
     const res = await api.get("/schedules");
     return res.data as ISchedule[];
@@ -15,7 +15,8 @@ async function getSchedules(): Promise<ISchedule[] | null> {
 
 async function copySchedule(id: number) {
   try {
-    return api.post(`/schedules/${id}/copy`);
+    const res = await api.post(`/schedules/${id}/copy`);
+    return res;
   } catch (error: any) {
     const message =
       error.response?.data?.message || error.message || "Unknown error";
@@ -25,7 +26,8 @@ async function copySchedule(id: number) {
 
 async function deleteSchedule(id: number) {
   try {
-    return api.delete(`/schedules/${id}`);
+    const res = await api.delete(`/schedules/${id}`);
+    return res;
   } catch (error: any) {
     const message =
       error.response?.data?.message || error.message || "Unknown error";
@@ -35,7 +37,8 @@ async function deleteSchedule(id: number) {
 
 async function createSchedule(schedule: ScheduleInput) {
   try {
-    return api.post(`/schedules`, schedule);
+    const res = await api.post(`/schedules`, schedule);
+    return res;
   } catch (error: any) {
     const message =
       error.response?.data?.message || error.message || "Unknown error";

@@ -16,7 +16,7 @@ export default function SchedulesView() {
 
     try {
       const data = await ScheduleService.getSchedules();
-      setSchedules(data ?? []);
+      setSchedules(data);
     } catch (err: any) {
       setError(err.response?.data?.error || "Failed to load schedules");
     } finally {
@@ -28,26 +28,30 @@ export default function SchedulesView() {
     fetchSchedules();
   }, []);
 
-  if (loading) return <p>Loading schedules...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
-
   return (
     <div className="container mt-0">
-      <button
-        className="btn btn-primary btn-sm"
-        onClick={() => navigate("/schedules/create")}
-      >
-        Create a new schedule
-      </button>
-      <div className="list-group">
-        {schedules.map((schedule: ISchedule) => (
-          <ScheduleItem
-            key={schedule.id}
-            {...schedule}
-            refresh={fetchSchedules}
-          />
-        ))}
-      </div>
+      {loading && <div className="spinner-border" role="status"></div>}
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      {!loading && !error && (
+        <>
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={() => navigate("/schedules/create")}
+          >
+            Create a new schedule
+          </button>
+          <div className="list-group">
+            {schedules.map((schedule: ISchedule) => (
+              <ScheduleItem
+                key={schedule.id}
+                {...schedule}
+                refresh={fetchSchedules}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
