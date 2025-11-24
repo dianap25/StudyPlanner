@@ -3,6 +3,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import SchedulesView from "./pages/schedules-view/SchedulesView";
 import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
+import "./App.css";
 
 function App() {
   return (
