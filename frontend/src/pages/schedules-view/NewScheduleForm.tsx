@@ -31,7 +31,7 @@ export default function NewScheduleForm() {
   };
 
   return (
-    <div className="container mt-0">
+    <div className="container p-5">
       <form onSubmit={handleSubmit(handleCreateSchedule)}>
         <div className="form-group">
           <label>Name</label>
