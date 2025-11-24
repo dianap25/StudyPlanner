@@ -23,7 +23,7 @@ export default function ScheduleItem(props: ScheduleItemProps) {
   };
 
   return (
-    <div className="list-group-item d-flex justify-content-between align-items-center">
+    <div className="list-group-item d-flex justify-content-between align-items-center m-3">
       <div>
         <h3 className="mb-1">{props.name}</h3>
         <h5>semester: {props.semesterNumber}</h5>
