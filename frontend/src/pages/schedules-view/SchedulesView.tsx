@@ -6,7 +6,6 @@ import ScheduleItem from "./ScheduleItem";
 import type { AxiosError } from "axios";
 import FilterDropdown from "./FilterDropdown";
 
-
 export default function SchedulesView() {
   const [schedules, setSchedules] = useState<ISchedule[]>([]);
   const [loading, setLoading] = useState(true);
