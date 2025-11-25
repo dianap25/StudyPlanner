@@ -46,9 +46,23 @@ async function createSchedule(schedule: ScheduleInput) {
   }
 }
 
+async function getScheduleById(
+  id: number | string | undefined
+): Promise<ISchedule> {
+  try {
+    const res = await api.get(`/schedules/${id}`);
+    return res.data as ISchedule;
+  } catch (error: any) {
+    const message =
+      error.response?.data?.message || error.message || "Unknown error";
+    throw new Error(message);
+  }
+}
+
 export const ScheduleService = {
   getSchedules,
   copySchedule,
   deleteSchedule,
   createSchedule,
+  getScheduleById,
 };
