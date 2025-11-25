@@ -8,7 +8,6 @@ import WelcomePage from "./pages/WelcomePage";
 import SettingPage from "./pages/settings-view/SettingsPage";
 import "./App.css";
 import ScheduleDetails from "./pages/schedule-detail/ScheduleDetails";
-import "./App.css";
 
 function App() {
   return (
