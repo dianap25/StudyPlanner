@@ -4,6 +4,7 @@ import RegisterPage from "./pages/RegisterPage";
 import SchedulesView from "./pages/schedules-view/SchedulesView";
 import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
 import "./App.css";
+import ScheduleDetails from "./pages/schedule-detail/ScheduleDetails";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
+        <Route path="/schedules/:id" element={<ScheduleDetails />} />
       </Routes>
     </BrowserRouter>
   );
