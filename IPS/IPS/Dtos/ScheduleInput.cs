@@ -1,8 +1,7 @@
 namespace IPS.Dtos;
 
-internal class ScheduleInput
+public class ScheduleInput
 {
-    public string Name { get; set; } = string.Empty;
-
+    public string Name { get; set; }
     public int SemesterNumber { get; set; }
 }

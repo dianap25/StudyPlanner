@@ -3,13 +3,12 @@ namespace IPS.Models;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
-internal class Schedule
+public class Schedule
 {
     public int Id { get; set; }
 
     [Required]
-    [MaxLength(200)]
-    public required string Name { get; set; } = string.Empty;
+    public string Name { get; set; }
 
     [Required]
     public int SemesterNumber { get; set; }
@@ -18,8 +17,8 @@ internal class Schedule
     public DateTime DateCreated { get; set; } = DateTime.Now;
 
     [Required]
-    [MaxLength(450)]
-    public required string UserId { get; set; } = string.Empty;
+    public string UserId { get; set; }
 
-    public IdentityUser? User { get; set; }
+    public IdentityUser User { get; set; }
+
 }
