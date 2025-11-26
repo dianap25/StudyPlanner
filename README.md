@@ -30,8 +30,7 @@ Server: 144.24.192.175,1433
 #
 Connection info: appsettings.json -> back
 
-# Example
-##
-Controllers/TestControllers + Models/Products -> Back
-##
-src/App.tsx -> Front
+# Formatting (Backend)
+dotnet format
+#
+dotnet build
