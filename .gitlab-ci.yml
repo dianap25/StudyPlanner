@@ -43,9 +43,9 @@ frontend_lint:
     paths:
       - frontend/node_modules
   script:
-    - cd frontend
-    - npm ci
-    - npm run lint
+  - cd frontend
+  - npm install
+  - npm run lint
   only:
     - main
     - merge_requests
