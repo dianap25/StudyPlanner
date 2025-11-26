@@ -18,7 +18,7 @@ build_backend:
   stage: build
   script:
     - dotnet restore
-    - dotnet build IPS.sln -c Release --no-restore
+    - dotnet build IPS/IPS.sln -c Release --no-restore
   only:
     - merge_requests
     - main
@@ -26,7 +26,7 @@ build_backend:
 test_backend:
   stage: test
   script:
-    - dotnet test IPS.Tests/IPS.Tests.csproj -c Release --no-build
+    - dotnet test IPS/IPS.Tests/IPS.Tests.csproj -c Release --no-build
   only:
     - merge_requests
     - main
