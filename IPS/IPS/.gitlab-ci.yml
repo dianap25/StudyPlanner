@@ -1,0 +1,32 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - build
+  - test
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .nuget/packages
+    - ~/.nuget/packages
+
+build_backend:
+  stage: build
+  script:
+    - dotnet restore
+    - dotnet build IPS.sln -c Release --no-restore
+  only:
+    - merge_requests
+    - main
+
+test_backend:
+  stage: test
+  script:
+    - dotnet test IPS.Tests/IPS.Tests.csproj -c Release --no-build
+  only:
+    - merge_requests
+    - main
