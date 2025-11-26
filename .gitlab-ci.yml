@@ -17,16 +17,22 @@ cache:
 build_backend:
   stage: build
   script:
+    - cd IPS
     - dotnet restore
-    - dotnet build IPS/IPS.sln -c Release --no-restore
+    - dotnet build IPS.sln -c Release --no-restore
   only:
-    - merge_requests
     - main
+    - merge_requests
 
 test_backend:
   stage: test
   script:
-    - dotnet test IPS/IPS.Tests/IPS.Tests.csproj -c Release --no-build
+    - cd IPS
+    - dotnet test IPS.Tests/IPS.Tests.csproj -c Release --no-build
+  only:
+    - main
+    - merge_requests
+
   only:
     - merge_requests
     - main
