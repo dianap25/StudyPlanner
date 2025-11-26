@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { ISchedule } from "./ScheduleItem";
 import { ScheduleService } from "../../services/ScheduleService";
 import ScheduleItem from "./ScheduleItem";
+import type { AxiosError } from "axios";
 
 export default function SchedulesView() {
   const [schedules, setSchedules] = useState<ISchedule[]>([]);
@@ -17,8 +18,18 @@ export default function SchedulesView() {
     try {
       const data = await ScheduleService.getSchedules();
       setSchedules(data);
-    } catch (err: any) {
-      setError(err.response?.data?.error || "Failed to load schedules");
+    } catch (err: unknown) {
+
+      if (typeof err === "object" && err !== null && "response" in err) {
+        const axiosErr = err as AxiosError<{ error?: string }>;
+        setError(
+          axiosErr.response?.data?.error || axiosErr.message || "Failed to load schedules"
+        );
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Failed to load schedules");
+      }
     } finally {
       setLoading(false);
     }

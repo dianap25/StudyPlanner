@@ -19,7 +19,8 @@ export default function LoginPage() {
 
             localStorage.setItem("token", result.token);
             alert("Logged in!");
-        } catch (err) {
+        } catch {
+            // no need for err variable
             setError("Invalid credentials");
         }
     };
