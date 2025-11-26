@@ -34,3 +34,18 @@ test_backend:
   only:
     - main
     - merge_requests
+
+frontend_lint:
+  image: node:20
+  stage: test
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-frontend
+    paths:
+      - frontend/node_modules
+  script:
+    - cd frontend
+    - npm ci
+    - npm run lint
+  only:
+    - main
+    - merge_requests
