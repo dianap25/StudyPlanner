@@ -29,10 +29,8 @@ test_backend:
   script:
     - cd IPS
     - dotnet test IPS.Tests/IPS.Tests.csproj -c Release --no-build
+  needs:
+    - build_backend
   only:
     - main
     - merge_requests
-
-  only:
-    - merge_requests
-    - main
