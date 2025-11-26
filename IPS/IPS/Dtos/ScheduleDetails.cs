@@ -1,11 +1,14 @@
-using System;
-
 namespace IPS.Dtos;
 
-public class ScheduleDetails
+using System;
+
+internal class ScheduleDetails
 {
     public int Id { get; set; }
-    public string Name { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
     public int SemesterNumber { get; set; }
+
     public DateTime DateCreated { get; set; }
 }

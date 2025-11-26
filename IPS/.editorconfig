@@ -13,3 +13,9 @@ csharp_new_line_before_open_brace = all
 
 dotnet_diagnostic.SA1600.severity = none
 dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1649.severity = none
+dotnet_diagnostic.SA1402.severity = none
+dotnet_diagnostic.SA1403.severity = none
+dotnet_diagnostic.SA1401.severity = none
+dotnet_diagnostic.SA1309.severity = none
+dotnet_diagnostic.SA1300.severity = none

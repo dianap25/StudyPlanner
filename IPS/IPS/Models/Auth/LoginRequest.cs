@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-public class LoginRequest
+internal class LoginRequest
 {
     [Required]
     [EmailAddress]
