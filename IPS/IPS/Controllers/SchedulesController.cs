@@ -22,7 +22,7 @@ public class SchedulesController : ControllerBase
         _mapper = mapper;
     }
 
-    
+    [Authorize]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ScheduleDetails>>> GetSchedules()
     {
