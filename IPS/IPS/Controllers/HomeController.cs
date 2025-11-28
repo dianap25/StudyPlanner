@@ -4,7 +4,7 @@ using System.Diagnostics;
 using IPS.Models;
 using Microsoft.AspNetCore.Mvc;
 
-internal class HomeController : Controller
+public class HomeController : Controller
 {
     private readonly ILogger<HomeController> logger;
 

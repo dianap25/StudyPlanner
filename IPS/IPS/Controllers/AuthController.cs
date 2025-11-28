@@ -8,7 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 
 [ApiController]
 [Route("api/auth/")]
-internal class AuthController : ControllerBase
+public class AuthController : ControllerBase
 {
     private readonly UserManager<IdentityUser> userManager;
     private readonly SignInManager<IdentityUser> signInManager;
