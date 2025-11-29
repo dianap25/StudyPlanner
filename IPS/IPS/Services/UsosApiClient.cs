@@ -9,10 +9,10 @@ namespace IPS.Services;
 public class UsosApiClient
 {
     private readonly HttpClient _http;
-    private List<Faculty> faculties = new List<Faculty>();
-    private List<Course> courses = new List<Course>();
-    private List<Programme> programmes = new List<Programme>();
-    private string letters = "qwertyuiopasdfghjklzxcvnmąćęłńóśźż";
+    public List<Faculty> faculties = new List<Faculty>();
+    public List<Course> courses = new List<Course>();
+    // private List<Programme> programmes = new List<Programme>();
+    
 
     public UsosApiClient(HttpClient http)
     {
@@ -57,6 +57,7 @@ public class UsosApiClient
 
     public async Task<List<string>> GetAllFacultyIdsAsync()
     {
+        string letters = "qwertyuiopasdfghjklzxcvnmąćęłńóśźż";
         var facultyIds = new List<string>();
         foreach (var l in letters)
         {
@@ -68,9 +69,8 @@ public class UsosApiClient
 
     }
 
-    public async Task<List<Faculty>> GetAllFacultiesAsync()
+    public async Task<List<Faculty>> GetAllFacultiesAsync(List<string> facultyIds)
     {
-        var facultyIds = await GetAllFacultyIdsAsync();
         var faculties = new List<Faculty>();
 
         foreach (var id in facultyIds)
@@ -81,28 +81,6 @@ public class UsosApiClient
         }
         return faculties;
     }
-
-    // public async Task<List<string>> GetAllCourseIdsAsync(){
-    //     var courseIds = new List<string>();
-        
-    //     foreach (var fac in faculties)
-    //     {
-    //         foreach (var l1 in letters)
-    //             {
-    //                 foreach (var l2 in letters)
-    //                 {
-    //                     var url = $"services/courses/search?lang=pl&name={l1}{l2}&fac_id={fac.Id}";
-    //                     Console.WriteLine(url);
-    //                     throw new Exception("STOP — debug message");
-
-    //                     courseIds.AddRange(await GetIds(url, "course_id"));
-    //                 }
-    //             }
-    //     }
-    //     courseIds = courseIds.Distinct().ToList();
-    //     return courseIds;
-    // }
-
 
     public async Task<List<string>> ScrapeCourseIdsAsync()
     {
@@ -144,25 +122,37 @@ public class UsosApiClient
     }
 
 
-    public async Task<List<Course>> GetAllCoursesAsync()
+    public async Task<(List<Course>, List<string>)> GetAllCoursesAsync(List<string> courseIds)
     {
-        var courseIds = await ScrapeCourseIdsAsync();
         var courses = new List<Course>();
+        var facultyIds = new HashSet<string>();;
 
         foreach (var id in courseIds)
-        {
-            var c = await _http.GetFromJsonAsync<Course>($"services/courses/course?course_id={id}");
-            courses.Add(c);
+        {   try
+            {
+                var c = await _http.GetFromJsonAsync<Course>($"services/courses/course?course_id={id}&fields=id|name|is_currently_conducted|terms|fac_id|ects_credits_simplified");
+                if(c.Active){
+                    courses.Add(c);
+                    facultyIds.Add(c.FacultyId);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"[SKIPPED] {id}: {ex.Message}");
+                continue;
+            }
         }
-        return courses;
+        return (courses, facultyIds.ToList());
     }
 
     public async Task GetAllData()
     {
-        if (faculties.Count == 0)
-            faculties = await GetAllFacultiesAsync();
-
-        courses = await GetAllCoursesAsync();
+        var courseIds = new List<string>();
+        var facultyIds = new List<string>();
+        courseIds = await ScrapeCourseIdsAsync();
+        // courseIds.Add("103B-INIIT-ISP-PS");
+        (courses, facultyIds) = await GetAllCoursesAsync(courseIds);
+        faculties = await GetAllFacultiesAsync(facultyIds);
         //programmes = await GetAllProgrammesAsync();
     }
 

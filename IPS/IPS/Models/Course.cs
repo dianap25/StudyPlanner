@@ -1,15 +1,24 @@
 namespace IPS.Models;
+using System.Text.Json.Serialization;
 
 public class Course
 {
+    [JsonPropertyName("id")]
     public string Id { get; set; }
     
+    [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }
 
-    public int? ECTS { get; set; }
+    [JsonPropertyName("ects_credits_simplified")]
+    public float? ECTS { get; set; }
 
+    [JsonPropertyName("fac_id")]
     public string FacultyId { get; set; }
 
-    public List<string> Terms { get; set; } = new();
+    [JsonPropertyName("terms")]
+    public List<Term> Terms { get; set; } = new();
+
+    [JsonPropertyName("is_currently_conducted")]
+    public bool Active { get; set; }
 
 }
