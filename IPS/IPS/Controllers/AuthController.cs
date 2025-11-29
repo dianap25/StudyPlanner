@@ -1,90 +1,93 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Identity;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using IPS.Models.Auth;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 
 [ApiController]
 [Route("api/auth/")]
 public class AuthController : ControllerBase
 {
-    private readonly UserManager<IdentityUser> _userManager;
-    private readonly SignInManager<IdentityUser> _signInManager;
-    private readonly IConfiguration _configuration;
+    private readonly UserManager<IdentityUser> userManager;
+    private readonly SignInManager<IdentityUser> signInManager;
+    private readonly IConfiguration configuration;
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         IConfiguration configuration)
     {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _configuration = configuration;
+        this.userManager = userManager;
+        this.signInManager = signInManager;
+        this.configuration = configuration;
     }
 
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest model)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return this.BadRequest(this.ModelState);
         }
 
         var user = new IdentityUser
         {
             UserName = model.Email,
-            Email = model.Email
+            Email = model.Email,
         };
 
-        var result = await _userManager.CreateAsync(user, model.Password);
+        var result = await this.userManager.CreateAsync(user, model.Password).ConfigureAwait(false);
 
         if (!result.Succeeded)
         {
-            return BadRequest(result.Errors);
+            return this.BadRequest(result.Errors);
         }
-        await _userManager.AddToRoleAsync(user, "User");
-        
-        var token = GenerateJwtToken(user);
-        return Ok(new { token });
+
+        await this.userManager.AddToRoleAsync(user, "User").ConfigureAwait(false);
+
+        var token = this.GenerateJwtToken(user);
+        return this.Ok(new { token });
     }
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest model)
     {
-        if (!ModelState.IsValid)
+        if (!this.ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return this.BadRequest(this.ModelState);
         }
 
-        var user = await _userManager.FindByEmailAsync(model.Email);
+        var user = await this.userManager.FindByEmailAsync(model.Email).ConfigureAwait(false);
         if (user == null)
         {
-            return Unauthorized("Invalid credentials");
+            return this.Unauthorized("Invalid credentials");
         }
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, false);
+        var result = await this.signInManager.CheckPasswordSignInAsync(user, model.Password, false).ConfigureAwait(false);
 
         if (!result.Succeeded)
         {
-            return Unauthorized("Invalid credentials");
+            return this.Unauthorized("Invalid credentials");
         }
 
-        var token = GenerateJwtToken(user);
-        return Ok(new { token });
+        var token = this.GenerateJwtToken(user);
+        return this.Ok(new { token });
     }
 
     private string GenerateJwtToken(IdentityUser user)
     {
-        var jwtSettings = _configuration.GetSection("Jwt");
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"]));
+        var jwtSettings = this.configuration.GetSection("Jwt");
+        var keyValue = jwtSettings["Key"] ?? throw new InvalidOperationException("JWT key not configured.");
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyValue));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id),
             new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new Claim(ClaimTypes.Name, user.UserName ?? string.Empty)
+            new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
         };
 
         var token = new JwtSecurityToken(
@@ -92,8 +95,7 @@ public class AuthController : ControllerBase
             audience: jwtSettings["Audience"],
             claims: claims,
             expires: DateTime.UtcNow.AddHours(2),
-            signingCredentials: creds
-        );
+            signingCredentials: creds);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }

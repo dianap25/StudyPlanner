@@ -1,8 +1,8 @@
+namespace IPS.Mapping;
+
 using AutoMapper;
 using IPS.Dtos;
 using IPS.Models;
-
-namespace IPS.Mapping;
 
 public class MappingProfile: Profile
 {

@@ -1,5 +1,3 @@
-using System;
-
 namespace IPS.Dtos;
 
 public class ScheduleInput

@@ -1,10 +1,9 @@
 using System.Text;
 using IPS.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,7 +50,7 @@ builder.Services
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtSettings["Issuer"],
             ValidAudience = jwtSettings["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(key)
+            IssuerSigningKey = new SymmetricSecurityKey(key),
         };
     });
 
@@ -68,9 +67,9 @@ var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityR
 
 foreach (var role in roles)
 {
-    if (!await roleManager.RoleExistsAsync(role))
+    if (!await roleManager.RoleExistsAsync(role).ConfigureAwait(false))
     {
-        await roleManager.CreateAsync(new IdentityRole(role));
+        await roleManager.CreateAsync(new IdentityRole(role)).ConfigureAwait(false);
     }
 }
 

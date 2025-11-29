@@ -1,6 +1,10 @@
 import axios from "axios";
 
-export async function apiPost(url: string, data: any) {
+// Generic POST function without `any`
+export async function apiPost<TRequest extends object, TResponse = unknown>(
+  url: string,
+  data: TRequest
+): Promise<TResponse> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -14,7 +18,7 @@ export async function apiPost(url: string, data: any) {
     throw new Error(text || "Request failed");
   }
 
-  return response.json();
+  return (await response.json()) as TResponse;
 }
 
 const api = axios.create({
@@ -23,7 +27,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
-  if (token) {
+  if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 

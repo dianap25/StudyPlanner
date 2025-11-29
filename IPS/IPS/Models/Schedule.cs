@@ -1,7 +1,7 @@
+namespace IPS.Models;
+
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
-
-namespace IPS.Models;
 
 public class Schedule
 {
