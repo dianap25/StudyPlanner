@@ -6,12 +6,14 @@ import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
 import HomePage from "./pages/HomePage";
 import WelcomePage from "./pages/WelcomePage";
 import SettingPage from "./pages/settings-view/SettingsPage";
-import "./App.css";
-import ScheduleDetails from "./pages/schedule-detail/ScheduleDetails";
+import './App.css';
+import ScheduleDetails from './pages/schedule-detail/ScheduleDetails';
+import Navbar from './components/Navbar';
 
 function App() {
   return (
     <BrowserRouter>
+      <Navbar />
       <Routes>
         <Route path="/" element={<WelcomePage />} />
         <Route path="/login" element={<LoginPage />} />
