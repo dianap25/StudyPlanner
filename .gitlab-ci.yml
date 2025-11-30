@@ -1,0 +1,51 @@
+image: mcr.microsoft.com/dotnet/sdk:9.0
+
+stages:
+  - build
+  - test
+
+variables:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .nuget/packages
+    - ~/.nuget/packages
+
+build_backend:
+  stage: build
+  script:
+    - cd IPS
+    - dotnet restore
+    - dotnet build IPS.sln -c Release --no-restore
+  only:
+    - main
+    - merge_requests
+
+test_backend:
+  stage: test
+  script:
+    - cd IPS
+    - dotnet test IPS.Tests/IPS.Tests.csproj -c Release --no-build
+  needs:
+    - build_backend
+  only:
+    - main
+    - merge_requests
+
+frontend_lint:
+  image: node:20
+  stage: test
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}-frontend
+    paths:
+      - frontend/node_modules
+  script:
+  - cd frontend
+  - npm install
+  - npm run lint
+  only:
+    - main
+    - merge_requests
