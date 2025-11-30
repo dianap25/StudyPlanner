@@ -2,7 +2,7 @@ namespace IPS.Models.Auth;
 
 using System.ComponentModel.DataAnnotations;
 
-internal class RegisterRequest
+public class RegisterRequest
 {
     [Required]
     [EmailAddress]

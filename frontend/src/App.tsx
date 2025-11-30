@@ -1,17 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
+import LoginPage from "./pages/auth-view/LoginPage";
+import RegisterPage from "./pages/auth-view/RegisterPage";
 import SchedulesView from "./pages/schedules-view/SchedulesView";
 import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
+import HomePage from "./pages/HomePage";
+import WelcomePage from "./pages/WelcomePage";
+import SettingPage from "./pages/settings-view/SettingsPage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<WelcomePage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/home" element={<HomePage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
+        <Route path="/settings" element={<SettingPage />} />
       </Routes>
     </BrowserRouter>
   );

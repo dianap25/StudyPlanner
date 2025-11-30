@@ -1,11 +1,12 @@
 import { useState, type FormEvent, type ChangeEvent } from "react";
-import { apiPost } from "../api";
-import { Link } from "react-router-dom";
+import { apiPost } from "../../api";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const navigate = useNavigate();
 
     const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -18,9 +19,8 @@ export default function LoginPage() {
             });
 
             localStorage.setItem("token", result.token);
-            alert("Logged in!");
+            navigate("/home");
         } catch {
-            // no need for err variable
             setError("Invalid credentials");
         }
     };
@@ -59,7 +59,7 @@ export default function LoginPage() {
                         required
                     />
 
-                    <button type="submit" className="btn btn-primary">
+                    <button type="submit" className="auth-button">
                         Login
                     </button>
                 </form>

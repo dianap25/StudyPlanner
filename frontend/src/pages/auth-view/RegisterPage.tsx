@@ -1,14 +1,22 @@
 import { useState, type FormEvent, type ChangeEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function RegisterPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
+
+    const navigate = useNavigate();
 
     const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError("");
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match");
+            return;
+        }
 
         try {
             const response = await fetch("https://localhost:5001/api/auth/register", {
@@ -31,19 +39,11 @@ export default function RegisterPage() {
             }
 
             localStorage.setItem("token", data.token);
-            alert("Registration successful!");
-        } catch (err) {
-            console.error(err);
+            navigate("/login");
+
+        } catch {
             setError("Network error");
         }
-    };
-
-    const handleEmailChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setEmail(e.target.value);
-    };
-
-    const handlePasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setPassword(e.target.value);
     };
 
     return (
@@ -58,7 +58,7 @@ export default function RegisterPage() {
                         type="email"
                         placeholder="Email"
                         value={email}
-                        onChange={handleEmailChange}
+                        onChange={(e) => setEmail(e.target.value)}
                         className="auth-input"
                         required
                     />
@@ -67,18 +67,27 @@ export default function RegisterPage() {
                         type="password"
                         placeholder="Password"
                         value={password}
-                        onChange={handlePasswordChange}
+                        onChange={(e) => setPassword(e.target.value)}
                         className="auth-input"
                         required
                     />
 
-                    <button type="submit" className="btn btn-primary">
+                    <input
+                        type="password"
+                        placeholder="Confirm password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="auth-input"
+                        required
+                    />
+
+                    <button type="submit" className="auth-button">
                         Register
                     </button>
                 </form>
 
                 <p className="auth-footer">
-                    Already have an account? <Link to="/">Login</Link>
+                    Already have an account? <Link to="/login">Login</Link>
                 </p>
             </div>
         </div>
