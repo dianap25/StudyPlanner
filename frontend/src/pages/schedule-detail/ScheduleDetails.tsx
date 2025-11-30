@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { type ISchedule } from '../schedules-view/ScheduleItem';
 import { ScheduleService } from '../../services/ScheduleService';
+import type { AxiosError } from 'axios';
 
 export default function ScheduleDetails() {
   const { id } = useParams();
@@ -16,8 +17,15 @@ export default function ScheduleDetails() {
     try {
       const data = await ScheduleService.getScheduleById(id);
       setSchedule(data);
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Failed to load the schedule');
+    } catch (err: unknown) {
+      if (typeof err === 'object' && err !== null && 'response' in err) {
+        const axiosErr = err as AxiosError<{ error?: string }>;
+        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load schedules');
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to load schedules');
+      }
     } finally {
       setLoading(false);
     }

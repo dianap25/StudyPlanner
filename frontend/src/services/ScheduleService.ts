@@ -56,9 +56,8 @@ async function getScheduleById(id: number | string | undefined): Promise<ISchedu
   try {
     const res = await api.get(`/schedules/${id}`);
     return res.data as ISchedule;
-  } catch (error: any) {
-    const message = error.response?.data?.message || error.message || 'Unknown error';
-    throw new Error(message);
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
   }
 }
 
