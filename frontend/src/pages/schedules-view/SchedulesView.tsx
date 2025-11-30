@@ -66,17 +66,16 @@ export default function SchedulesView() {
 
   return (
     <div className="container p-3">
-      {loading && <div className="spinner-border" role="status"></div>}
-      {error && <p className="text-danger">{error}</p>}
+      <div className="card">
+        <div className="card-header d-flex justify-content-between align-items-center">
+          <h5 className="mb-0">Schedules</h5>
 
-      {!loading && !error && (
-        <>
-          <div className="d-flex justify-content-between">
+          <div className="d-flex align-items-center gap-2">
             <button
-              className="btn btn-primary btn-sm m-3"
+              className="btn btn-primary btn-sm"
               onClick={() => navigate('/schedules/create')}
             >
-              Create a new schedule
+              Create a new Schedule
             </button>
 
             <FilterDropdown
@@ -87,14 +86,29 @@ export default function SchedulesView() {
               availableSemesters={availableSemesters}
             />
           </div>
+        </div>
 
-          <div className="list-group">
-            {filteredSchedules.map((schedule: ISchedule) => (
-              <ScheduleItem key={schedule.id} {...schedule} refresh={fetchSchedules} />
-            ))}
-          </div>
-        </>
-      )}
+        <div className="card-body">
+          {loading ? (
+            <div
+              className="d-flex justify-content-center align-items-center"
+              style={{ minHeight: 140 }}
+            >
+              <div className="spinner-border" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="alert alert-danger text-center">{error}</div>
+          ) : (
+            <div className="list-group">
+              {filteredSchedules.map((schedule: ISchedule) => (
+                <ScheduleItem key={schedule.id} {...schedule} refresh={fetchSchedules} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
