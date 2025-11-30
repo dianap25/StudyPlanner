@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoginPage from "./pages/auth-view/LoginPage";
 import RegisterPage from "./pages/auth-view/RegisterPage";
@@ -9,6 +10,7 @@ import SettingPage from "./pages/settings-view/SettingsPage";
 import './App.css';
 import ScheduleDetails from './pages/schedule-detail/ScheduleDetails';
 import Navbar from './components/Navbar';
+
 
 function App() {
   return (
@@ -23,6 +25,8 @@ function App() {
         <Route path="/schedules/create" element={<NewScheduleForm />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
+        <Route path="/settings" element={<SettingPage />} />
+
       </Routes>
     </BrowserRouter>
   );
