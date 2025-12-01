@@ -30,15 +30,9 @@ function App() {
       <Navbar isLoggedIn={isLoggedIn} onLogout={handleLogout} />
 
       <Routes>
-<<<<<<< HEAD
-        <Route path="/" element={<WelcomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-=======
         <Route path="/" element={<WelcomePage isLoggedIn={isLoggedIn} />} />
         <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
->>>>>>> 2449593 (Corrected conflicts)
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/home" element={<HomePage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
         <Route path="/settings" element={<SettingPage />} />
