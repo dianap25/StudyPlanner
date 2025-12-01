@@ -2,7 +2,15 @@ import { useState, type FormEvent, type ChangeEvent } from "react";
 import { apiPost } from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 
-export default function LoginPage() {
+type LoginPageProps = {
+    onLogin: () => void;
+};
+
+interface LoginResponse {
+    token: string;
+}
+
+export default function LoginPage({ onLogin }: LoginPageProps) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -13,13 +21,14 @@ export default function LoginPage() {
         setError("");
 
         try {
-            const result = await apiPost("https://localhost:5001/api/auth/login", {
-                email,
-                password
-            });
+            const result = await apiPost<LoginResponse>(
+                "https://localhost:5001/api/auth/login",
+                { email, password }
+            );
 
             localStorage.setItem("token", result.token);
-            navigate("/home");
+            onLogin();
+            navigate("/");
         } catch {
             setError("Invalid credentials");
         }

@@ -1,7 +1,12 @@
 import { useNavigate } from "react-router-dom";
 
-export default function WelcomePage() {
+type NavbarProps = {
+    isLoggedIn: boolean;
+};
+
+export default function WelcomePage({ isLoggedIn }: NavbarProps) {
     const navigate = useNavigate();
+    if (isLoggedIn) return null;
 
     return (
         <div>
