@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import type { ISchedule } from './ScheduleItem';
-import { ScheduleService } from '../../services/ScheduleService';
-import ScheduleItem from './ScheduleItem';
-import type { AxiosError } from 'axios';
-import FilterDropdown from './FilterDropdown';
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { ISchedule } from "./ScheduleItem";
+import { ScheduleService } from "../../services/ScheduleService";
+import ScheduleItem from "./ScheduleItem";
+import type { AxiosError } from "axios";
+import FilterDropdown from "./FilterDropdown";
+
 
 export default function SchedulesView() {
   const [schedules, setSchedules] = useState<ISchedule[]>([]);
