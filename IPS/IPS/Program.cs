@@ -1,5 +1,6 @@
 using System.Text;
 using IPS.Data;
+using IPS.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,10 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 builder.Services.AddAutoMapper(typeof(Program));
 
+builder.Services.AddHttpClient<UsosApiClient>(client =>
+{
+    client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
+});
 var app = builder.Build();
 
 using var scope = app.Services.CreateScope();
