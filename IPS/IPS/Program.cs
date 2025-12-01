@@ -1,10 +1,7 @@
 using System.Text;
 using IPS.Data;
-<<<<<<< HEAD
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-=======
 using IPS.Services;
->>>>>>> 8b585a7 (Get all faculties)
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
