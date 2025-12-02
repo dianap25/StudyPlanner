@@ -39,7 +39,7 @@ export default function RegisterPage() {
             }
 
             localStorage.setItem("token", data.token);
-            navigate("/login");
+            navigate("/selection");
 
         } catch {
             setError("Network error");

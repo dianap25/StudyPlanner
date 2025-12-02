@@ -19,3 +19,5 @@ dotnet_diagnostic.SA1403.severity = none
 dotnet_diagnostic.SA1401.severity = none
 dotnet_diagnostic.SA1309.severity = none
 dotnet_diagnostic.SA1300.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
