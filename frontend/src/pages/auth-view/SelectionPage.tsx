@@ -133,21 +133,25 @@ export default function SettingsPage() {
             setSuccess("Profile updated successfully.");
             navigate("/login");
         } catch (err: unknown) {
-            const axiosErr = err as AxiosError<any>;
-            if (Array.isArray(axiosErr.response?.data)) {
+            const axiosErr = err as AxiosError<unknown>;
+            const data = axiosErr.response?.data;
+
+            if (Array.isArray(data)) {
                 setError(
-                    axiosErr.response.data
-                        .map((x: { description?: string }) => x.description)
+                    data
+                        .map((x: { description?: string }) => x.description ?? "")
+                        .filter(Boolean)
                         .join(" | ")
                 );
-            } else if (axiosErr.response?.data?.title) {
-                setError(axiosErr.response.data.title);
+            } else if (data && typeof data === "object" && "title" in data) {
+                setError((data as { title: string }).title);
             } else {
-                setError(
-                    axiosErr.response?.data?.error ||
+                const errorMsg =
+                    (data as { error?: string } | undefined)?.error ||
                     axiosErr.message ||
-                    "Failed to update profile."
-                );
+                    "Failed to update profile.";
+
+                setError(errorMsg);
             }
         } finally {
             setSaving(false);
