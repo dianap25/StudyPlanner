@@ -110,7 +110,7 @@ export function RequirementsPage() {
             <div className="button-container">
                 <button onClick={addRow}>Add</button>
                 <button onClick={save}>Save</button>
-                <button onClick={() => navigate(`/schedule-details/${scheduleId}`)}>Back</button>
+                <button onClick={() => navigate(`/schedules/${scheduleId}`)}>Back</button>
             </div>
         </div>
     );
