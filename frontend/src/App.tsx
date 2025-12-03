@@ -37,14 +37,11 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
-<<<<<<< frontend/src/App.tsx
         <Route path="/requirements/:scheduleId" element={<RequirementsPage />} />
-=======
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
->>>>>>> frontend/src/App.tsx
       </Routes>
     </BrowserRouter>
   );
