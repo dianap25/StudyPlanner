@@ -22,9 +22,7 @@ public class RequirementsController : ControllerBase
         return Ok(new {
         id = schedule.Id,
         requirements = schedule.Requirements.Select(r => new {
-            @class = new {
-                name = r.Class.Name
-            },
+            className = r.Class.Name,
             ects = r.ECTS
         }).ToList()
         });
@@ -42,7 +40,7 @@ public class RequirementsController : ControllerBase
         schedule.Requirements = newReq.Requirements.Select(r => new Requirement
         {
             Id = nextId++,
-            Class = new ProgrammeClass { Name = r.Class.Name },
+            Class = new ProgrammeClass { Name = r.ClassName },
             ECTS = r.ECTS,
         }).ToList();
 

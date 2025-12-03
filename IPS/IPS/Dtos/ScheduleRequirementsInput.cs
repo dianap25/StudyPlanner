@@ -3,5 +3,5 @@ using IPS.Models;
 
 public class ScheduleRequirementsInput
 {
-    public List<Requirement> Requirements { get; set; }
+    public List<RequirementInput> Requirements { get; set; }
 }

@@ -11,6 +11,8 @@ export function RequirementsPage() {
     const [rows, setRows] = useState<RequirementRow[]>([{ className: "", ects: 0 }]);
 
 
+
+
     useEffect(() => {
         async function load() {
         if (!scheduleId) return;
@@ -18,8 +20,8 @@ export function RequirementsPage() {
         if (res.ok) {
             const data = await res.json();
             const mapped = data.requirements.map((r: any) => ({
-            className: r.class.name ?? "",
-            ects: r.ects ?? 0
+                className: r.className ?? "",
+                ects: r.ects ?? 0
             }));
             setRows(mapped);
         }
@@ -43,9 +45,8 @@ export function RequirementsPage() {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                id: scheduleId,
                 requirements: rows.map(r => ({
-                    class: { name: r.className },
+                    className: r.className,
                     ects: r.ects
                 }))
             })
