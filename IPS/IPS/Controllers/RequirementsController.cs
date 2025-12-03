@@ -33,8 +33,19 @@ public class RequirementsController : ControllerBase
     {
         var schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
         if (schedule == null)
-            return NotFound();
-
+        {
+            TestData.Instance.Schedules.Add(        
+                new Schedule
+                {
+                    Id = scheduleId,
+                    Name = "Test2",
+                    SemesterNumber = 2,
+                    UserId = "bb",
+                    Requirements = new List<Requirement>(),
+                });
+            schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
+            //return NotFound();
+        }
         int nextId = TestData.Instance.Schedules.SelectMany(s => s.Requirements).Max(r => r.Id) + 1;
 
         schedule.Requirements = newReq.Requirements.Select(r => new Requirement
