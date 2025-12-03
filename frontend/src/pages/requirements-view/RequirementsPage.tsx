@@ -1,5 +1,5 @@
 import { useState, useEffect} from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate} from "react-router-dom";
 
 interface RequirementRow {
   className: string;
@@ -19,7 +19,7 @@ interface ScheduleResponse {
 export function RequirementsPage() {
     const { scheduleId } = useParams<{ scheduleId: string }>();
     const [rows, setRows] = useState<RequirementRow[]>([{ className: "", ects: 0 }]);
-
+    const navigate = useNavigate();
 
     useEffect(() => {
         async function load() {
@@ -110,6 +110,7 @@ export function RequirementsPage() {
             <div className="button-container">
                 <button onClick={addRow}>Add</button>
                 <button onClick={save}>Save</button>
+                <button onClick={() => navigate(`/schedule-details/${scheduleId}`)}>Back</button>
             </div>
         </div>
     );

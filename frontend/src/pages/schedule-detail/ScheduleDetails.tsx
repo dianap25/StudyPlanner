@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { type ISchedule } from '../schedules-view/ScheduleItem';
 import { ScheduleService } from '../../services/ScheduleService';
 import type { AxiosError } from 'axios';
@@ -9,6 +9,8 @@ export default function ScheduleDetails() {
   const [schedule, setSchedule] = useState<ISchedule | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
+
 
   const fetchSchedule = async () => {
     setLoading(true);
@@ -62,7 +64,7 @@ export default function ScheduleDetails() {
             <>
               <div className="d-flex justify-content-center gap-2 mb-3">
                 <button className="btn btn-primary">Define Course Groups</button>
-                <button className="btn btn-primary">Define Requirements</button>
+                <button className="btn btn-primary" onClick={() => navigate(`/requirements/${id}`)}>Define Requirements</button>
               </div>
 
               <div className="mb-4">
