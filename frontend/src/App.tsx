@@ -15,7 +15,7 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
-        <Route path="/requirements" element={<RequirementsPage />} />
+        <Route path="/requirements/:scheduleId" element={<RequirementsPage />} />
       </Routes>
     </BrowserRouter>
   );

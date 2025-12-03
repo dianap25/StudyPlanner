@@ -10,27 +10,43 @@ namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class RequirementsController() : ControllerBase
+public class RequirementsController : ControllerBase
 {
     [HttpGet("{scheduleId}")]
     public IActionResult Get(int scheduleId)
     {
-        var schedule = TestData.Schedules.FirstOrDefault(s => s.Id == scheduleId);
+        var schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
         if (schedule == null)
             return NotFound();
 
-        return Ok(schedule.Requirements);
+        return Ok(new {
+        id = schedule.Id,
+        requirements = schedule.Requirements.Select(r => new {
+            @class = new {
+                name = r.Class.Name
+            },
+            ects = r.ECTS
+        }).ToList()
+        });
     }
 
     [HttpPut("{scheduleId}")]
-    public IActionResult Update(int scheduleId, [FromBody] ScheduleRequirements newReq)
+    public IActionResult Update(int scheduleId, [FromBody] ScheduleRequirementsInput newReq)
     {
-        var schedule = TestData.Schedules.FirstOrDefault(s => s.Id == scheduleId);
+        var schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
         if (schedule == null)
             return NotFound();
 
-        schedule.Requirements = newReq;
+        int nextId = TestData.Instance.Schedules.SelectMany(s => s.Requirements).Max(r => r.Id) + 1;
 
-        return Ok(schedule.Requirements);
+        schedule.Requirements = newReq.Requirements.Select(r => new Requirement
+        {
+            Id = nextId++,
+            Class = new ProgrammeClass { Name = r.Class.Name },
+            ECTS = r.ECTS,
+        }).ToList();
+
+
+        return Ok();
     }
 }

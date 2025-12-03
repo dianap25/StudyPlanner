@@ -13,4 +13,6 @@ public class Requirement
     [Required]
     public int? ECTS { get; set; }
 
+    public int ScheduleId { get; set; }
+
 }

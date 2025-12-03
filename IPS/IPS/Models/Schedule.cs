@@ -21,6 +21,7 @@ public class Schedule
 
     public IdentityUser User { get; set; }
 
-    public ScheduleRequirements Requirements { get; set; }
+    public List<Requirement> Requirements { get; set; }
+
 
 }

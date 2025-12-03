@@ -1,7 +1,32 @@
-import { useState } from "react";
+import { useState, useEffect} from "react";
+import { useParams } from "react-router-dom";
+
+interface RequirementRow {
+  className: string;
+  ects: number;
+}
 
 export function RequirementsPage() {
-    const [rows, setRows] = useState([{ className: "", ects: 0 }]);
+    const { scheduleId } = useParams<{ scheduleId: string }>();
+    const [rows, setRows] = useState<RequirementRow[]>([{ className: "", ects: 0 }]);
+
+
+    useEffect(() => {
+        async function load() {
+        if (!scheduleId) return;
+        const res = await fetch(`/api/requirements/${scheduleId}`);
+        if (res.ok) {
+            const data = await res.json();
+            const mapped = data.requirements.map((r: any) => ({
+            className: r.class.name ?? "",
+            ects: r.ects ?? 0
+            }));
+            setRows(mapped);
+        }
+        }
+
+        load();
+    }, [scheduleId]);
 
     function addRow() {
         setRows([...rows, { className: "", ects: 0 }]);
@@ -14,11 +39,27 @@ export function RequirementsPage() {
     }
 
     async function save() {
-        await fetch("/api/requirements", {
-            method: "POST",
+        await fetch(`/api/requirements/${scheduleId}`, {
+            method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ rows })
+            body: JSON.stringify({
+                id: scheduleId,
+                requirements: rows.map(r => ({
+                    class: { name: r.className },
+                    ects: r.ects
+                }))
+            })
         });
+
+        const res = await fetch(`/api/requirements/${scheduleId}`);
+        if (res.ok) {
+            const data = await res.json();
+            const mapped = data.requirements.map((r: any) => ({
+            className: r.class.name ?? "",
+            ects: r.ects ?? 0
+            }));
+            setRows(mapped);
+        }
     }
 
     return (
