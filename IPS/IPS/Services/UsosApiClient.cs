@@ -1,18 +1,18 @@
+using System.Linq;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Linq;
-using IPS.Models;
 using HtmlAgilityPack;
+using IPS.Models;
 
 namespace IPS.Services;
 
-public class UsosApiClient
+internal class UsosApiClient
 {
     private readonly HttpClient _http;
     public List<Faculty> faculties = new List<Faculty>();
     public List<Course> courses = new List<Course>();
     // private List<Programme> programmes = new List<Programme>();
-    
+
 
     public UsosApiClient(HttpClient http)
     {
@@ -20,38 +20,39 @@ public class UsosApiClient
         _http.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
     }
 
-    public async Task<List<string>> GetIds(string url, string field){
+    public async Task<List<string>> GetIds(string url, string field)
+    {
         var Ids = new List<string>();
         int num = 20;
         int start = 0;
         bool hasNext = true;
 
         while (hasNext)
+        {
+            try
             {
-                try
+                var curr = $"&num={num}&start={start}";
+
+                var json = await _http.GetStringAsync(url + curr);
+
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                var items = root.GetProperty("items");
+
+                foreach (var item in items.EnumerateArray())
                 {
-                    var curr = $"&num={num}&start={start}";
-
-                    var json = await _http.GetStringAsync(url+curr);
-
-                    using var doc = JsonDocument.Parse(json);
-                    var root = doc.RootElement;
-                    var items = root.GetProperty("items");
-
-                    foreach (var item in items.EnumerateArray())
-                    {
-                        if (item.TryGetProperty(field, out var id))
-                            Ids.Add(id.GetString());
-                    }
-
-                    hasNext = root.GetProperty("next_page").GetBoolean();
-                    start += num;
+                    if (item.TryGetProperty(field, out var id))
+                        Ids.Add(id.GetString());
                 }
-                catch (HttpRequestException ex)
-                {
-                    Console.WriteLine(ex.Message);
-                }
+
+                hasNext = root.GetProperty("next_page").GetBoolean();
+                start += num;
             }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
         return Ids;
     }
 
@@ -62,7 +63,7 @@ public class UsosApiClient
         foreach (var l in letters)
         {
             var url = $"services/fac/search?query={l}&lang=pl";
-            facultyIds.AddRange(await GetIds(url, "id")); 
+            facultyIds.AddRange(await GetIds(url, "id"));
         }
         facultyIds = facultyIds.Distinct().ToList();
         return facultyIds;
@@ -76,7 +77,7 @@ public class UsosApiClient
         foreach (var id in facultyIds)
         {
             var fac = await _http.GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}");
-            
+
             faculties.Add(fac);
         }
         return faculties;
@@ -108,7 +109,7 @@ public class UsosApiClient
                 var match = System.Text.RegularExpressions.Regex.Match(href, @"prz_kod=([\w\-]+)");
                 if (match.Success)
                     courseIds.Add(match.Groups[1].Value);
-                    //Console.WriteLine(match.Groups[1].Value);
+                //Console.WriteLine(match.Groups[1].Value);
             }
 
             offset += limit;
@@ -125,13 +126,15 @@ public class UsosApiClient
     public async Task<(List<Course>, List<string>)> GetAllCoursesAsync(List<string> courseIds)
     {
         var courses = new List<Course>();
-        var facultyIds = new HashSet<string>();;
+        var facultyIds = new HashSet<string>(); ;
 
         foreach (var id in courseIds)
-        {   try
+        {
+            try
             {
                 var c = await _http.GetFromJsonAsync<Course>($"services/courses/course?course_id={id}&fields=id|name|is_currently_conducted|terms|fac_id|ects_credits_simplified");
-                if(c.Active){
+                if (c.Active)
+                {
                     courses.Add(c);
                     facultyIds.Add(c.FacultyId);
                 }
@@ -156,5 +159,9 @@ public class UsosApiClient
         //programmes = await GetAllProgrammesAsync();
     }
 
+    public async Task<List<string>> GetIds(Uri url, string field)
+    {
+        throw new NotImplementedException();
+    }
 }
 

@@ -3,6 +3,8 @@ namespace IPS.Models;
 
 public class LocalizedName
 {
+    public int Id { get; set; }
+
     [JsonPropertyName("pl")]
     public string Pl { get; set; }
 

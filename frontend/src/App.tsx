@@ -9,6 +9,7 @@ import ScheduleDetails from "./pages/schedule-detail/ScheduleDetails";
 import Navbar from "./components/Navbar";
 import SettingPage from "./pages/settings-view/SettingsPage";
 import WelcomePage from "./pages/WelcomePage";
+import SelectionPage from "./pages/auth-view/SelectionPage";
 
 
 function App() {
@@ -38,6 +39,7 @@ function App() {
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
         <Route path="/settings" element={<SettingPage />} />
+        <Route path="/selection" element={<SelectionPage />} />
       </Routes>
     </BrowserRouter>
   );

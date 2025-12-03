@@ -5,7 +5,7 @@ public class Course
 {
     [JsonPropertyName("id")]
     public string Id { get; set; }
-    
+
     [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }
 
