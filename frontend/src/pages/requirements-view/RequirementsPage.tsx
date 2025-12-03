@@ -6,11 +6,19 @@ interface RequirementRow {
   ects: number;
 }
 
+interface RequirementResponse {
+  className: string;
+  ects: number;
+}
+
+interface ScheduleResponse {
+  requirements: RequirementResponse[];
+}
+
+
 export function RequirementsPage() {
     const { scheduleId } = useParams<{ scheduleId: string }>();
     const [rows, setRows] = useState<RequirementRow[]>([{ className: "", ects: 0 }]);
-
-
 
 
     useEffect(() => {
@@ -18,8 +26,8 @@ export function RequirementsPage() {
         if (!scheduleId) return;
         const res = await fetch(`/api/requirements/${scheduleId}`);
         if (res.ok) {
-            const data = await res.json();
-            const mapped = data.requirements.map((r: any) => ({
+            const data: ScheduleResponse = await res.json();
+            const mapped = data.requirements.map((r) => ({
                 className: r.className ?? "",
                 ects: r.ects ?? 0
             }));
@@ -34,7 +42,8 @@ export function RequirementsPage() {
         setRows([...rows, { className: "", ects: 0 }]);
     }
 
-    function updateRow(index: number, field: string, value: any) {
+    function updateRow<K extends keyof RequirementRow>(index: number, field: K, value: RequirementRow[K])
+    {
         const copy = [...rows];
         copy[index] = { ...copy[index], [field]: value };
         setRows(copy);
@@ -54,9 +63,9 @@ export function RequirementsPage() {
 
         const res = await fetch(`/api/requirements/${scheduleId}`);
         if (res.ok) {
-            const data = await res.json();
-            const mapped = data.requirements.map((r: any) => ({
-            className: r.class.name ?? "",
+            const data: ScheduleResponse = await res.json();
+            const mapped = data.requirements.map((r) => ({
+            className: r.className ?? "",
             ects: r.ects ?? 0
             }));
             setRows(mapped);
