@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import type { ISchedule } from "./ScheduleItem";
-import { ScheduleService } from "../../services/ScheduleService";
-import ScheduleItem from "./ScheduleItem";
-import type { AxiosError } from "axios";
-import FilterDropdown from "./FilterDropdown";
-
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { ISchedule } from './ScheduleItem';
+import { ScheduleService } from '../../services/ScheduleService';
+import ScheduleItem from './ScheduleItem';
+import type { AxiosError } from 'axios';
+import FilterDropdown from './FilterDropdown';
 
 export default function SchedulesView() {
   const [schedules, setSchedules] = useState<ISchedule[]>([]);
@@ -66,7 +65,7 @@ export default function SchedulesView() {
 
   return (
     <div className="container p-3">
-      <div className="card">
+      <div className="card shadow">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Schedules</h5>
 

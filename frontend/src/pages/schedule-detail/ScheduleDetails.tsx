@@ -37,7 +37,7 @@ export default function ScheduleDetails() {
 
   return (
     <div className="container p-3">
-      <div className="card">
+      <div className="card shadow">
         <div className="card-header text-left">
           <h2 className="mb-1">{schedule?.name ?? 'Schedule'}</h2>
           <h4 className="text-muted">Semester: {schedule?.semesterNumber ?? '-'}</h4>

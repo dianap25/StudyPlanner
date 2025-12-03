@@ -3,7 +3,7 @@ import type { AxiosError } from 'axios';
 import type { ScheduleInput } from '../pages/schedules-view/NewScheduleForm';
 import type { ISchedule } from '../pages/schedules-view/ScheduleItem';
 
-function extractErrorMessage(error: unknown): string {
+export function extractErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
     const axiosErr = error as AxiosError<{ message?: string }>;
     return axiosErr.response?.data?.message || axiosErr.message || 'Unknown error';

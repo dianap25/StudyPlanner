@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { ScheduleService } from "../../services/ScheduleService";
+import { Link } from 'react-router-dom';
+import { ScheduleService } from '../../services/ScheduleService';
 
 export interface ISchedule {
   id: number;
@@ -24,7 +24,7 @@ export default function ScheduleItem(props: ScheduleItemProps) {
   };
 
   return (
-    <div className="list-group-item d-flex justify-content-between align-items-center m-3">
+    <div className="list-group-item d-flex justify-content-between align-items-center m-3 shadow-sm">
       <div>
         <Link to={`/schedules/${props.id}`}>
           <h3 className="mb-1">{props.name}</h3>
