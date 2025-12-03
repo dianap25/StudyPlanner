@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ScheduleService } from "../../services/ScheduleService";
 
 export interface ISchedule {
@@ -23,9 +24,11 @@ export default function ScheduleItem(props: ScheduleItemProps) {
   };
 
   return (
-    <div className="list-group-item d-flex justify-content-between align-items-center">
+    <div className="list-group-item d-flex justify-content-between align-items-center m-3">
       <div>
-        <h3 className="mb-1">{props.name}</h3>
+        <Link to={`/schedules/${props.id}`}>
+          <h3 className="mb-1">{props.name}</h3>
+        </Link>
         <h5>semester: {props.semesterNumber}</h5>
         <small>{new Date(props.dateCreated).toDateString()}</small>
       </div>

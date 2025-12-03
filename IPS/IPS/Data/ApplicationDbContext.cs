@@ -12,4 +12,7 @@ public class ApplicationDbContext : IdentityDbContext
     }
 
     public DbSet<Schedule> Schedules { get; set; }
+    public DbSet<Faculty> Faculties { get; set; }
+    public DbSet<Programme> Programmes { get; set; }
+    public DbSet<User> Users { get; set; }
 }

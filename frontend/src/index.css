@@ -65,12 +65,67 @@ body {
   color: #aaa;
 }
 
+.auth-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .auth-button:hover {
   background-color: #0b5ed7;
+}
+
+.auth-button:active {
+  transform: scale(0.97);
 }
 
 .auth-footer {
   margin-top: 16px;
   text-align: center;
   font-size: 14px;
+}
+
+.top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+.nav-button {
+  padding: 10px 20px;
+  background: #6366f1;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  background: #4f46e5;
+}
+
+.top-bar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 30px;
+  box-sizing: border-box;
+}
+
+.welcome-title {
+  text-align: center;
+  margin-top: 80px;
+  font-size: 32px;
+  font-weight: 600;
+  color: #111;
 }
