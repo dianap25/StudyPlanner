@@ -20,7 +20,6 @@ public class CoursesController : ControllerBase
         _courseService = courseService;
     }
 
-    [Authorize]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CourseDetails>>> GetCourses()
     {

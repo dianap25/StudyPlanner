@@ -6,4 +6,8 @@ public class CourseDetails
 
     public float ECTS { get; set; }
 
+    public string Faculty { get; set; }
+
+    public List<string> Terms { get; set; }
+
 }

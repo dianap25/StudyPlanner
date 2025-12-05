@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { CourseService } from '../../services/CourseService';
 import type { AxiosError } from 'axios';
+import SearchBar from './SearchBar';
+import CourseItem from './CourseItem';
 
 export interface ICourse {
   id: string;
   name: string;
   ects: number;
+  faculty: string;
+  terms: Array<string>;
 }
 
 export default function CoursesView() {
@@ -40,6 +44,7 @@ export default function CoursesView() {
 
   return (
     <div className="container p-3">
+      <SearchBar />
       <div className="card shadow">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Courses</h5>
@@ -62,19 +67,14 @@ export default function CoursesView() {
                     <th>ID</th>
                     <th>Name</th>
                     <th>ECTS</th>
+                    <th>Faculty</th>
+                    <th>Terms</th>
                     <th className="text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {courses.map((course) => (
-                    <tr key={course.id}>
-                      <td>{course.id}</td>
-                      <td>{course.name}</td>
-                      <td>{course.ects}</td>
-                      <td className="text-end">
-                        <button className="btn btn-outline-primary">Add to schedule</button>
-                      </td>
-                    </tr>
+                    <CourseItem key={course.id} {...course} />
                   ))}
                 </tbody>
               </table>
