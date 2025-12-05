@@ -12,7 +12,11 @@ export interface ICourse {
   terms: Array<string>;
 }
 
-export default function CoursesView() {
+interface CourseViewProps {
+  isLoggedIn: boolean;
+}
+
+export default function CoursesView({ isLoggedIn }: CourseViewProps) {
   const [courses, setCourses] = useState<ICourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -27,7 +31,7 @@ export default function CoursesView() {
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'response' in err) {
         const axiosErr = err as AxiosError<{ error?: string }>;
-        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load schedules');
+        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load courses');
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
@@ -74,7 +78,7 @@ export default function CoursesView() {
                 </thead>
                 <tbody>
                   {courses.map((course) => (
-                    <CourseItem key={course.id} {...course} />
+                    <CourseItem key={course.id} {...course} isLoggedIn={isLoggedIn} />
                   ))}
                 </tbody>
               </table>
