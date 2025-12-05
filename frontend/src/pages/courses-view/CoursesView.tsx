@@ -3,13 +3,14 @@ import { CourseService } from '../../services/CourseService';
 import type { AxiosError } from 'axios';
 import SearchBar from './SearchBar';
 import CourseItem from './CourseItem';
+import { defaultFilter, filterCourses, type SearchFilters } from './SearchUtils';
 
 export interface ICourse {
   id: string;
   name: string;
   ects: number;
   faculty: string;
-  terms: Array<string>;
+  terms: string[];
 }
 
 interface CourseViewProps {
@@ -18,6 +19,7 @@ interface CourseViewProps {
 
 export default function CoursesView({ isLoggedIn }: CourseViewProps) {
   const [courses, setCourses] = useState<ICourse[]>([]);
+  const [filters, setFilters] = useState<SearchFilters>(defaultFilter);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -46,9 +48,11 @@ export default function CoursesView({ isLoggedIn }: CourseViewProps) {
     fetchCourses();
   }, []);
 
+  const filteredCourses = filterCourses(courses, filters);
+
   return (
     <div className="container p-3">
-      <SearchBar />
+      <SearchBar onSearch={setFilters} />
       <div className="card shadow">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Courses</h5>
@@ -77,7 +81,7 @@ export default function CoursesView({ isLoggedIn }: CourseViewProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {courses.map((course) => (
+                  {filteredCourses.map((course) => (
                     <CourseItem key={course.id} {...course} isLoggedIn={isLoggedIn} />
                   ))}
                 </tbody>

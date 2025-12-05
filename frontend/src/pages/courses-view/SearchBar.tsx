@@ -1,16 +1,10 @@
 import * as yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
-interface SearchFilters {
-  courseName?: string;
-  faculty?: string;
-  term?: string;
-  ects?: string;
-}
+import { defaultFilter, type SearchFilters } from './SearchUtils';
 
 interface SearchBarProps {
-  onSearch?: (filters: SearchFilters) => void;
+  onSearch: (filters: SearchFilters) => void;
 }
 
 export default function SearchBar(props: SearchBarProps) {
@@ -18,7 +12,10 @@ export default function SearchBar(props: SearchBarProps) {
     courseName: yup.string().notRequired(),
     faculty: yup.string().notRequired(),
     term: yup.string().notRequired(),
-    ects: yup.string().notRequired(),
+    ects: yup
+      .number()
+      .notRequired()
+      .transform((value, originalValue) => (originalValue === '' ? undefined : value)),
   }) as yup.ObjectSchema<SearchFilters>;
 
   const {
@@ -28,18 +25,11 @@ export default function SearchBar(props: SearchBarProps) {
     formState: { errors },
   } = useForm<SearchFilters>({
     resolver: yupResolver(schema),
-    defaultValues: {
-      courseName: '',
-      faculty: '',
-      term: '',
-      ects: '',
-    },
+    defaultValues: defaultFilter,
   });
 
   const handleSearch = (data: SearchFilters) => {
-    if (props.onSearch) {
-      props.onSearch(data);
-    }
+    props.onSearch(data);
   };
 
   const handleReset = () => {
@@ -89,11 +79,12 @@ export default function SearchBar(props: SearchBarProps) {
             </div>
 
             <div className="col-md-1">
-              <label className="form-label">ECTS</label>
+              <label className="form-label">min ECTS</label>
               <input
                 type="number"
                 className="form-control"
                 placeholder="ECTS"
+                min={0}
                 {...register('ects')}
               />
               {errors.ects && <div className="invalid-feedback d-block">{errors.ects.message}</div>}
