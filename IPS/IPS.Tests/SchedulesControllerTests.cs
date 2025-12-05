@@ -4,6 +4,7 @@ using IPS.Controllers;
 using IPS.Data;
 using IPS.Dtos;
 using IPS.Models;
+using IPS.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,20 +23,29 @@ public class SchedulesControllerTests
 
         return new ApplicationDbContext(options);
     }
-    
+
     private static Mock<IMapper> CreateMapperMock()
     {
         var mapperMock = new Mock<IMapper>();
-        
+
         mapperMock
-            .Setup(m => m.Map<List<ScheduleDetails>>(It.IsAny<List<Schedule>>()))
+            .Setup(m => m.Map<List<ScheduleDetails>>(It.IsAny<List<Schedule>>() ))
             .Returns((List<Schedule> src) =>
                 src.Select(_ => new ScheduleDetails()).ToList());
-        
+
         mapperMock
             .Setup(m => m.Map<ScheduleDetails>(It.IsAny<Schedule>()))
             .Returns(new ScheduleDetails());
-        
+
+        mapperMock
+            .Setup(m => m.Map<List<ScheduleDto>>(It.IsAny<List<Schedule>>() ))
+            .Returns((List<Schedule> src) =>
+                src.Select(_ => new ScheduleDto()).ToList());
+
+        mapperMock
+            .Setup(m => m.Map<ScheduleDto>(It.IsAny<Schedule>()))
+            .Returns(new ScheduleDto());
+
         mapperMock
             .Setup(m => m.Map<Schedule>(It.IsAny<ScheduleInput>()))
             .Returns(new Schedule
@@ -46,13 +56,15 @@ public class SchedulesControllerTests
 
         return mapperMock;
     }
-    
+
     private static SchedulesController CreateController(
         ApplicationDbContext context,
         IMapper mapper,
         string userId)
     {
-        var controller = new SchedulesController(context, mapper);
+        var scheduleService = new ScheduleService(context, new CourseService());
+
+        var controller = new SchedulesController(context, mapper, scheduleService);
 
         var user = new ClaimsPrincipal(
             new ClaimsIdentity(
@@ -89,12 +101,12 @@ public class SchedulesControllerTests
 
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, currentUserId);
-        
+
         var result = await controller.GetSchedules();
-        
+
         var okResult = Assert.IsType<OkObjectResult>(result.Result);
-        var value = Assert.IsAssignableFrom<IEnumerable<ScheduleDetails>>(okResult.Value);
-        
+        var value = Assert.IsAssignableFrom<IEnumerable<ScheduleDto>>(okResult.Value);
+
         Assert.Single(value);
     }
 
@@ -104,7 +116,7 @@ public class SchedulesControllerTests
         using var context = CreateInMemoryContext(nameof(GetScheduleById_ReturnsNotFound_WhenScheduleDoesNotExist));
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, "user-1");
-        
+
         var result = await controller.getScheduleById(123);
         Assert.IsType<NotFoundResult>(result.Result);
     }
@@ -128,11 +140,11 @@ public class SchedulesControllerTests
 
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, currentUserId);
-        
+
         var result = await controller.getScheduleById(10);
         Assert.IsType<UnauthorizedResult>(result.Result);
     }
-    
+
     [Fact]
     public async Task CopySchedule_CreatesCopyForCurrentUser()
     {
@@ -154,12 +166,12 @@ public class SchedulesControllerTests
 
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, currentUserId);
-        
+
         var result = await controller.CopySchedule(5);
-        
+
         var created = Assert.IsType<CreatedAtActionResult>(result.Result);
         Assert.Equal(nameof(SchedulesController.getScheduleById), created.ActionName);
-        
+
         var all = await context.Schedules.OrderBy(s => s.Id).ToListAsync();
         Assert.Equal(2, all.Count);
 
@@ -187,9 +199,9 @@ public class SchedulesControllerTests
 
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, currentUserId);
-        
+
         var result = await controller.DeleteSchedule(20);
-        
+
         Assert.IsType<NoContentResult>(result);
         Assert.Empty(context.Schedules);
     }
@@ -210,7 +222,7 @@ public class SchedulesControllerTests
 
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, "current-user");
-        
+
         var result = await controller.DeleteSchedule(30);
         Assert.IsType<UnauthorizedResult>(result);
     }
