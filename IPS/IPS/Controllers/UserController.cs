@@ -32,8 +32,7 @@ public class UserController : ControllerBase
         {
             return Unauthorized();
         }
-
-        Console.WriteLine("User authorized GET");
+        
         var userProfile = await _context.Users
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
@@ -43,26 +42,15 @@ public class UserController : ControllerBase
             return NotFound();
         }
         
-        Console.WriteLine("User profile GET");
-
         var programme = await _context.Programmes.FirstOrDefaultAsync(p => p.Id == userProfile.MajorId);
         var programmeName = String.Empty;
         var facultyName = String.Empty;
-        Console.WriteLine("+++++++");
-        Console.WriteLine(programme + "{{{PPPPP");
         if (programme != null)
         {
             programmeName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == programme.NameId)).Pl;
-            Console.WriteLine("{{{{{{{{{");
-            Console.WriteLine("ProgrammeName" + programmeName);
-            Console.WriteLine("ProgrammeId" + programme.NameId);
             var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.Id == programme.FacultyId);
             facultyName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == faculty.NameId)).Pl;
         }
-        
-        
-        Console.WriteLine("Program faculty GET");
-        Console.WriteLine(userProfile.MajorId);
      
         var dto = new UpdateProfileDto
         {
@@ -71,7 +59,6 @@ public class UserController : ControllerBase
             ProgrammeId = programmeName,
             FacultyId = facultyName
         };
-        Console.WriteLine("OK GET SAVE");
         return Ok(dto);
     }
     
@@ -82,9 +69,7 @@ public class UserController : ControllerBase
         var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
         if (user == null)
             return Unauthorized();
-
-        Console.WriteLine("User authorized");
-
+        
         var isPasswordChangeRequested =
             !string.IsNullOrWhiteSpace(dto.OldPassword) ||
             !string.IsNullOrWhiteSpace(dto.NewPassword);
@@ -106,8 +91,7 @@ public class UserController : ControllerBase
             {
                 return BadRequest(result.Errors);
             }
-
-            Console.WriteLine("Password changed");
+            
         }
         
         var userProfile = await _context.Users
@@ -127,15 +111,12 @@ public class UserController : ControllerBase
                 ModelState.AddModelError("SemesterNumber", "SemesterNumber must be positive.");
                 return ValidationProblem(ModelState);
             }
-
             userProfile.SemesterNumber = dto.SemesterNumber.Value;
         }
-
         if (!string.IsNullOrWhiteSpace(dto.ProgrammeId))
             userProfile.MajorId = dto.ProgrammeId;
 
         await _context.SaveChangesAsync().ConfigureAwait(false);
-
         return NoContent();
     }
 
