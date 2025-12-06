@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { type ISchedule } from '../schedules-view/ScheduleItem';
 import { ScheduleService } from '../../services/ScheduleService';
 import type { AxiosError } from 'axios';
+import type { ICourse } from '../courses-view/CoursesView';
+
+export interface IScheduleCourse extends ICourse {}
+
+export interface IScheduleDetails extends ISchedule {
+  courses: IScheduleCourse[];
+}
 
 export default function ScheduleDetails() {
   const { id } = useParams();
-  const [schedule, setSchedule] = useState<ISchedule | null>(null);
+  const [schedule, setSchedule] = useState<IScheduleDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -66,8 +73,17 @@ export default function ScheduleDetails() {
               </div>
 
               <div className="mb-4">
-                <h4 className="text-muted">Courses</h4>
-                <div className="border rounded p-3">{}</div>
+                <div className="d-flex gap-3 align-items-center mb-2">
+                  <h4 className="text-muted">Courses</h4>
+                  <Link to={`/schedules/${id}/courses`} className="btn btn-outline-primary btn-sm">
+                    <i className="bi bi-plus-lg fs-4"></i>
+                  </Link>
+                </div>
+                <div className="border rounded p-3">
+                  {schedule?.courses.map((course) => (
+                    <p key={course.id}>{course.name}</p>
+                  ))}
+                </div>
               </div>
 
               <div>

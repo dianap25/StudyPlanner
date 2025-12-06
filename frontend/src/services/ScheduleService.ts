@@ -2,6 +2,7 @@ import api from '../api';
 import type { AxiosError } from 'axios';
 import type { ScheduleInput } from '../pages/schedules-view/NewScheduleForm';
 import type { ISchedule } from '../pages/schedules-view/ScheduleItem';
+import type { IScheduleDetails } from '../pages/schedule-detail/ScheduleDetails';
 
 export function extractErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
@@ -52,10 +53,10 @@ async function createSchedule(schedule: ScheduleInput) {
   }
 }
 
-async function getScheduleById(id: number | string | undefined): Promise<ISchedule> {
+async function getScheduleById(id: number | string | undefined): Promise<IScheduleDetails> {
   try {
     const res = await api.get(`/schedules/${id}`);
-    return res.data as ISchedule;
+    return res.data as IScheduleDetails;
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error));
   }

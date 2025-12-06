@@ -14,10 +14,10 @@ export interface ICourse {
 }
 
 interface CourseViewProps {
-  isLoggedIn: boolean;
+  isSelect: boolean;
 }
 
-export default function CoursesView({ isLoggedIn }: CourseViewProps) {
+export default function CoursesView({ isSelect }: CourseViewProps) {
   const [courses, setCourses] = useState<ICourse[]>([]);
   const [filters, setFilters] = useState<SearchFilters>(defaultFilter);
   const [loading, setLoading] = useState(true);
@@ -74,15 +74,15 @@ export default function CoursesView({ isLoggedIn }: CourseViewProps) {
                   <tr>
                     <th>ID</th>
                     <th>Name</th>
-                    <th>ECTS</th>
                     <th>Faculty</th>
                     <th>Terms</th>
+                    <th>ECTS</th>
                     <th className="text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCourses.map((course) => (
-                    <CourseItem key={course.id} {...course} isLoggedIn={isLoggedIn} />
+                    <CourseItem key={course.id} {...course} isSelect={isSelect} />
                   ))}
                 </tbody>
               </table>

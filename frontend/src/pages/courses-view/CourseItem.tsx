@@ -1,7 +1,7 @@
 import type { ICourse } from './CoursesView';
 
 interface CourseItemProps extends ICourse {
-  isLoggedIn: boolean;
+  isSelect: boolean;
 }
 
 export default function CourseItem(props: CourseItemProps) {
@@ -9,10 +9,10 @@ export default function CourseItem(props: CourseItemProps) {
     <tr>
       <td>{props.id}</td>
       <td>{props.name}</td>
-      <td>{props.ects}</td>
       <td>{props.faculty}</td>
       <td>{props.terms.join(', ')}</td>
-      {props.isLoggedIn ? (
+      <td>{props.ects}</td>
+      {props.isSelect ? (
         <td className="text-end">
           <button className="btn btn-outline-primary">Add to schedule</button>
         </td>

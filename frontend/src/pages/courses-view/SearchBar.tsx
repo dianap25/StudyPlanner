@@ -40,7 +40,7 @@ export default function SearchBar(props: SearchBarProps) {
     <div className="card shadow mb-5 mx-5">
       <div className="card-body">
         <form onSubmit={handleSubmit(handleSearch)}>
-          <div className="row g-3">
+          <div className="row g-3 mb-3">
             <div className="col-md-7">
               <label className="form-label">Course</label>
               <input
@@ -89,17 +89,20 @@ export default function SearchBar(props: SearchBarProps) {
               />
               {errors.ects && <div className="invalid-feedback d-block">{errors.ects.message}</div>}
             </div>
+          </div>
 
-            <div className="col-md-2 d-flex align-items-end gap-2">
-              <button type="submit" className="btn btn-primary w-100">
-                Search
+          <div className="row">
+            <div className="col d-flex align-items-center">
+              <button onClick={() => window.history.back()} className="btn btn-outline-primary">
+                Back
               </button>
-              <button
-                type="button"
-                className="btn btn-outline-secondary w-100"
-                onClick={handleReset}
-              >
+            </div>
+            <div className="col d-flex justify-content-end gap-2">
+              <button type="button" className="btn btn-outline-secondary" onClick={handleReset}>
                 Reset
+              </button>
+              <button type="submit" className="btn btn-primary">
+                Search
               </button>
             </div>
           </div>

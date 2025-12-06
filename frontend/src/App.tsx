@@ -14,6 +14,7 @@ import WelcomePage from './pages/WelcomePage';
 import SelectionPage from './pages/auth-view/SelectionPage';
 import CoursesView from './pages/courses-view/CoursesView';
 import { isJwtValid } from './utils/jwt';
+import CourseSelection from './pages/courses-view/CourseSelection';
 
 function AppInner() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
@@ -66,7 +67,8 @@ function AppInner() {
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
-        <Route path="/courses" element={<CoursesView isLoggedIn={isLoggedIn} />} />
+        <Route path="/schedules/:id/courses" element={<CourseSelection />} />
+        <Route path="/courses" element={<CoursesView isSelect={false} />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
       </Routes>
