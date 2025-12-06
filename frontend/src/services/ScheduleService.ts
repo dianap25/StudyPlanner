@@ -62,10 +62,30 @@ async function getScheduleById(id: number | string | undefined): Promise<ISchedu
   }
 }
 
+async function addCourseToSchedule(id: number | string, courseId: string) {
+  try {
+    const res = await api.post(`/schedules/${id}/courses/${courseId}`);
+    return res;
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
+async function removeCourseFromSchedule(id: number | string, courseId: string) {
+  try {
+    const res = await api.delete(`/schedules/${id}/courses/${courseId}`);
+    return res;
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
 export const ScheduleService = {
   getSchedules,
   copySchedule,
   deleteSchedule,
   createSchedule,
   getScheduleById,
+  addCourseToSchedule,
+  removeCourseFromSchedule,
 };

@@ -42,6 +42,13 @@ export default function ScheduleDetails() {
     fetchSchedule();
   }, [id]);
 
+  const handleRemoveCourse = async (courseId: string) => {
+    if (id) await ScheduleService.removeCourseFromSchedule(id, courseId);
+    setSchedule((prev) =>
+      prev ? { ...prev, courses: prev.courses.filter((c) => c.id !== courseId) } : prev,
+    );
+  };
+
   return (
     <div className="container p-3">
       <div className="card shadow">
@@ -81,7 +88,15 @@ export default function ScheduleDetails() {
                 </div>
                 <div className="border rounded p-3">
                   {schedule?.courses.map((course) => (
-                    <p key={course.id}>{course.name}</p>
+                    <div className="mb-3">
+                      <p key={course.id}>{course.name}</p>
+                      <button
+                        onClick={() => handleRemoveCourse(course.id)}
+                        className="btn btn-primary"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>

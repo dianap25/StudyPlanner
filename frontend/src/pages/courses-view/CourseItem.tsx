@@ -1,10 +1,15 @@
+import { ScheduleService } from '../../services/ScheduleService';
 import type { ICourse } from './CoursesView';
 
 interface CourseItemProps extends ICourse {
-  isSelect: boolean;
+  scheduleId?: string;
 }
 
 export default function CourseItem(props: CourseItemProps) {
+  const handleAddCourse = async () => {
+    if (props.scheduleId) await ScheduleService.addCourseToSchedule(props.scheduleId, props.id);
+  };
+
   return (
     <tr>
       <td>{props.id}</td>
@@ -12,9 +17,11 @@ export default function CourseItem(props: CourseItemProps) {
       <td>{props.faculty}</td>
       <td>{props.terms.join(', ')}</td>
       <td>{props.ects}</td>
-      {props.isSelect ? (
+      {props.scheduleId ? (
         <td className="text-end">
-          <button className="btn btn-outline-primary">Add to schedule</button>
+          <button onClick={() => handleAddCourse()} className="btn btn-outline-primary">
+            Add to schedule
+          </button>
         </td>
       ) : (
         <td className="text-end">

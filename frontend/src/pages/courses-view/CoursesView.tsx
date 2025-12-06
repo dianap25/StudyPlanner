@@ -14,10 +14,10 @@ export interface ICourse {
 }
 
 interface CourseViewProps {
-  isSelect: boolean;
+  scheduleId?: string;
 }
 
-export default function CoursesView({ isSelect }: CourseViewProps) {
+export default function CoursesView({ scheduleId }: CourseViewProps) {
   const [courses, setCourses] = useState<ICourse[]>([]);
   const [filters, setFilters] = useState<SearchFilters>(defaultFilter);
   const [loading, setLoading] = useState(true);
@@ -82,7 +82,7 @@ export default function CoursesView({ isSelect }: CourseViewProps) {
                 </thead>
                 <tbody>
                   {filteredCourses.map((course) => (
-                    <CourseItem key={course.id} {...course} isSelect={isSelect} />
+                    <CourseItem key={course.id} {...course} scheduleId={scheduleId} />
                   ))}
                 </tbody>
               </table>
