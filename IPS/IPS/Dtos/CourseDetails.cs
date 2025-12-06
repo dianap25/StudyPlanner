@@ -1,3 +1,4 @@
+namespace IPS.Dtos;
 public class CourseDetails
 {
     public string Id { get; set; }

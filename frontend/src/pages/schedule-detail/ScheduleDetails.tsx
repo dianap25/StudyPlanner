@@ -44,9 +44,7 @@ export default function ScheduleDetails() {
 
   const handleRemoveCourse = async (courseId: string) => {
     if (id) await ScheduleService.removeCourseFromSchedule(id, courseId);
-    setSchedule((prev) =>
-      prev ? { ...prev, courses: prev.courses.filter((c) => c.id !== courseId) } : prev,
-    );
+    fetchSchedule();
   };
 
   return (

@@ -22,5 +22,22 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.Terms, opt => opt.MapFrom(src => src.Terms
                 .Select(t => t.Id.EndsWith('Z') ? "Winter" : t.Id.EndsWith('L') ? "Summer" : "-")
                     .Distinct().ToList()));
+
+        this.CreateMap<Course, ScheduleCourseDto>()
+            .IncludeBase<Course, CourseDetails>();
+
+        this.CreateMap<Course, CourseView>()
+            .IncludeBase<Course, CourseDetails>()
+            .ForMember(dest => dest.IsAdded, opt => opt.MapFrom((src, dest, destMember, context) =>
+            {
+                if (context.TryGetItems(out var items) &&
+                    items.TryGetValue("ScheduleCourseIds", out var value) &&
+                    value is List<string> registeredCourseIds)
+                {
+                    return registeredCourseIds.Contains(src.Id);
+                }
+
+                return (bool?)null;
+            }));
     }
 }

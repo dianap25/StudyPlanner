@@ -12,6 +12,6 @@ public class ScheduleDetails
 
     public DateTime DateCreated { get; set; }
 
-    public List<CourseDetails> Courses { get; set; } = new();
+    public List<ScheduleCourseDto> Courses { get; set; } = new();
 
 }

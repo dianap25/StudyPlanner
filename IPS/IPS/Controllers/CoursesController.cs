@@ -1,6 +1,7 @@
 namespace IPS.Controllers;
 
 using AutoMapper;
+using IPS.Dtos;
 using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -24,7 +25,7 @@ public class CoursesController : ControllerBase
     public async Task<ActionResult<IEnumerable<CourseDetails>>> GetCourses()
     {
         var courses = _courseService.GetAll();
-        var response = _mapper.Map<List<CourseDetails>>(courses);
+        var response = _mapper.Map<List<CourseView>>(courses);
         return Ok(response);
     }
 }
