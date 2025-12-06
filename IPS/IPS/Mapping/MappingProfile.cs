@@ -20,7 +20,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.ECTS, opt => opt.MapFrom(src => src.ECTS ?? 0))
             .ForMember(dest => dest.Faculty, opt => opt.MapFrom(src => src.Faculty.Name.Pl))
             .ForMember(dest => dest.Terms, opt => opt.MapFrom(src => src.Terms
-                .Select(t => t.Id.EndsWith('Z') ? "Winter" : t.Id.EndsWith('L') ? "Summer" : "-")
+                .Select(t => t.Id.EndsWith("Z") ? "Winter" : t.Id.EndsWith("L") ? "Summer" : "-")
                     .Distinct().ToList()));
 
         this.CreateMap<Course, ScheduleCourseDto>()
@@ -30,14 +30,13 @@ public class MappingProfile : Profile
             .IncludeBase<Course, CourseDetails>()
             .ForMember(dest => dest.IsAdded, opt => opt.MapFrom((src, dest, destMember, context) =>
             {
-                if (context.TryGetItems(out var items) &&
-                    items.TryGetValue("ScheduleCourseIds", out var value) &&
-                    value is List<string> registeredCourseIds)
+                if (context.Items.TryGetValue("ScheduleCourseIds", out var value) &&
+                    value is IEnumerable<string> ids)
                 {
-                    return registeredCourseIds.Contains(src.Id);
+                    return ids.Contains(src.Id);
                 }
 
-                return (bool?)null;
+                return false;
             }));
     }
 }

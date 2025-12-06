@@ -42,13 +42,14 @@ public class SchedulesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ScheduleDetails>> getScheduleById(int id)
     {
-        var schedule = await this._scheduleService.GetScheduleById(id).ConfigureAwait(false);
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        var schedule = await this._scheduleService.GetScheduleById(id, currentUserId).ConfigureAwait(false);
         if (schedule == null)
         {
             return NotFound();
         }
 
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (schedule.UserId != currentUserId)
         {
             return Unauthorized();
@@ -62,7 +63,7 @@ public class SchedulesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ScheduleDto>> CreateSchedule(ScheduleInput schedule)
     {
-        var currentUserId = this.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = this.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         var newSchedule = this._mapper.Map<Schedule>(schedule);
         newSchedule.UserId = currentUserId;
@@ -79,13 +80,14 @@ public class SchedulesController : ControllerBase
     [HttpPost("{id}/copy")]
     public async Task<ActionResult<ScheduleDetails>> CopySchedule(int id)
     {
-        var original = await this._scheduleService.GetScheduleById(id).ConfigureAwait(false);
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        var original = await this._scheduleService.GetScheduleById(id, currentUserId).ConfigureAwait(false);
         if (original == null)
         {
             return NotFound();
         }
 
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (original.UserId != currentUserId)
         {
             return Unauthorized();
@@ -104,7 +106,7 @@ public class SchedulesController : ControllerBase
 
         foreach (var sc in original.ScheduleCourses)
         {
-           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId).ConfigureAwait(false);
+           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId).ConfigureAwait(false);
         }
 
 
@@ -116,7 +118,7 @@ public class SchedulesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteSchedule(int id)
     {
-        var schedule = _context.Schedules.Find(id);
+        var schedule = await _context.Schedules.FindAsync(id);
         if (schedule == null)
         {
             return NotFound();
@@ -138,19 +140,20 @@ public class SchedulesController : ControllerBase
     [HttpPost("{id}/courses/{courseId}")]
     public async Task<IActionResult> AddCourseToSchedule(int id, string courseId)
     {
-        var schedule = await _scheduleService.GetScheduleById(id);
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        var schedule = await _scheduleService.GetScheduleById(id, currentUserId);
         if (schedule == null)
         {
             return NotFound();
         }
 
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (schedule.UserId != currentUserId)
         {
             return Unauthorized();
         }
 
-        var result = await _scheduleService.AddCourseToSchedule(id, courseId);
+        var result = await _scheduleService.AddCourseToSchedule(id, courseId, currentUserId);
         if (!result)
         {
             return BadRequest();
@@ -163,19 +166,20 @@ public class SchedulesController : ControllerBase
     [HttpDelete("{id}/courses/{courseId}")]
     public async Task<IActionResult> RemoveCourseFromSchedule(int id, string courseId)
     {
-        var schedule = await _scheduleService.GetScheduleById(id);
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        var schedule = await _scheduleService.GetScheduleById(id, currentUserId);
         if (schedule == null)
         {
             return NotFound();
         }
 
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (schedule.UserId != currentUserId)
         {
             return Unauthorized();
         }
 
-        var result = await _scheduleService.RemoveCourseFromSchedule(id, courseId);
+        var result = await _scheduleService.RemoveCourseFromSchedule(id, courseId, currentUserId);
         if (!result)
         {
             return BadRequest();
