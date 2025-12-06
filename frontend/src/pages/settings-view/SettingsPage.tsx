@@ -248,7 +248,7 @@ export default function SettingsPage() {
             navigate("/");
         } catch (err: unknown) {
             const axiosErr = err as AxiosError<unknown>;
-            const data = axiosErr.response?.data as any;
+            const data = axiosErr.response?.data as unknown;
 
             if (Array.isArray(data)) {
                 setError(

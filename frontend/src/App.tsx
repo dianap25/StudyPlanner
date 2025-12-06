@@ -35,8 +35,9 @@ function AppInner() {
           { headers: { Authorization: `Bearer ${token}` } }
         );
       }
-    } catch {
+    } catch (error) {
 
+      console.error("Logout request failed", error);
     } finally {
       localStorage.removeItem("token");
       setIsLoggedIn(false);
