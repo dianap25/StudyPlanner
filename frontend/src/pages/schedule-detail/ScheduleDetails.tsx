@@ -54,7 +54,7 @@ export default function ScheduleDetails() {
                     <i className="bi bi-plus-lg fs-4"></i>
                   </Link>
                 </div>
-                <div className="border rounded p-3">
+                <div className="border shadow-sm rounded p-3">
                   {schedule?.courses.map((course) => (
                     <ScheduleCourseItem {...course} onUpdate={removeCourse} />
                   ))}
