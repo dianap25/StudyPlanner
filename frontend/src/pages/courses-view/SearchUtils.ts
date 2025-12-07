@@ -1,4 +1,4 @@
-import type { ICourse } from './CoursesView';
+import type { ICourse, ICourseItem } from './CoursesView';
 
 export interface SearchFilters {
   courseName?: string;
@@ -14,7 +14,7 @@ export const defaultFilter: SearchFilters = {
   ects: undefined,
 };
 
-export function filterCourses(courses: ICourse[], filters: SearchFilters) {
+export function filterCourses(courses: ICourseItem[], filters: SearchFilters) {
   return courses.filter((course) => {
     if (filters.courseName) {
       if (!course.name.toLowerCase().includes(filters.courseName.toLowerCase())) return false;

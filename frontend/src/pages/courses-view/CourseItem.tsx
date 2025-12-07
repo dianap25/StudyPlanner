@@ -1,13 +1,21 @@
 import { ScheduleService } from '../../services/ScheduleService';
-import type { ICourse } from './CoursesView';
+import type { ICourseItem } from './CoursesView';
 
-interface CourseItemProps extends ICourse {
+interface CourseItemProps extends ICourseItem {
   scheduleId?: string;
+  onUpdate: (courseId: string, isAdded: boolean) => void;
 }
 
 export default function CourseItem(props: CourseItemProps) {
   const handleAddCourse = async () => {
     if (props.scheduleId) await ScheduleService.addCourseToSchedule(props.scheduleId, props.id);
+    props.onUpdate(props.id, true);
+  };
+
+  const handleRemoveCourse = async () => {
+    if (props.scheduleId)
+      await ScheduleService.removeCourseFromSchedule(props.scheduleId, props.id);
+    props.onUpdate(props.id, false);
   };
 
   return (
@@ -19,9 +27,15 @@ export default function CourseItem(props: CourseItemProps) {
       <td>{props.ects}</td>
       {props.scheduleId ? (
         <td className="text-end">
-          <button onClick={() => handleAddCourse()} className="btn btn-outline-primary">
-            Add to schedule
-          </button>
+          {props.isAdded ? (
+            <button onClick={handleRemoveCourse} className="btn btn-outline-danger">
+              Remove from schedule
+            </button>
+          ) : (
+            <button onClick={handleAddCourse} className="btn btn-outline-primary">
+              Add to schedule
+            </button>
+          )}
         </td>
       ) : (
         <td className="text-end">

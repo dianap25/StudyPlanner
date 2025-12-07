@@ -13,12 +13,16 @@ export interface ICourse {
   terms: string[];
 }
 
+export interface ICourseItem extends ICourse {
+  isAdded: boolean;
+}
+
 interface CourseViewProps {
   scheduleId?: string;
 }
 
 export default function CoursesView({ scheduleId }: CourseViewProps) {
-  const [courses, setCourses] = useState<ICourse[]>([]);
+  const [courses, setCourses] = useState<ICourseItem[]>([]);
   const [filters, setFilters] = useState<SearchFilters>(defaultFilter);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,7 +32,7 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
     setError('');
 
     try {
-      const data = await CourseService.getCourses();
+      const data = await CourseService.getCourses(scheduleId);
       setCourses(data);
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'response' in err) {
@@ -47,6 +51,10 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
   useEffect(() => {
     fetchCourses();
   }, []);
+
+  const updateCourses = (courseId: string, isAdded: boolean) => {
+    setCourses((prev) => prev.map((c) => (c.id === courseId ? { ...c, isAdded } : c)));
+  };
 
   const filteredCourses = filterCourses(courses, filters);
 
@@ -82,7 +90,12 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
                 </thead>
                 <tbody>
                   {filteredCourses.map((course) => (
-                    <CourseItem key={course.id} {...course} scheduleId={scheduleId} />
+                    <CourseItem
+                      key={course.id}
+                      {...course}
+                      scheduleId={scheduleId}
+                      onUpdate={updateCourses}
+                    />
                   ))}
                 </tbody>
               </table>
