@@ -4,6 +4,8 @@ import { type ISchedule } from '../schedules-view/ScheduleItem';
 import { ScheduleService } from '../../services/ScheduleService';
 import type { AxiosError } from 'axios';
 import type { ICourse } from '../courses-view/CoursesView';
+import ScheduleCourseItem from './ScheduleCourseItem';
+import { useSchedule } from '../../hooks/useSchedule';
 
 export interface IScheduleCourse extends ICourse {}
 
@@ -13,39 +15,7 @@ export interface IScheduleDetails extends ISchedule {
 
 export default function ScheduleDetails() {
   const { id } = useParams();
-  const [schedule, setSchedule] = useState<IScheduleDetails | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const fetchSchedule = async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const data = await ScheduleService.getScheduleById(id);
-      setSchedule(data);
-    } catch (err: unknown) {
-      if (typeof err === 'object' && err !== null && 'response' in err) {
-        const axiosErr = err as AxiosError<{ error?: string }>;
-        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load schedules');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to load schedules');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSchedule();
-  }, [id]);
-
-  const handleRemoveCourse = async (courseId: string) => {
-    if (id) await ScheduleService.removeCourseFromSchedule(id, courseId);
-    fetchSchedule();
-  };
+  const { schedule, loading, error, removeCourse } = useSchedule(id);
 
   return (
     <div className="container p-3">
@@ -86,15 +56,7 @@ export default function ScheduleDetails() {
                 </div>
                 <div className="border rounded p-3">
                   {schedule?.courses.map((course) => (
-                    <div className="mb-3">
-                      <p key={course.id}>{course.name}</p>
-                      <button
-                        onClick={() => handleRemoveCourse(course.id)}
-                        className="btn btn-primary"
-                      >
-                        Remove
-                      </button>
-                    </div>
+                    <ScheduleCourseItem {...course} onUpdate={removeCourse} />
                   ))}
                 </div>
               </div>

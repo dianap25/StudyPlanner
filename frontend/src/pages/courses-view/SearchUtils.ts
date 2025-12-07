@@ -26,20 +26,16 @@ export function filterCourses(courses: ICourseItem[], filters: SearchFilters) {
 
     if (filters.ects !== undefined && course.ects < filters.ects) return false;
 
-    if (filters.term) {
-      if (filters.term == 'Summer') {
-        if (!course.terms.includes('Summer')) return false;
-      }
-      if (filters.term == 'Winter') {
-        if (!course.terms.includes('Winter')) return false;
-      }
-      if (filters.term == 'All year') {
-        if (!course.terms.includes('Summer') || !course.terms.includes('Winter')) {
-          return false;
-        }
-      }
+    if (!filters.term) return true;
+    switch (filters.term) {
+      case 'Summer':
+        return course.terms.includes('Summer');
+      case 'Winter':
+        return course.terms.includes('Winter');
+      case 'All Year':
+        return course.terms.includes('Summer') && course.terms.includes('Winter');
+      default:
+        return true;
     }
-
-    return true;
   });
 }
