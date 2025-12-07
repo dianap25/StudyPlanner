@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { type ISchedule } from '../schedules-view/ScheduleItem';
-import { ScheduleService } from '../../services/ScheduleService';
-import type { AxiosError } from 'axios';
 import type { ICourse } from '../courses-view/CoursesView';
 import ScheduleCourseItem from './ScheduleCourseItem';
 import { useSchedule } from '../../hooks/useSchedule';
 
-export interface IScheduleCourse extends ICourse {}
+export interface IScheduleCourse extends ICourse {
+  note?: string;
+  courseGroup?: string;
+}
 
 export interface IScheduleDetails extends ISchedule {
   courses: IScheduleCourse[];

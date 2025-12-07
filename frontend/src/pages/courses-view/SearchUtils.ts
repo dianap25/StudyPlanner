@@ -1,4 +1,4 @@
-import type { ICourse, ICourseItem } from './CoursesView';
+import type { ICourseItem } from './CoursesView';
 
 export interface SearchFilters {
   courseName?: string;
