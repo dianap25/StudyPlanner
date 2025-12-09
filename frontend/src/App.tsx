@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -12,16 +12,27 @@ import Navbar from "./components/Navbar";
 import SettingPage from "./pages/settings-view/SettingsPage";
 import WelcomePage from "./pages/WelcomePage";
 import SelectionPage from "./pages/auth-view/SelectionPage";
+import { isJwtValid } from "./utils/jwt";
+
 
 function AppInner() {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    () => !!localStorage.getItem("token")
-  );
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const token = localStorage.getItem("token");
+    return !!token && isJwtValid(token);
+  });
 
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token && !isJwtValid(token)) {
+      localStorage.removeItem("token");
+    }
+  }, []);
+
   const handleLogin = () => {
-    setIsLoggedIn(true);
+    const token = localStorage.getItem("token");
+    setIsLoggedIn(!!token && isJwtValid(token));
   };
 
   const handleLogout = async () => {
@@ -36,7 +47,6 @@ function AppInner() {
         );
       }
     } catch (error) {
-
       console.error("Logout request failed", error);
     } finally {
       localStorage.removeItem("token");
