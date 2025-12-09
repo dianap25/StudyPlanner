@@ -1,33 +1,62 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import axios from "axios";
+
 import LoginPage from "./pages/auth-view/LoginPage";
 import RegisterPage from "./pages/auth-view/RegisterPage";
 import SchedulesView from "./pages/schedules-view/SchedulesView";
 import NewScheduleForm from "./pages/schedules-view/NewScheduleForm";
-import './App.css';
+import "./App.css";
 import ScheduleDetails from "./pages/schedule-detail/ScheduleDetails";
 import Navbar from "./components/Navbar";
 import SettingPage from "./pages/settings-view/SettingsPage";
 import WelcomePage from "./pages/WelcomePage";
 import SelectionPage from "./pages/auth-view/SelectionPage";
+import { isJwtValid } from "./utils/jwt";
 
 
-function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    () => !!localStorage.getItem("token")
-  );
+function AppInner() {
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const token = localStorage.getItem("token");
+    return !!token && isJwtValid(token);
+  });
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token && !isJwtValid(token)) {
+      localStorage.removeItem("token");
+    }
+  }, []);
 
   const handleLogin = () => {
-    setIsLoggedIn(true);
+    const token = localStorage.getItem("token");
+    setIsLoggedIn(!!token && isJwtValid(token));
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setIsLoggedIn(false);
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+
+    try {
+      if (token) {
+        await axios.post(
+          "https://localhost:5001/api/auth/logout",
+          {},
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+      }
+    } catch (error) {
+      console.error("Logout request failed", error);
+    } finally {
+      localStorage.removeItem("token");
+      setIsLoggedIn(false);
+      navigate("/login");
+    }
   };
 
   return (
-    <BrowserRouter>
+    <>
       <Navbar isLoggedIn={isLoggedIn} onLogout={handleLogout} />
 
       <Routes>
@@ -36,13 +65,18 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
-        <Route path="/settings" element={<SettingPage />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
       </Routes>
-    </BrowserRouter>
+    </>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppInner />
+    </BrowserRouter>
+  );
+}

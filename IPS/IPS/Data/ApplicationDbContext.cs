@@ -15,4 +15,6 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<Faculty> Faculties { get; set; }
     public DbSet<Programme> Programmes { get; set; }
     public DbSet<User> Users { get; set; }
+    
+    public DbSet<LocalizedName> LocalizedName { get; set; }
 }
