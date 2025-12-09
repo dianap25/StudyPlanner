@@ -68,7 +68,7 @@ function AppInner() {
         <Route path="/schedules/create" element={<NewScheduleForm />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
         <Route path="/schedules/:id/courses" element={<CourseSelection />} />
-        <Route path="/courses" element={<CoursesView isSelect={false} />} />
+        <Route path="/courses" element={<CoursesView />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
       </Routes>
