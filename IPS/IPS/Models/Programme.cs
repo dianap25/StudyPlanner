@@ -9,4 +9,6 @@ public class Programme
 
     public string FacultyId { get; set; }
 
+    public Faculty Faculty { get; set; }
+
 }

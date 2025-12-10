@@ -15,6 +15,8 @@ public class Course
     [JsonPropertyName("fac_id")]
     public string FacultyId { get; set; }
 
+    public Faculty Faculty { get; set; }
+
     [JsonPropertyName("terms")]
     public List<Term> Terms { get; set; } = new();
 

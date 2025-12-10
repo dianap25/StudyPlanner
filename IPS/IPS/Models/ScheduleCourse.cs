@@ -1,0 +1,14 @@
+namespace IPS.Models;
+
+public class ScheduleCourse
+{
+    public int Id { get; set; }
+
+    public int ScheduleId { get; set; }
+
+    public Schedule Schedule { get; set; }
+
+    public string CourseId { get; set; }
+
+    public Course Course { get; set; }
+}

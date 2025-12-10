@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
 
 type NavbarProps = {
   isLoggedIn: boolean;
@@ -9,7 +9,7 @@ export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
   if (!isLoggedIn) return null;
 
   return (
-    <nav className="navbar bg-body-tertiary">
+    <nav className="navbar bg-body-tertiary shadow-sm">
       <div className="container-fluid">
         <span className="navbar-brand mb-0 h1">IPS</span>
 
