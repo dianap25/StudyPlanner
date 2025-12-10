@@ -2,8 +2,9 @@ import api from '../api';
 import type { AxiosError } from 'axios';
 import type { ScheduleInput } from '../pages/schedules-view/NewScheduleForm';
 import type { ISchedule } from '../pages/schedules-view/ScheduleItem';
+import type { IScheduleDetails } from '../pages/schedule-detail/ScheduleDetails';
 
-function extractErrorMessage(error: unknown): string {
+export function extractErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
     const axiosErr = error as AxiosError<{ message?: string }>;
     return axiosErr.response?.data?.message || axiosErr.message || 'Unknown error';
@@ -52,10 +53,28 @@ async function createSchedule(schedule: ScheduleInput) {
   }
 }
 
-async function getScheduleById(id: number | string | undefined): Promise<ISchedule> {
+async function getScheduleById(id: number | string | undefined): Promise<IScheduleDetails> {
   try {
     const res = await api.get(`/schedules/${id}`);
-    return res.data as ISchedule;
+    return res.data as IScheduleDetails;
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
+async function addCourseToSchedule(id: number | string, courseId: string) {
+  try {
+    const res = await api.post(`/schedules/${id}/courses/${courseId}`);
+    return res;
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
+async function removeCourseFromSchedule(id: number | string, courseId: string) {
+  try {
+    const res = await api.delete(`/schedules/${id}/courses/${courseId}`);
+    return res;
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error));
   }
@@ -67,4 +86,6 @@ export const ScheduleService = {
   deleteSchedule,
   createSchedule,
   getScheduleById,
+  addCourseToSchedule,
+  removeCourseFromSchedule,
 };

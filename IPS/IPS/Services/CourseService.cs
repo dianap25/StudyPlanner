@@ -2,6 +2,7 @@ using IPS.Data;
 using IPS.Dtos;
 using IPS.Models;
 using Microsoft.EntityFrameworkCore;
+using IPS.Models.Test;
 
 namespace IPS.Services;
 
@@ -39,5 +40,7 @@ public class CourseService
         }
         return await query.ToListAsync();
     }
+    public IEnumerable<Course> GetAll() => TestCourses.Courses;
 
+    public Course? GetById(string id) => TestCourses.Courses.FirstOrDefault(c => c.Id == id);
 }
