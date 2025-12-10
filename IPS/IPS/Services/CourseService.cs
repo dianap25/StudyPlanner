@@ -1,0 +1,43 @@
+using IPS.Data;
+using IPS.Dtos;
+using IPS.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace IPS.Services;
+
+public class CourseService
+{
+    private readonly ApplicationDbContext _db;
+
+    public CourseService(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<List<Course>> GetCoursesAsync(CourseFilterDto filter)
+    {
+        IQueryable<Course> query = _db.Courses;
+
+        if (!string.IsNullOrWhiteSpace(filter.FacultyId))
+        {
+            query = query.Where(c => c.FacultyId == filter.FacultyId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Term))
+        {
+            query = query.Where(c => c.Terms.Any(t => t.Id == filter.Term));
+        }
+
+        if (filter.MinEcts.HasValue)
+        {
+            query = query.Where(c => c.ECTS >= filter.MinEcts.Value);
+        }
+
+        if (filter.MaxEcts.HasValue)
+        {
+            query = query.Where(c => c.ECTS <= filter.MaxEcts.Value);
+        }
+        return await query.ToListAsync();
+    }
+
+}
