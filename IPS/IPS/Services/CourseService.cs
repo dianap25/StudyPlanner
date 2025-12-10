@@ -15,7 +15,7 @@ public class CourseService
         _db = db;
     }
 
-    public async Task<List<Course>> GetCoursesAsync(CourseFilterDto filter)
+    public async Task<List<Course>> GetCoursesFiltered(CourseFilterDto filter)
     {
         IQueryable<Course> query = _db.Courses;
 
@@ -26,7 +26,7 @@ public class CourseService
 
         if (!string.IsNullOrWhiteSpace(filter.Term))
         {
-            query = query.Where(c => c.Terms.Any(t => t.Id == filter.Term));
+            query = query.Where(c => c.Terms.Any(t => t.Name == filter.Term));
         }
 
         if (filter.MinEcts.HasValue)

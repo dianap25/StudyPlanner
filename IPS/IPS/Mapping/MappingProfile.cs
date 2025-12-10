@@ -20,7 +20,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.ECTS, opt => opt.MapFrom(src => src.ECTS ?? 0))
             .ForMember(dest => dest.Faculty, opt => opt.MapFrom(src => src.Faculty.Name.Pl))
             .ForMember(dest => dest.Terms, opt => opt.MapFrom(src => src.Terms
-                .Select(t => t.Id.EndsWith("Z") ? "Winter" : t.Id.EndsWith("L") ? "Summer" : "-")
+                .Select(t => t.Name.EndsWith("Z") ? "Winter" : t.Name.EndsWith("L") ? "Summer" : "-")
                     .Distinct().ToList()));
 
         this.CreateMap<Course, ScheduleCourseDto>()

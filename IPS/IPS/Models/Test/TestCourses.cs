@@ -11,7 +11,7 @@ public static class TestCourses
             ECTS = 6,
             FacultyId = "WEiTI",
             Faculty = TestFaculties.Faculties.Find(f => f.Id == "WEiTI"),
-            Terms = new List<Term> { new Term { Id = "2025Z" } },
+            Terms = new List<Term> { new Term { Name = "2025Z" } },
             Active = true,
         },
         new Course
@@ -21,7 +21,7 @@ public static class TestCourses
             ECTS = 5,
             FacultyId = "WEiTI",
             Faculty = TestFaculties.Faculties.Find(f => f.Id == "WEiTI"),
-            Terms = new List<Term> { new Term { Id = "2025Z" }, new Term { Id = "2025L" } },
+            Terms = new List<Term> { new Term { Name = "2025Z" }, new Term { Name = "2025L" } },
             Active = true,
         },
     };

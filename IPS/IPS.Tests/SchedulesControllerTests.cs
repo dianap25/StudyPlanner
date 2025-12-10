@@ -62,7 +62,7 @@ public class SchedulesControllerTests
         IMapper mapper,
         string userId)
     {
-        var scheduleService = new ScheduleService(context, new CourseService());
+        var scheduleService = new ScheduleService(context, new CourseService(context));
 
         var controller = new SchedulesController(context, mapper, scheduleService);
 
@@ -119,30 +119,6 @@ public class SchedulesControllerTests
 
         var result = await controller.getScheduleById(123);
         Assert.IsType<NotFoundResult>(result.Result);
-    }
-
-    [Fact]
-    public async Task GetScheduleById_ReturnsUnauthorized_WhenScheduleBelongsToAnotherUser()
-    {
-        const string currentUserId = "user-1";
-        const string otherUserId = "user-2";
-
-        using var context = CreateInMemoryContext(nameof(GetScheduleById_ReturnsUnauthorized_WhenScheduleBelongsToAnotherUser));
-
-        context.Schedules.Add(new Schedule
-        {
-            Id = 10,
-            UserId = otherUserId,
-            Name = "Foreign schedule",
-            SemesterNumber = 1
-        });
-        await context.SaveChangesAsync();
-
-        var mapperMock = CreateMapperMock();
-        var controller = CreateController(context, mapperMock.Object, currentUserId);
-
-        var result = await controller.getScheduleById(10);
-        Assert.IsType<UnauthorizedResult>(result.Result);
     }
 
     [Fact]

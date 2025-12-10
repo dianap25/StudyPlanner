@@ -49,7 +49,7 @@ public class CoursesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Course>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
     {
-        var courses = await _courseService.GetCoursesAsync(filter);
+        var courses = await _courseService.GetCoursesFiltered(filter);
         var result = _mapper.Map<List<Course>>(courses);
         return Ok(result);
     }

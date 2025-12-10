@@ -19,4 +19,6 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<LocalizedName> LocalizedName { get; set; }
     
     public DbSet<Course> Courses { get; set; }
+    
+    public DbSet<Term> Terms { get; set; }
 }
