@@ -1,18 +1,19 @@
-namespace IPS.Controllers;
-
 using System.Security.Claims;
 using AutoMapper;
 using IPS.Dtos;
+using IPS.Models;
 using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
+namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
 public class CoursesController : ControllerBase
 {
+    
     private readonly IMapper _mapper;
     private readonly CourseService _courseService;
     private readonly ScheduleService _scheduleService;
@@ -43,6 +44,14 @@ public class CoursesController : ControllerBase
         });
 
         return Ok(response);
+    }
+    
+    [HttpGet("filtered")]
+    public async Task<ActionResult<IEnumerable<Course>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
+    {
+        var courses = await _courseService.GetCoursesFiltered(filter);
+        var result = _mapper.Map<List<Course>>(courses);
+        return Ok(result);
     }
 }
 
