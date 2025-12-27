@@ -11,4 +11,8 @@ public class ScheduleCourse
     public string CourseId { get; set; }
 
     public Course Course { get; set; }
+
+    public int? CourseGroupId { get; set; }
+
+    public int? NoteId { get; set; }
 }

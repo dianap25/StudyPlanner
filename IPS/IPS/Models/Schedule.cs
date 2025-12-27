@@ -18,11 +18,10 @@ public class Schedule
     public DateTime DateCreated { get; set; } = DateTime.Now;
 
     [Required]
-    public string UserId { get; set; }
+    public int UserId { get; set; }
 
-    public IdentityUser User { get; set; }
+    public User User { get; set; }
 
-    [NotMapped]
     public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
 
 }

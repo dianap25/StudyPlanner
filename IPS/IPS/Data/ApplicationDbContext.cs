@@ -1,6 +1,7 @@
 namespace IPS.Data;
 
 using IPS.Models;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,8 @@ public class ApplicationDbContext : IdentityDbContext
 
     public DbSet<Term> Terms { get; set; }
 
+    public DbSet<ScheduleCourse> ScheduleCourses { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -31,6 +34,10 @@ public class ApplicationDbContext : IdentityDbContext
         .WithMany()
         .HasForeignKey(u => u.MajorId)
         .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(u => u.UserAuthId)
+            .IsUnique();
 
         modelBuilder.Entity<Course>()
         .HasOne(c => c.Faculty)
@@ -71,5 +78,26 @@ public class ApplicationDbContext : IdentityDbContext
                 j.HasKey("CourseId", "TermId");
                 j.ToTable("CourseTerms");
             });
+
+        modelBuilder.Entity<LocalizedName>().HasData(
+            new LocalizedName { Id = 10, En = "Computer Architecture", Pl = "Architektura komputerów"},
+            new LocalizedName { Id = 11, En = "Calculus", Pl = "Analiza matematyczna"}
+        );
+
+        modelBuilder.Entity<Course>().HasData(
+            new Course { Id = "CS101", NameId = 10, ECTS = 6, FacultyId = "1", Active = true },
+            new Course { Id = "CS102", NameId = 11, ECTS = 5, FacultyId = "1", Active = true }
+        );
+
+        modelBuilder.Entity<Term>().HasData(
+            new Term { Id = 5 ,Name = "2025Z" },
+            new Term { Id = 6 ,Name = "2025L" }
+        );
+
+        modelBuilder.Entity("CourseTerms").HasData(
+            new { CourseId = "CS101", TermId = 5 },
+            new { CourseId = "CS102", TermId = 5 },
+            new { CourseId = "CS102", TermId = 6 }
+        );
     }
 }

@@ -18,28 +18,36 @@ public class ScheduleService
         this._courseService = courseService;
     }
 
-    public async Task<Schedule> GetScheduleById(int scheduleId, string userId)
+    public async Task<int?> GetUserByAuthIdAsync(string authId)
+    {
+        return await _db.Users
+            .Where(u => u.UserAuthId == authId)
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<Schedule> GetScheduleById(int scheduleId, int userId)
         {
-            var schedule = await this._db.Schedules
-                .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId)
-                .ConfigureAwait(false);
-
-            if (schedule == null)
-            {
-                return null;
-            }
-
-            schedule.ScheduleCourses = TestSavedCourses.SavedCourses
-                .Where(sc => sc.ScheduleId == scheduleId)
-                .ToList();
+            var schedule = await _db.Schedules
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Name)
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Faculty)
+                            .ThenInclude(f => f.Name)
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Terms)
+                .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
 
             return schedule;
         }
 
-    public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, string userId)
+    public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, int userId)
     {
 
-        var course = this._courseService.GetById(courseId);
+        var course = await this._courseService.GetByIdAsync(courseId);
         if (course == null)
         {
             return false;
@@ -54,7 +62,10 @@ public class ScheduleService
             return false;
         }
 
-        if (TestSavedCourses.SavedCourses.Any(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId))
+        var exists = await _db.ScheduleCourses
+            .AnyAsync(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
+
+        if (exists)
         {
             return false;
         }
@@ -62,16 +73,15 @@ public class ScheduleService
         var scheduleCourse = new ScheduleCourse
         {
             ScheduleId = scheduleId,
-            Schedule = schedule,
             CourseId = courseId,
-            Course = course,
         };
 
-        TestSavedCourses.SavedCourses.Add(scheduleCourse);
+        await _db.ScheduleCourses.AddAsync(scheduleCourse);
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public async Task<bool> RemoveCourseFromSchedule(int scheduleId, string courseId, string userId)
+    public async Task<bool> RemoveCourseFromSchedule(int scheduleId, string courseId, int userId)
     {
         var isScheduleOwned = await this._db.Schedules
             .AnyAsync(s => s.Id == scheduleId && s.UserId == userId)
@@ -81,19 +91,20 @@ public class ScheduleService
             return false;
         }
 
-        var scheduleCourse = TestSavedCourses.SavedCourses
-            .FirstOrDefault(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
+        var scheduleCourse = await _db.ScheduleCourses
+            .FirstOrDefaultAsync(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
 
         if (scheduleCourse == null)
         {
             return false;
         }
 
-        TestSavedCourses.SavedCourses.Remove(scheduleCourse);
+        _db.ScheduleCourses.Remove(scheduleCourse);
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public async Task<IEnumerable<string>> GetCourseIds(int scheduleId, string userId)
+    public async Task<IEnumerable<string>> GetCourseIds(int scheduleId, int userId)
     {
         var schedule = await this._db.Schedules
             .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId)
@@ -103,11 +114,11 @@ public class ScheduleService
             return Enumerable.Empty<string>();
         }
 
-        var addedCourseIds = TestSavedCourses.SavedCourses
+        var addedCourseIds = await _db.ScheduleCourses
             .Where(sc => sc.ScheduleId == scheduleId)
             .Select(sc => sc.CourseId)
             .Distinct()
-            .ToList();
+            .ToListAsync();
 
         return addedCourseIds;
     }

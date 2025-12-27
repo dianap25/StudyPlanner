@@ -8,6 +8,7 @@ public class Course
 
     [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }
+    public int NameId { get; set; }
 
     [JsonPropertyName("ects_credits_simplified")]
     public float? ECTS { get; set; }
@@ -22,5 +23,7 @@ public class Course
 
     [JsonPropertyName("is_currently_conducted")]
     public bool Active { get; set; }
+
+    public List<ScheduleCourse> ScheduleCourses { get; set; }
 
 }

@@ -176,13 +176,28 @@ public class UserController : ControllerBase
         }
 
 
-        var user = new User ();
-        user.Name = dto.Name;
-        user.SemesterNumber = dto.SemesterNumber;
-        user.UserAuthId = authUser.Id;
-        user.MajorId = dto.ProgrammeId;
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync().ConfigureAwait(false);
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.UserAuthId == authUser.Id);
+
+        if (user == null)
+        {
+            user = new User
+            {
+                UserAuthId = authUser.Id,
+                Name = dto.Name,
+                SemesterNumber = dto.SemesterNumber,
+                MajorId = dto.ProgrammeId
+            };
+            _context.Users.Add(user);
+        }
+        else
+        {
+            user.Name = dto.Name;
+            user.SemesterNumber = dto.SemesterNumber;
+            user.MajorId = dto.ProgrammeId;
+        }
+
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
