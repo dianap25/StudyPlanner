@@ -88,8 +88,9 @@ public class SchedulesControllerTests
     [Fact]
     public async Task GetSchedules_ReturnsOnlyCurrentUserSchedules()
     {
-        const string currentUserId = "user-1";
-        const string otherUserId = "user-2";
+        const string authId = "user-1";
+        const int currentUserId = 1;
+        const int otherUserId = 2;
 
         using var context = CreateInMemoryContext(nameof(GetSchedules_ReturnsOnlyCurrentUserSchedules));
 
@@ -100,7 +101,7 @@ public class SchedulesControllerTests
         await context.SaveChangesAsync();
 
         var mapperMock = CreateMapperMock();
-        var controller = CreateController(context, mapperMock.Object, currentUserId);
+        var controller = CreateController(context, mapperMock.Object, authId);
 
         var result = await controller.GetSchedules();
 
@@ -124,7 +125,8 @@ public class SchedulesControllerTests
     [Fact]
     public async Task CopySchedule_CreatesCopyForCurrentUser()
     {
-        const string currentUserId = "user-1";
+        const string authId = "user-1";
+        const int currentUserId = 1;
 
         using var context = CreateInMemoryContext(nameof(CopySchedule_CreatesCopyForCurrentUser));
 
@@ -141,7 +143,7 @@ public class SchedulesControllerTests
         await context.SaveChangesAsync();
 
         var mapperMock = CreateMapperMock();
-        var controller = CreateController(context, mapperMock.Object, currentUserId);
+        var controller = CreateController(context, mapperMock.Object, authId);
 
         var result = await controller.CopySchedule(5);
 
@@ -160,7 +162,8 @@ public class SchedulesControllerTests
     [Fact]
     public async Task DeleteSchedule_RemovesSchedule_WhenOwnerMatches()
     {
-        const string currentUserId = "user-1";
+        const string authId = "user-1";
+        const int currentUserId = 1;
 
         using var context = CreateInMemoryContext(nameof(DeleteSchedule_RemovesSchedule_WhenOwnerMatches));
 
@@ -174,7 +177,7 @@ public class SchedulesControllerTests
         await context.SaveChangesAsync();
 
         var mapperMock = CreateMapperMock();
-        var controller = CreateController(context, mapperMock.Object, currentUserId);
+        var controller = CreateController(context, mapperMock.Object, authId);
 
         var result = await controller.DeleteSchedule(20);
 
@@ -190,7 +193,7 @@ public class SchedulesControllerTests
         context.Schedules.Add(new Schedule
         {
             Id = 30,
-            UserId = "other-user",
+            UserId = 2,
             Name = "Not mine",
             SemesterNumber = 1
         });
