@@ -32,7 +32,7 @@ public class UserController : ControllerBase
         {
             return Unauthorized();
         }
-        
+
         var userProfile = await _context.Users
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
@@ -41,7 +41,7 @@ public class UserController : ControllerBase
         {
             return NotFound();
         }
-        
+
         var programme = await _context.Programmes.FirstOrDefaultAsync(p => p.Id == userProfile.MajorId);
         var programmeName = String.Empty;
         var facultyName = String.Empty;
@@ -51,7 +51,7 @@ public class UserController : ControllerBase
             var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.Id == programme.FacultyId);
             facultyName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == faculty.NameId)).Pl;
         }
-     
+
         var dto = new UpdateProfileDto
         {
             Name = userProfile.Name ?? string.Empty,
@@ -61,7 +61,7 @@ public class UserController : ControllerBase
         };
         return Ok(dto);
     }
-    
+
    [HttpPost("settings")]
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] UserProfileUpdates dto)
@@ -69,7 +69,7 @@ public class UserController : ControllerBase
         var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
         if (user == null)
             return Unauthorized();
-        
+
         var isPasswordChangeRequested =
             !string.IsNullOrWhiteSpace(dto.OldPassword) ||
             !string.IsNullOrWhiteSpace(dto.NewPassword);
@@ -91,9 +91,9 @@ public class UserController : ControllerBase
             {
                 return BadRequest(result.Errors);
             }
-            
+
         }
-        
+
         var userProfile = await _context.Users
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
@@ -176,13 +176,28 @@ public class UserController : ControllerBase
         }
 
 
-        var user = new User ();
-        user.Name = dto.Name;
-        user.SemesterNumber = dto.SemesterNumber;
-        user.UserAuthId = authUser.Id;
-        user.MajorId = dto.ProgrammeId;
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync().ConfigureAwait(false);
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.UserAuthId == authUser.Id);
+
+        if (user == null)
+        {
+            user = new User
+            {
+                UserAuthId = authUser.Id,
+                Name = dto.Name,
+                SemesterNumber = dto.SemesterNumber,
+                MajorId = dto.ProgrammeId
+            };
+            _context.Users.Add(user);
+        }
+        else
+        {
+            user.Name = dto.Name;
+            user.SemesterNumber = dto.SemesterNumber;
+            user.MajorId = dto.ProgrammeId;
+        }
+
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }

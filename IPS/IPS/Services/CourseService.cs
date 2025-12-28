@@ -40,7 +40,23 @@ public class CourseService
         }
         return await query.ToListAsync();
     }
-    public IEnumerable<Course> GetAll() => TestCourses.Courses;
+    public async Task<List<Course>> GetAllAsync()
+    {
+        return await _db.Courses
+            .Include(c => c.Terms)
+            .Include(c => c.Faculty)
+                .ThenInclude(f => f.Name)
+            .Include(c => c.Name)
+            .ToListAsync();
+    }
 
-    public Course? GetById(string id) => TestCourses.Courses.FirstOrDefault(c => c.Id == id);
+    public async Task<Course?> GetByIdAsync(string id)
+    {
+        return await _db.Courses
+            .Include(c => c.Terms)
+            .Include(c => c.Faculty)
+                .ThenInclude(f => f.Name)
+            .Include(c => c.Name)
+            .FirstOrDefaultAsync(c => c.Id == id);
+    }
 }

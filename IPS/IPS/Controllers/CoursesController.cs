@@ -13,7 +13,7 @@ namespace IPS.Controllers;
 [ApiController]
 public class CoursesController : ControllerBase
 {
-    
+
     private readonly IMapper _mapper;
     private readonly CourseService _courseService;
     private readonly ScheduleService _scheduleService;
@@ -25,19 +25,28 @@ public class CoursesController : ControllerBase
         _scheduleService = scheduleService;
     }
 
+    private async Task<int?> GetCurrentUserIdAsync()
+    {
+        var authId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (authId == null)
+            return null;
+
+        return await _scheduleService.GetUserByAuthIdAsync(authId);
+    }
+
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CourseView>>> GetCourses(int? scheduleId)
     {
-        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUserId = await GetCurrentUserIdAsync();
         IEnumerable<string> scheduleCourseIds = Enumerable.Empty<string>();
 
         if (scheduleId.HasValue && currentUserId != null)
         {
             scheduleCourseIds = await _scheduleService
-                .GetCourseIds(scheduleId.Value, currentUserId);
+                .GetCourseIds(scheduleId.Value, currentUserId.Value);
         }
 
-        var courses = _courseService.GetAll();
+        var courses = await _courseService.GetAllAsync();
         var response = _mapper.Map<List<CourseView>>(courses, opts =>
         {
             opts.Items["ScheduleCourseIds"] = scheduleCourseIds;
@@ -45,7 +54,7 @@ public class CoursesController : ControllerBase
 
         return Ok(response);
     }
-    
+
     [HttpGet("filtered")]
     public async Task<ActionResult<IEnumerable<Course>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
     {

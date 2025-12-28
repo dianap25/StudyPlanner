@@ -22,6 +22,38 @@ namespace IPS.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CourseTerms", b =>
+                {
+                    b.Property<string>("CourseId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("TermId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CourseId", "TermId");
+
+                    b.HasIndex("TermId");
+
+                    b.ToTable("CourseTerms", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            CourseId = "CS101",
+                            TermId = 5
+                        },
+                        new
+                        {
+                            CourseId = "CS102",
+                            TermId = 5
+                        },
+                        new
+                        {
+                            CourseId = "CS102",
+                            TermId = 6
+                        });
+                });
+
             modelBuilder.Entity("IPS.Models.Course", b =>
                 {
                     b.Property<string>("Id")
@@ -38,7 +70,7 @@ namespace IPS.Migrations
 
                     b.Property<string>("FacultyId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)")
+                        .HasColumnType("nvarchar(450)")
                         .HasAnnotation("Relational:JsonPropertyName", "fac_id");
 
                     b.Property<int>("NameId")
@@ -46,9 +78,29 @@ namespace IPS.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FacultyId");
+
                     b.HasIndex("NameId");
 
                     b.ToTable("Courses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "CS101",
+                            Active = true,
+                            ECTS = 6f,
+                            FacultyId = "1",
+                            NameId = 10
+                        },
+                        new
+                        {
+                            Id = "CS102",
+                            Active = true,
+                            ECTS = 5f,
+                            FacultyId = "1",
+                            NameId = 11
+                        });
                 });
 
             modelBuilder.Entity("IPS.Models.Faculty", b =>
@@ -90,6 +142,20 @@ namespace IPS.Migrations
                     b.ToTable("LocalizedName");
 
                     b.HasAnnotation("Relational:JsonPropertyName", "name");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 10,
+                            En = "Computer Architecture",
+                            Pl = "Architektura komputerów"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            En = "Calculus",
+                            Pl = "Analiza matematyczna"
+                        });
                 });
 
             modelBuilder.Entity("IPS.Models.Programme", b =>
@@ -99,12 +165,14 @@ namespace IPS.Migrations
 
                     b.Property<string>("FacultyId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("NameId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FacultyId");
 
                     b.HasIndex("NameId");
 
@@ -129,9 +197,8 @@ namespace IPS.Migrations
                     b.Property<int>("SemesterNumber")
                         .HasColumnType("int");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -140,22 +207,64 @@ namespace IPS.Migrations
                     b.ToTable("Schedules");
                 });
 
-            modelBuilder.Entity("IPS.Models.Term", b =>
+            modelBuilder.Entity("IPS.Models.ScheduleCourse", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)")
-                        .HasAnnotation("Relational:JsonPropertyName", "id");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CourseGroupId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CourseId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("NoteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScheduleId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("Term");
+                    b.HasIndex("ScheduleId");
 
-                    b.HasAnnotation("Relational:JsonPropertyName", "terms");
+                    b.ToTable("ScheduleCourses");
+                });
+
+            modelBuilder.Entity("IPS.Models.Term", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("Relational:JsonPropertyName", "id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Terms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 5,
+                            Name = "2025Z"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "2025L"
+                        });
                 });
 
             modelBuilder.Entity("IPS.Models.User", b =>
@@ -167,8 +276,7 @@ namespace IPS.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("MajorId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -178,10 +286,15 @@ namespace IPS.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("UserAuthId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MajorId");
+
+                    b.HasIndex("UserAuthId")
+                        .IsUnique()
+                        .HasFilter("[UserAuthId] IS NOT NULL");
 
                     b.ToTable("Users");
                 });
@@ -384,13 +497,36 @@ namespace IPS.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CourseTerms", b =>
+                {
+                    b.HasOne("IPS.Models.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IPS.Models.Term", null)
+                        .WithMany()
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("IPS.Models.Course", b =>
                 {
+                    b.HasOne("IPS.Models.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("IPS.Models.LocalizedName", "Name")
                         .WithMany()
                         .HasForeignKey("NameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Faculty");
 
                     b.Navigation("Name");
                 });
@@ -408,18 +544,26 @@ namespace IPS.Migrations
 
             modelBuilder.Entity("IPS.Models.Programme", b =>
                 {
+                    b.HasOne("IPS.Models.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("IPS.Models.LocalizedName", "Name")
                         .WithMany()
                         .HasForeignKey("NameId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Faculty");
+
                     b.Navigation("Name");
                 });
 
             modelBuilder.Entity("IPS.Models.Schedule", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                    b.HasOne("IPS.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -428,11 +572,39 @@ namespace IPS.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("IPS.Models.Term", b =>
+            modelBuilder.Entity("IPS.Models.ScheduleCourse", b =>
                 {
-                    b.HasOne("IPS.Models.Course", null)
-                        .WithMany("Terms")
-                        .HasForeignKey("CourseId");
+                    b.HasOne("IPS.Models.Course", "Course")
+                        .WithMany("ScheduleCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IPS.Models.Schedule", "Schedule")
+                        .WithMany("ScheduleCourses")
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Schedule");
+                });
+
+            modelBuilder.Entity("IPS.Models.User", b =>
+                {
+                    b.HasOne("IPS.Models.Programme", "Major")
+                        .WithMany()
+                        .HasForeignKey("MajorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "UserAuth")
+                        .WithMany()
+                        .HasForeignKey("UserAuthId");
+
+                    b.Navigation("Major");
+
+                    b.Navigation("UserAuth");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -488,7 +660,12 @@ namespace IPS.Migrations
 
             modelBuilder.Entity("IPS.Models.Course", b =>
                 {
-                    b.Navigation("Terms");
+                    b.Navigation("ScheduleCourses");
+                });
+
+            modelBuilder.Entity("IPS.Models.Schedule", b =>
+                {
+                    b.Navigation("ScheduleCourses");
                 });
 #pragma warning restore 612, 618
         }
