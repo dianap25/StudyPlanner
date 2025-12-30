@@ -25,7 +25,13 @@ public class CourseService
 
         if (!string.IsNullOrWhiteSpace(filter.FacultyId))
         {
-            query = query.Where(c => c.FacultyId == filter.FacultyId);
+            var q = filter.FacultyId.Trim().ToLower();
+
+            query = query.Where(c =>
+                _db.Faculties.Any(f =>
+                    f.Id == c.FacultyId &&
+                    EF.Functions.Like(f.Name.Pl.ToLower(), $"%{q}%"))
+            );
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Term))
