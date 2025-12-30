@@ -1,5 +1,4 @@
 import type { ICourseItem } from './CoursesView';
-import api from '../../api.ts'
 
 
 export interface SearchFilters {

@@ -54,6 +54,18 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
     onSearch(normalized);
   };
 
+  const handleResetAndSearch = () => {
+    reset({ ...defaultFilter, scheduleId });
+
+    onSearch({
+      scheduleId,
+      courseName: undefined,
+      faculty: undefined,
+      term: undefined,
+      ects: undefined,
+    });
+  };
+
   return (
     <div className="card shadow mb-5 mx-5">
       <div className="card-body">
@@ -79,7 +91,7 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
               <input
                 type="text"
                 className="form-control"
-                placeholder="e.g. 123"
+                placeholder=""
                 {...register("faculty")}
               />
               {errors.faculty && (
@@ -120,7 +132,7 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
               </button>
             </div>
             <div className="col d-flex justify-content-end gap-2">
-              <button type="button" className="btn btn-outline-secondary" onClick={() => reset()}>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => handleResetAndSearch()}>
                 Reset
               </button>
               <button type="submit" className="btn btn-primary">
