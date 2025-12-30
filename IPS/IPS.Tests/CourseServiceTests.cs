@@ -141,8 +141,7 @@ public class CourseServiceTests
         var service = new CourseService(ctx);
         var filter = new CourseFilterDto
         {
-            Ects = 4,
-            MaxEcts = 5
+            Ects = 4
         };
 
         var result = await service.GetCoursesFiltered(filter);

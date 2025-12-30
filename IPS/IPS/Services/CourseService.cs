@@ -30,7 +30,22 @@ public class CourseService
 
         if (!string.IsNullOrWhiteSpace(filter.Term))
         {
-            query = query.Where(c => c.Terms.Any(t => t.Name == filter.Term));
+            switch (filter.Term)
+            {
+                case "Winter":
+                    query = query.Where(c => c.Terms.Any(t => t.Name.EndsWith("Z")));
+                    break;
+
+                case "Summer":
+                    query = query.Where(c => c.Terms.Any(t => t.Name.EndsWith("L")));
+                    break;
+
+                case "All Year":
+                    query = query.Where(c =>
+                        c.Terms.Any(t => t.Name.EndsWith("Z")) &&
+                        c.Terms.Any(t => t.Name.EndsWith("L")));
+                    break;
+            }
         }
 
         if (filter.Ects.HasValue)
