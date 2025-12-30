@@ -56,11 +56,23 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet("filtered")]
-    public async Task<ActionResult<IEnumerable<CourseDetails>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
+    public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
     {
+        var currentUserId = await GetCurrentUserIdAsync();
+        IEnumerable<string> scheduleCourseIds = Enumerable.Empty<string>();
+
+        if (filter.scheduleId.HasValue && currentUserId != null)
+        {
+            scheduleCourseIds = await _scheduleService
+                .GetCourseIds(filter.scheduleId.Value, currentUserId.Value);
+        }
         var courses = await _courseService.GetCoursesFiltered(filter);
-        var result = _mapper.Map<List<CourseDetails>>(courses);
-        return Ok(result);
+        var response = _mapper.Map<List<CourseView>>(courses, opts =>
+        {
+            opts.Items["ScheduleCourseIds"] = scheduleCourseIds;
+        });
+
+        return Ok(response);
     }
 }
 

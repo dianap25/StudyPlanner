@@ -3,6 +3,7 @@ import api from '../../api.ts'
 
 
 export interface SearchFilters {
+  scheduleId?: number;
   courseName?: string;
   faculty?: string;
   term?: string;

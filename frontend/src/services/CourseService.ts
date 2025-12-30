@@ -14,7 +14,7 @@ async function getCourses(scheduleId?: number | string): Promise<ICourseItem[]> 
 
 function toFilteredQuery(filters: SearchFilters) {
   const params: Record<string, string | number> = {};
-
+  if (filters.scheduleId) params.scheduleId = filters.scheduleId;
   if (filters.faculty) params.FacultyId = filters.faculty;
   if (filters.term) params.Term = filters.term;
   if (filters.ects !== undefined) params.Ects = filters.ects;

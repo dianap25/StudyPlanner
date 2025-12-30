@@ -1,16 +1,18 @@
 import * as yup from "yup";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { defaultFilter, type SearchFilters } from "./SearchUtils";
 
-
 interface SearchBarProps {
+  scheduleId?: number;
   onSearch: (filters: SearchFilters) => void;
 }
 
 type FormValues = Partial<SearchFilters>;
 
 const schema: yup.ObjectSchema<FormValues> = yup.object().shape({
+  scheduleId: yup.number().optional(),
   courseName: yup.string().optional(),
   faculty: yup.string().optional(),
   term: yup.string().optional(),
@@ -21,20 +23,30 @@ const schema: yup.ObjectSchema<FormValues> = yup.object().shape({
     .optional(),
 });
 
-export default function SearchBar({ onSearch }: SearchBarProps) {
+export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
-  } = useForm<SearchFilters>({
+  } = useForm<FormValues>({
     resolver: yupResolver(schema),
     defaultValues: defaultFilter,
   });
 
-  const handleSearch = (data: SearchFilters) => {
+  useEffect(() => {
+    if (scheduleId !== undefined) {
+      setValue("scheduleId", scheduleId, { shouldValidate: false, shouldDirty: false });
+    } else {
+      setValue("scheduleId", undefined, { shouldValidate: false, shouldDirty: false });
+    }
+  }, [scheduleId, setValue]);
+
+  const handleSearch = (data: FormValues) => {
     const normalized: SearchFilters = {
-      courseName: data.courseName?.trim() || "",
+      scheduleId: data.scheduleId,
+      courseName: data.courseName?.trim() || undefined,
       faculty: data.faculty?.trim() || undefined,
       term: data.term || undefined,
       ects: data.ects ?? undefined,
@@ -46,6 +58,8 @@ export default function SearchBar({ onSearch }: SearchBarProps) {
     <div className="card shadow mb-5 mx-5">
       <div className="card-body">
         <form onSubmit={handleSubmit(handleSearch)}>
+          <input type="hidden" {...register("scheduleId")} />
+
           <div className="row g-3 mb-3">
             <div className="col-md-6">
               <label className="form-label">Course (client-side)</label>

@@ -62,7 +62,10 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
 
   return (
     <div className="container p-3">
-      <SearchBar onSearch={setFilters} />
+      <SearchBar
+        scheduleId={scheduleId ? Number(scheduleId) : undefined}
+        onSearch={setFilters}
+      />
       <div className="card shadow">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Courses</h5>
