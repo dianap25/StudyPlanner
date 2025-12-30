@@ -1,10 +1,12 @@
 import type { ICourseItem } from './CoursesView';
+import api from '../../api.ts'
+
 
 export interface SearchFilters {
   courseName?: string;
   faculty?: string;
   term?: string;
-  ects?: number | undefined;
+  ects?: number;
 }
 
 export const defaultFilter: SearchFilters = {
@@ -39,3 +41,4 @@ export function filterCourses(courses: ICourseItem[], filters: SearchFilters) {
     }
   });
 }
+

@@ -141,7 +141,7 @@ public class CourseServiceTests
         var service = new CourseService(ctx);
         var filter = new CourseFilterDto
         {
-            MinEcts = 4,
+            Ects = 4,
             MaxEcts = 5
         };
 
@@ -159,7 +159,7 @@ public class CourseServiceTests
         {
             FacultyId = "2",
             Term = "Summer",
-            MinEcts = 4
+            Ects = 4
         };
 
         var result = await service.GetCoursesFiltered(filter);

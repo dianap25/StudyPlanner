@@ -56,10 +56,10 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet("filtered")]
-    public async Task<ActionResult<IEnumerable<Course>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
+    public async Task<ActionResult<IEnumerable<CourseDetails>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
     {
         var courses = await _courseService.GetCoursesFiltered(filter);
-        var result = _mapper.Map<List<Course>>(courses);
+        var result = _mapper.Map<List<CourseDetails>>(courses);
         return Ok(result);
     }
 }

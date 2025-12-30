@@ -17,7 +17,11 @@ public class CourseService
 
     public async Task<List<Course>> GetCoursesFiltered(CourseFilterDto filter)
     {
-        IQueryable<Course> query = _db.Courses;
+        IQueryable<Course> query = _db.Courses
+            .AsNoTracking()
+            .Include(c => c.Terms)
+            .Include(c => c.Faculty) .ThenInclude(f => f.Name)
+            .Include(c => c.Name);
 
         if (!string.IsNullOrWhiteSpace(filter.FacultyId))
         {
@@ -29,15 +33,11 @@ public class CourseService
             query = query.Where(c => c.Terms.Any(t => t.Name == filter.Term));
         }
 
-        if (filter.MinEcts.HasValue)
+        if (filter.Ects.HasValue)
         {
-            query = query.Where(c => c.ECTS >= filter.MinEcts.Value);
+            query = query.Where(c => c.ECTS == filter.Ects.Value);
         }
 
-        if (filter.MaxEcts.HasValue)
-        {
-            query = query.Where(c => c.ECTS <= filter.MaxEcts.Value);
-        }
         return await query.ToListAsync();
     }
     public async Task<List<Course>> GetAllAsync()
