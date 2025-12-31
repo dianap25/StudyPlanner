@@ -3,7 +3,7 @@ import { CourseService } from '../../services/CourseService';
 import type { AxiosError } from 'axios';
 import SearchBar from './SearchBar';
 import CourseItem from './CourseItem';
-import { defaultFilter, filterCourses, type SearchFilters } from './SearchUtils';
+import { defaultFilter, type SearchFilters } from './SearchUtils';
 
 export interface ICourse {
   id: string;
@@ -27,21 +27,21 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchCourses = async () => {
+  const fetchCourses = async (activeFilters: SearchFilters) => {
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
-      const data = await CourseService.getCourses(scheduleId);
-      setCourses(data);
+      const result = await CourseService.getCoursesFiltered(activeFilters);
+      setCourses(result);
     } catch (err: unknown) {
-      if (typeof err === 'object' && err !== null && 'response' in err) {
+      if (typeof err === "object" && err !== null && "response" in err) {
         const axiosErr = err as AxiosError<{ error?: string }>;
-        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load courses');
+        setError(axiosErr.response?.data?.error || axiosErr.message || "Failed to load courses");
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError('Failed to load courses');
+        setError("Failed to load courses");
       }
     } finally {
       setLoading(false);
@@ -49,18 +49,23 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
   };
 
   useEffect(() => {
-    fetchCourses();
-  }, []);
+    fetchCourses(filters);
+  }, [filters]);
 
   const updateCourses = (courseId: string, isAdded: boolean) => {
     setCourses((prev) => prev.map((c) => (c.id === courseId ? { ...c, isAdded } : c)));
   };
 
-  const filteredCourses = filterCourses(courses, filters);
+  const filteredCourses = filters.courseName
+    ? courses.filter((c) => c.name.toLowerCase().includes(filters.courseName!.toLowerCase()))
+    : courses;
 
   return (
     <div className="container p-3">
-      <SearchBar onSearch={setFilters} />
+      <SearchBar
+        scheduleId={scheduleId ? Number(scheduleId) : undefined}
+        onSearch={setFilters}
+      />
       <div className="card shadow">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h5 className="mb-0">Courses</h5>
