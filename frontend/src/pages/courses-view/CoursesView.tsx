@@ -23,9 +23,19 @@ interface CourseViewProps {
 
 export default function CoursesView({ scheduleId }: CourseViewProps) {
   const [courses, setCourses] = useState<ICourseItem[]>([]);
-  const [filters, setFilters] = useState<SearchFilters>(defaultFilter);
+  const [filters, setFilters] = useState<SearchFilters>(() => ({
+    ...defaultFilter,
+    scheduleId: scheduleId ? Number(scheduleId) : undefined,
+  }));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      scheduleId: scheduleId ? Number(scheduleId) : undefined,
+    }));
+  }, [scheduleId]);
 
   const fetchCourses = async (activeFilters: SearchFilters) => {
     setLoading(true);
