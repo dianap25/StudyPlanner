@@ -1,5 +1,6 @@
 import { ScheduleService } from '../../services/ScheduleService';
 import type { ICourseItem } from './CoursesView';
+import { getMissingDataReasons } from '../../utils/courseMissingData';
 
 interface CourseItemProps extends ICourseItem {
   scheduleId?: string;
@@ -17,6 +18,8 @@ export default function CourseItem(props: CourseItemProps) {
       await ScheduleService.removeCourseFromSchedule(props.scheduleId, props.id);
     props.onUpdate(props.id, false);
   };
+  const missingReasons = getMissingDataReasons(props);
+  const hasMissingData = missingReasons.length > 0;
 
   return (
     <tr>
@@ -44,6 +47,19 @@ export default function CourseItem(props: CourseItemProps) {
           </button>
         </td>
       )}
+      <td>
+        <div className="d-flex align-items-center gap-2">
+
+          {hasMissingData && (
+            <i
+              className="bi bi-exclamation-circle-fill text-danger fs-4"
+              title={missingReasons.join(", ")}
+              aria-label={`Missing data: ${missingReasons.join(", ")}`}
+              role="img"
+            />
+          )}
+        </div>
+      </td>
     </tr>
   );
 }
