@@ -66,12 +66,12 @@ public class CoursesController : ControllerBase
             scheduleCourseIds = await _scheduleService
                 .GetCourseIds(filter.scheduleId.Value, currentUserId.Value);
         }
+        
         var courses = await _courseService.GetCoursesFiltered(filter);
         var response = _mapper.Map<List<CourseView>>(courses, opts =>
         {
             opts.Items["ScheduleCourseIds"] = scheduleCourseIds;
         });
-
         return Ok(response);
     }
 }
