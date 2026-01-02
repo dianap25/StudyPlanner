@@ -158,6 +158,32 @@ namespace IPS.Migrations
                         });
                 });
 
+            modelBuilder.Entity("IPS.Models.Note", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(255)")
+                        .HasDefaultValue("Normal");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Notes_Type", "\"Type\" IN ('Normal','Warning')");
+                        });
+                });
+
             modelBuilder.Entity("IPS.Models.Programme", b =>
                 {
                     b.Property<string>("Id")
@@ -232,9 +258,11 @@ namespace IPS.Migrations
 
                     b.HasIndex("CourseId");
 
+                    b.HasIndex("NoteId");
+
                     b.HasIndex("ScheduleId");
 
-                    b.ToTable("ScheduleCourses");
+                    b.ToTable("ScheduleCourses", (string)null);
                 });
 
             modelBuilder.Entity("IPS.Models.Term", b =>
@@ -580,6 +608,11 @@ namespace IPS.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("IPS.Models.Note", "Note")
+                        .WithMany("ScheduleCourses")
+                        .HasForeignKey("NoteId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("IPS.Models.Schedule", "Schedule")
                         .WithMany("ScheduleCourses")
                         .HasForeignKey("ScheduleId")
@@ -587,6 +620,8 @@ namespace IPS.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+
+                    b.Navigation("Note");
 
                     b.Navigation("Schedule");
                 });
@@ -659,6 +694,11 @@ namespace IPS.Migrations
                 });
 
             modelBuilder.Entity("IPS.Models.Course", b =>
+                {
+                    b.Navigation("ScheduleCourses");
+                });
+
+            modelBuilder.Entity("IPS.Models.Note", b =>
                 {
                     b.Navigation("ScheduleCourses");
                 });

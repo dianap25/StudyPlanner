@@ -24,6 +24,9 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<Term> Terms { get; set; }
 
     public DbSet<ScheduleCourse> ScheduleCourses { get; set; }
+    
+    public DbSet<Note> Notes { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -99,5 +102,32 @@ public class ApplicationDbContext : IdentityDbContext
             new { CourseId = "CS102", TermId = 5 },
             new { CourseId = "CS102", TermId = 6 }
         );
+        
+        modelBuilder.Entity<Note>(entity =>
+        {
+            entity.ToTable("Notes");
+
+            entity.Property(n => n.Type)
+                .HasColumnType("varchar(255)")
+                .IsRequired()
+                .HasDefaultValue("Normal");
+
+            entity.Property(n => n.Value)
+                .HasColumnType("varchar(255)")
+                .IsRequired();
+            
+            entity.HasCheckConstraint("CK_Notes_Type", "\"Type\" IN ('Normal','Warning')");
+        });
+        
+        modelBuilder.Entity<ScheduleCourse>(entity =>
+        {
+            entity.ToTable("ScheduleCourses");
+
+            entity.HasOne(sc => sc.Note)
+                .WithMany(n => n.ScheduleCourses)
+                .HasForeignKey(sc => sc.NoteId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
     }
 }
