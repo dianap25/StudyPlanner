@@ -19,14 +19,12 @@ public class CoursesController : ControllerBase
     private readonly IMapper _mapper;
     private readonly CourseService _courseService;
     private readonly ScheduleService _scheduleService;
-    private readonly ApplicationDbContext _context;
 
-    public CoursesController(IMapper mapper, CourseService courseService,ScheduleService scheduleService, ApplicationDbContext context)
+    public CoursesController(IMapper mapper, CourseService courseService,ScheduleService scheduleService)
     {
         _mapper = mapper;
         _courseService = courseService;
         _scheduleService = scheduleService;
-        _context = context;
     }
 
     private async Task<int?> GetCurrentUserIdAsync()
@@ -79,39 +77,6 @@ public class CoursesController : ControllerBase
         return Ok(response);
     }
 
-    [HttpPut("add-note")]
-    public async Task<ActionResult> AddNoteToCourse(NoteDto noteDto)
-    {
-        var sc = await _context.ScheduleCourses
-            .Include(x => x.Note)
-            .FirstOrDefaultAsync(x => x.ScheduleId == noteDto.ScheduleId && x.CourseId == noteDto.CourseId);
-
-        if (sc == null)
-            return NotFound(new { error = "Course is not in this schedule." });
-        
-        if (sc.Note != null)
-        {
-            sc.Note.Type = noteDto.Type;
-            sc.Note.Value = noteDto.Value.Trim();
-
-            await _context.SaveChangesAsync();
-            return Ok(new { noteId = sc.Note.Id });
-        }
-        
-        var note = new Note
-        {
-            Type = noteDto.Type,
-            Value = noteDto.Value.Trim()
-        };
-
-        _context.Notes.Add(note);
-        await _context.SaveChangesAsync(); 
-
-        sc.NoteId = note.Id;
-        await _context.SaveChangesAsync();
-
-        return Ok(new { noteId = note.Id });
-    }
-    }
+    
 }
 

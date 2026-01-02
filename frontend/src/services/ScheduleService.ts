@@ -89,3 +89,28 @@ export const ScheduleService = {
   addCourseToSchedule,
   removeCourseFromSchedule,
 };
+
+export type NoteType = "Normal" | "Warning";
+
+export interface UpsertCourseNoteRequest {
+  type: NoteType;
+  value: string;
+}
+
+export interface UpsertCourseNoteResponse {
+  noteId: number;
+}
+
+export class NoteService {
+  static async upsertCourseNote(
+    scheduleId: number,
+    courseId: string,
+    payload: UpsertCourseNoteRequest
+  ): Promise<UpsertCourseNoteResponse> {
+    const res = await api.put<UpsertCourseNoteResponse>(
+      `/schedules/${scheduleId}/courses/${courseId}/add-note`,
+      payload
+    );
+    return res.data;
+  }
+}

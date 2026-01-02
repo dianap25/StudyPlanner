@@ -197,5 +197,43 @@ public class SchedulesController : ControllerBase
 
         return NoContent();
     }
+    
+    [HttpPut("{id:int}/courses/{courseId}/add-note")]
+    public async Task<IActionResult> UpsertCourseNote(
+        int id,
+        string courseId,
+        [FromBody] NoteDto req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Value))
+            return BadRequest(new { error = "Note value is required." });
+    
+        var type = (req.Type ?? "Normal").Trim();
+        if (type != "Normal" && type != "Warning")
+            return BadRequest(new { error = "Invalid note type." });
+    
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+    
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+    
+        if (sc.Note != null)
+        {
+            sc.Note.Type = type;
+            sc.Note.Value = req.Value.Trim();
+            await _context.SaveChangesAsync();
+            return Ok(new { noteId = sc.Note.Id });
+        }
+    
+        var note = new Note { Type = type, Value = req.Value.Trim() };
+        _context.Notes.Add(note);
+        await _context.SaveChangesAsync();
+    
+        sc.NoteId = note.Id;
+        await _context.SaveChangesAsync();
+    
+        return Ok(new { noteId = note.Id });
+    }
 
 }
