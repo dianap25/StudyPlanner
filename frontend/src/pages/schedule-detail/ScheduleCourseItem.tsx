@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { IScheduleCourse } from "./ScheduleDetails";
 import { getMissingDataReasons } from "../../utils/courseMissingData";
 import { NoteService } from "../../services/ScheduleService";
@@ -9,8 +9,8 @@ interface ScheduleCourseProps extends IScheduleCourse {
   scheduleId: number;
   onUpdate: (courseId: string) => void;
   onSaveNote: (courseId: string, payload: { type: NoteType; value: string }) => Promise<void>;
+  onDeleteNote: (courseId: string) => Promise<void>;
 }
-
 
 function toNoteType(noteTypeFromBackend: string | undefined | null): NoteType {
   return noteTypeFromBackend === "Warning" ? "Warning" : "Normal";
@@ -44,17 +44,25 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
   const missingReasons = getMissingDataReasons({ terms: props.terms, ects: props.ects });
   const hasMissingData = missingReasons.length > 0;
 
-  const initialType = toNoteType(props.noteType);
+  // ✅ local UI state (so button updates immediately after save/delete)
+  const [hasNoteType, setHasNoteType] = useState<boolean>(
+    typeof props.noteType === "string" && props.noteType.trim().length > 0
+  );
 
-  const [noteType, setNoteType] = useState<NoteType>(initialType);
-
+  const [noteType, setNoteType] = useState<NoteType>(toNoteType(props.noteType));
   const [noteValue, setNoteValue] = useState<string>("");
 
   const [isNoteOpen, setIsNoteOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [noteError, setNoteError] = useState("");
 
-  const hasNoteType = typeof props.noteType === "string" && props.noteType.trim().length > 0;
+  // ✅ keep in sync when parent refetches schedule
+  useEffect(() => {
+    const exists = typeof props.noteType === "string" && props.noteType.trim().length > 0;
+    setHasNoteType(exists);
+    setNoteType(toNoteType(props.noteType));
+  }, [props.noteType]);
+
   const noteBtn = buildNoteButtonUi(hasNoteType, noteType);
 
   const openNote = async () => {
@@ -67,6 +75,9 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
 
       setNoteType(note.type === "Warning" ? "Warning" : "Normal");
       setNoteValue(note.value ?? "");
+
+      // ✅ now we know note exists (even if it was just created)
+      setHasNoteType(true);
     } catch (err: unknown) {
       setNoteError(err instanceof Error ? err.message : "Failed to load note");
     } finally {
@@ -92,11 +103,33 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
       setSaving(true);
       await props.onSaveNote(props.id, { type: noteType, value });
 
+      // ✅ optimistic UI update
       setNoteValue(value);
+      setHasNoteType(true);
 
       setIsNoteOpen(false);
     } catch (err: unknown) {
       setNoteError(err instanceof Error ? err.message : "Failed to save note");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteNote = async () => {
+    setNoteError("");
+
+    try {
+      setSaving(true);
+      await props.onDeleteNote(props.id);
+
+      // ✅ optimistic UI update
+      setHasNoteType(false);
+      setNoteType("Normal");
+      setNoteValue("");
+
+      setIsNoteOpen(false);
+    } catch (err: unknown) {
+      setNoteError(err instanceof Error ? err.message : "Failed to delete note");
     } finally {
       setSaving(false);
     }
@@ -190,9 +223,26 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
                 </div>
 
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-outline-secondary" onClick={closeNote} disabled={saving}>
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger me-auto"
+                    onClick={handleDeleteNote}
+                    disabled={saving || !hasNoteType}
+                    title={!hasNoteType ? "No note to delete" : "Delete note"}
+                  >
+                    <i className="bi bi-trash me-2" />
+                    Delete
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={closeNote}
+                    disabled={saving}
+                  >
                     Cancel
                   </button>
+
                   <button type="submit" className="btn btn-primary" disabled={saving}>
                     {saving ? "Saving..." : "Save"}
                   </button>

@@ -24,6 +24,11 @@ export default function ScheduleDetails() {
     await NoteService.upsertCourseNote(Number(id), courseId, payload);
   };
 
+  const deleteNote = async (courseId: string) => {
+    if (!id) throw new Error("Schedule id is missing");
+    await NoteService.deleteCourseNote(Number(id), courseId);
+  };
+
 
   return (
     <div className="container p-3">
@@ -70,6 +75,7 @@ export default function ScheduleDetails() {
                           scheduleId={Number(id)}
                           onUpdate={removeCourse}
                           onSaveNote={saveNote}
+                          onDeleteNote={deleteNote}
                         />
                       ))}
 

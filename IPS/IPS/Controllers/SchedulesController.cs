@@ -247,8 +247,6 @@ public class SchedulesController : ControllerBase
             .Include(x => x.Note)
             .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
         
-        Console.WriteLine(sc.Note);
-        
         if (sc == null)
             return NotFound(new { error = "Course is not in this schedule." });
         
@@ -262,6 +260,44 @@ public class SchedulesController : ControllerBase
             });
         }
         return Ok(new Note());
+    }
+    
+    [Authorize]
+    [HttpDelete("{id:int}/courses/{courseId}/note")]
+    public async Task<IActionResult> DeleteCourseNote(int id, string courseId)
+    {
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+        
+        if (sc.Note == null && sc.NoteId == null)
+            return NoContent();
+        
+        var note = sc.Note; 
+        sc.NoteId = null;
+        sc.Note = null;
+
+        await _context.SaveChangesAsync();
+        
+        if (note != null)
+        {
+            _context.Notes.Remove(note);
+            await _context.SaveChangesAsync();
+        }
+        else if (sc.NoteId != null)
+        {
+            var existing = await _context.Notes.FindAsync(sc.NoteId.Value);
+            if (existing != null)
+            {
+                _context.Notes.Remove(existing);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        return NoContent();
     }
 
 }

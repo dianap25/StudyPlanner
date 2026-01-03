@@ -129,6 +129,12 @@ export class NoteService {
     );
     return res.data;
   }
+
+  static async deleteCourseNote(scheduleId: number, courseId: string): Promise<void> {
+    await api.delete(
+      `/schedules/${scheduleId}/courses/${encodeURIComponent(courseId)}/note`
+    );
+  }
 }
 
 
