@@ -8,6 +8,7 @@ import { NoteService, type NoteType } from "../../services/ScheduleService";
 
 export interface IScheduleCourse extends ICourse {
   note?: string;
+  noteType?: string;
   courseGroup?: string;
 }
 
@@ -66,6 +67,7 @@ export default function ScheduleDetails() {
                         <ScheduleCourseItem
                           key={course.id}
                           {...course}
+                          scheduleId={Number(id)}
                           onUpdate={removeCourse}
                           onSaveNote={saveNote}
                         />

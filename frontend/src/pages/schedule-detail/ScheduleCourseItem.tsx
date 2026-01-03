@@ -1,29 +1,77 @@
 import { useState, type FormEvent } from "react";
 import type { IScheduleCourse } from "./ScheduleDetails";
 import { getMissingDataReasons } from "../../utils/courseMissingData";
+import { NoteService } from "../../services/ScheduleService";
 
 type NoteType = "Normal" | "Warning";
 
 interface ScheduleCourseProps extends IScheduleCourse {
+  scheduleId: number;
   onUpdate: (courseId: string) => void;
   onSaveNote: (courseId: string, payload: { type: NoteType; value: string }) => Promise<void>;
+}
+
+
+function toNoteType(noteTypeFromBackend: string | undefined | null): NoteType {
+  return noteTypeFromBackend === "Warning" ? "Warning" : "Normal";
+}
+
+function buildNoteButtonUi(hasNoteType: boolean, type: NoteType) {
+  if (!hasNoteType) {
+    return {
+      text: "Add note",
+      btnClass: "btn btn-sm btn-outline-secondary",
+      iconClass: "bi bi-plus-circle",
+    };
+  }
+
+  if (type === "Warning") {
+    return {
+      text: "Note",
+      btnClass: "btn btn-sm btn-outline-warning",
+      iconClass: "bi bi-exclamation-triangle-fill",
+    };
+  }
+
+  return {
+    text: "Note",
+    btnClass: "btn btn-sm btn-outline-success",
+    iconClass: "bi bi-check-circle-fill",
+  };
 }
 
 export default function ScheduleCourseItem(props: ScheduleCourseProps) {
   const missingReasons = getMissingDataReasons({ terms: props.terms, ects: props.ects });
   const hasMissingData = missingReasons.length > 0;
 
+  const initialType = toNoteType(props.noteType);
+
+  const [noteType, setNoteType] = useState<NoteType>(initialType);
+
+  const [noteValue, setNoteValue] = useState<string>("");
+
   const [isNoteOpen, setIsNoteOpen] = useState(false);
-  const [noteType, setNoteType] = useState<NoteType>("Normal");
-  const [noteValue, setNoteValue] = useState(props.note ?? "");
   const [saving, setSaving] = useState(false);
   const [noteError, setNoteError] = useState("");
 
-  const openNote = () => {
+  const hasNoteType = typeof props.noteType === "string" && props.noteType.trim().length > 0;
+  const noteBtn = buildNoteButtonUi(hasNoteType, noteType);
+
+  const openNote = async () => {
     setNoteError("");
-    setNoteType("Normal");
-    setNoteValue(props.note ?? "");
+    setSaving(true);
     setIsNoteOpen(true);
+
+    try {
+      const note = await NoteService.getOrCreateNote(props.scheduleId, props.id);
+
+      setNoteType(note.type === "Warning" ? "Warning" : "Normal");
+      setNoteValue(note.value ?? "");
+    } catch (err: unknown) {
+      setNoteError(err instanceof Error ? err.message : "Failed to load note");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const closeNote = () => {
@@ -43,8 +91,11 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
     try {
       setSaving(true);
       await props.onSaveNote(props.id, { type: noteType, value });
+
+      setNoteValue(value);
+
       setIsNoteOpen(false);
-    } catch (err) {
+    } catch (err: unknown) {
       setNoteError(err instanceof Error ? err.message : "Failed to save note");
     } finally {
       setSaving(false);
@@ -67,11 +118,23 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
         </div>
 
         <div className="d-flex align-items-center gap-2">
-          <button type="button" onClick={openNote} className="btn btn-sm btn-outline-secondary" disabled={saving}>
-            Add note
+          <button
+            type="button"
+            onClick={openNote}
+            className={noteBtn.btnClass}
+            disabled={saving}
+            title={hasNoteType ? `Type: ${noteType}` : "No note"}
+          >
+            <i className={`${noteBtn.iconClass} me-2`} />
+            {noteBtn.text}
           </button>
 
-          <button type="button" onClick={() => props.onUpdate(props.id)} className="btn btn-sm btn-primary" disabled={saving}>
+          <button
+            type="button"
+            onClick={() => props.onUpdate(props.id)}
+            className="btn btn-sm btn-primary"
+            disabled={saving}
+          >
             Remove
           </button>
         </div>
@@ -85,8 +148,14 @@ export default function ScheduleCourseItem(props: ScheduleCourseProps) {
             <div className="modal-dialog" role="document">
               <form className="modal-content" onSubmit={handleSaveNote}>
                 <div className="modal-header">
-                  <h5 className="modal-title">Add note</h5>
-                  <button type="button" className="btn-close" aria-label="Close" onClick={closeNote} disabled={saving} />
+                  <h5 className="modal-title">Your note</h5>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    aria-label="Close"
+                    onClick={closeNote}
+                    disabled={saving}
+                  />
                 </div>
 
                 <div className="modal-body">

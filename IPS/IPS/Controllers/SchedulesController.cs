@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace IPS.Controllers;
 
 using System.Security.Claims;
@@ -53,8 +55,9 @@ public class SchedulesController : ControllerBase
     public async Task<ActionResult<ScheduleDetails>> getScheduleById(int id)
     {
         var currentUserId = await GetCurrentUserIdAsync();
-
+        
         var schedule = await this._scheduleService.GetScheduleById(id, currentUserId.Value).ConfigureAwait(false);
+        
         if (schedule == null)
         {
             return NotFound();
@@ -234,6 +237,31 @@ public class SchedulesController : ControllerBase
         await _context.SaveChangesAsync();
     
         return Ok(new { noteId = note.Id });
+    }
+    
+    [HttpGet("{id:int}/courses/{courseId}/note")]
+    public async Task<ActionResult<NoteDto>> GetOrCreateNote(int id, string courseId)
+    {
+        
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+        
+        Console.WriteLine(sc.Note);
+        
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+        
+        if (sc.Note != null)
+        {
+            return Ok(new NoteDto
+            {
+                Id = sc.Note.Id,
+                Type = sc.Note.Type,
+                Value = sc.Note.Value
+            });
+        }
+        return Ok(new Note());
     }
 
 }

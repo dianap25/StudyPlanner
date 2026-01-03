@@ -101,6 +101,12 @@ export interface UpsertCourseNoteResponse {
   noteId: number;
 }
 
+export interface NoteDto {
+  id: number;
+  type: NoteType;
+  value: string;
+}
+
 export class NoteService {
   static async upsertCourseNote(
     scheduleId: number,
@@ -113,4 +119,17 @@ export class NoteService {
     );
     return res.data;
   }
+
+  static async getOrCreateNote(
+    scheduleId: number,
+    courseId: string
+  ): Promise<NoteDto> {
+    const res = await api.get<NoteDto>(
+      `/schedules/${scheduleId}/courses/${encodeURIComponent(courseId)}/note`
+    );
+    return res.data;
+  }
 }
+
+
+

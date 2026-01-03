@@ -39,6 +39,8 @@ public class ScheduleService
                 .Include(s => s.ScheduleCourses)
                     .ThenInclude(sc => sc.Course)
                         .ThenInclude(c => c.Terms)
+                .Include(s => s.ScheduleCourses)
+                        .ThenInclude(n => n.Note)
                 .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
 
             return schedule;
