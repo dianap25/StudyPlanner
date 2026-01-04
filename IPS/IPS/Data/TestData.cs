@@ -12,7 +12,7 @@ public class TestData
             Id = 1,
             Name = "Test",
             SemesterNumber = 1,
-            UserId = "abc",
+            UserId = 123,
             Requirements = new List<Requirement>
             {
                 new Requirement { Id = 1, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 5 },
@@ -26,7 +26,7 @@ public class TestData
             Id = 2,
             Name = "Test2",
             SemesterNumber = 2,
-            UserId = "bb",
+            UserId = 123,
             Requirements = new List<Requirement>
             {
                 new Requirement { Id = 3, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 5 },

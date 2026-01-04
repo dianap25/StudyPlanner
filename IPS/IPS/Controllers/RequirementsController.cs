@@ -1,8 +1,10 @@
 using IPS.Models;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using IPS.Dtos;
 using IPS.Data;
 using Microsoft.AspNetCore.Mvc;
+using IPS.Services;
 
 
 namespace IPS.Controllers;
@@ -12,10 +14,22 @@ namespace IPS.Controllers;
 [ApiController]
 public class RequirementsController : ControllerBase
 {
-    [HttpGet("{scheduleId}")]
-    public IActionResult Get(int scheduleId)
+    private readonly ScheduleService _scheduleService;
+
+    private async Task<int?> GetCurrentUserIdAsync()
     {
-        var schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
+        var authId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (authId == null)
+            return null;
+
+        return await _scheduleService.GetUserByAuthIdAsync(authId);
+    }
+
+    [HttpGet("{scheduleId}")]
+    public async Task<ActionResult> Get(int scheduleId)
+    {
+        var currentUserId = await GetCurrentUserIdAsync();
+        var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
             return NotFound();
 
@@ -29,24 +43,15 @@ public class RequirementsController : ControllerBase
     }
 
     [HttpPut("{scheduleId}")]
-    public IActionResult Update(int scheduleId, [FromBody] ScheduleRequirementsInput newReq)
+    public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput newReq)
     {
-        var schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
+        var currentUserId = await GetCurrentUserIdAsync();
+        var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
         {
-            TestData.Instance.Schedules.Add(        
-                new Schedule
-                {
-                    Id = scheduleId,
-                    Name = "Test2",
-                    SemesterNumber = 2,
-                    UserId = "bb",
-                    Requirements = new List<Requirement>(),
-                });
-            schedule = TestData.Instance.Schedules.FirstOrDefault(s => s.Id == scheduleId);
-            //return NotFound();
+            return NotFound();
         }
-        int nextId = TestData.Instance.Schedules.SelectMany(s => s.Requirements).Max(r => r.Id) + 1;
+        int nextId = schedule.Requirements.Max(r => r.Id) + 1;
 
         schedule.Requirements = newReq.Requirements.Select(r => new Requirement
         {
