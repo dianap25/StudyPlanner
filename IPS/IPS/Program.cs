@@ -61,6 +61,9 @@ builder.Services.AddRazorPages();
 builder.Services.AddControllers();
 builder.Services.AddAutoMapper(typeof(Program));
 
+builder.Services.AddScoped<CourseService>();
+builder.Services.AddScoped<ScheduleService>();
+
 builder.Services.AddHttpClient<UsosApiClient>(client =>
 {
     client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");

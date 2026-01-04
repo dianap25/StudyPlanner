@@ -1,6 +1,5 @@
 import axios from "axios";
 
-// Generic POST function without `any`
 export async function apiPost<TRequest extends object, TResponse = unknown>(
   url: string,
   data: TRequest

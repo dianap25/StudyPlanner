@@ -23,25 +23,103 @@ public class UserController : ControllerBase
         _context = context;
     }
 
-    [HttpPost("settings/change-password")]
-    [Authorize(Roles = "User")]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePassword dto)
+    [HttpGet("settings")]
+    [Authorize]
+    public async Task<ActionResult<UpdateProfileDto>> GetSettings()
     {
-        var user = await this._userManager.GetUserAsync(this.User).ConfigureAwait(false);
+        var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
         if (user == null)
         {
-            return this.Unauthorized();
+            return Unauthorized();
         }
 
-        var result = await this._userManager.ChangePasswordAsync(user, dto.OldPassword, dto.NewPassword).ConfigureAwait(false);
+        var userProfile = await _context.Users
+            .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
+            .ConfigureAwait(false);
 
-        if (!result.Succeeded)
+        if (userProfile == null)
         {
-            return this.BadRequest(result.Errors);
+            return NotFound();
         }
 
-        return this.NoContent();
+        var programme = await _context.Programmes.FirstOrDefaultAsync(p => p.Id == userProfile.MajorId);
+        var programmeName = String.Empty;
+        var facultyName = String.Empty;
+        if (programme != null)
+        {
+            programmeName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == programme.NameId)).Pl;
+            var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.Id == programme.FacultyId);
+            facultyName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == faculty.NameId)).Pl;
+        }
+
+        var dto = new UpdateProfileDto
+        {
+            Name = userProfile.Name ?? string.Empty,
+            SemesterNumber = (int)userProfile.SemesterNumber,
+            ProgrammeId = programmeName,
+            FacultyId = facultyName
+        };
+        return Ok(dto);
     }
+
+   [HttpPost("settings")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword([FromBody] UserProfileUpdates dto)
+    {
+        var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
+        if (user == null)
+            return Unauthorized();
+
+        var isPasswordChangeRequested =
+            !string.IsNullOrWhiteSpace(dto.OldPassword) ||
+            !string.IsNullOrWhiteSpace(dto.NewPassword);
+
+        if (isPasswordChangeRequested)
+        {
+            if (string.IsNullOrWhiteSpace(dto.OldPassword) ||
+                string.IsNullOrWhiteSpace(dto.NewPassword))
+            {
+                ModelState.AddModelError("Password", "Both OldPassword and NewPassword are required to change password.");
+                return ValidationProblem(ModelState);
+            }
+
+            var result = await _userManager
+                .ChangePasswordAsync(user, dto.OldPassword!, dto.NewPassword!)
+                .ConfigureAwait(false);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(result.Errors);
+            }
+
+        }
+
+        var userProfile = await _context.Users
+            .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
+            .ConfigureAwait(false);
+
+        if (userProfile == null)
+            return NotFound("User profile not found.");
+
+        if (!string.IsNullOrWhiteSpace(dto.Name))
+            userProfile.Name = dto.Name;
+
+        if (dto.SemesterNumber.HasValue)
+        {
+            if (dto.SemesterNumber <= 0)
+            {
+                ModelState.AddModelError("SemesterNumber", "SemesterNumber must be positive.");
+                return ValidationProblem(ModelState);
+            }
+            userProfile.SemesterNumber = dto.SemesterNumber.Value;
+        }
+        if (!string.IsNullOrWhiteSpace(dto.ProgrammeId))
+            userProfile.MajorId = dto.ProgrammeId;
+
+        await _context.SaveChangesAsync().ConfigureAwait(false);
+        return NoContent();
+    }
+
 
     [HttpGet("faculties")]
     public async Task<ActionResult<IEnumerable<object>>> GetFaculties()
@@ -50,7 +128,7 @@ public class UserController : ControllerBase
             .Select(f => new
             {
                 f.Id,
-                Name = f.Name.Pl
+                Name = (_context.LocalizedName.FirstOrDefault(l => l.Id == f.NameId)).Pl,
             }).ToListAsync();
 
         return Ok(faculties);
@@ -70,7 +148,7 @@ public class UserController : ControllerBase
             .Select(p => new
             {
                 p.Id,
-                Name = p.Name.Pl,
+                Name = (_context.LocalizedName.FirstOrDefault(l => l.Id == p.NameId)).Pl,
                 p.FacultyId
             })
             .ToListAsync();
@@ -98,15 +176,31 @@ public class UserController : ControllerBase
         }
 
 
-        var user = new User ();
-        user.Name = dto.Name;
-        user.SemesterNumber = dto.SemesterNumber;
-        user.UserAuthId = authUser.Id;
-        user.MajorId = dto.ProgrammeId;
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync().ConfigureAwait(false);
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.UserAuthId == authUser.Id);
+
+        if (user == null)
+        {
+            user = new User
+            {
+                UserAuthId = authUser.Id,
+                Name = dto.Name,
+                SemesterNumber = dto.SemesterNumber,
+                MajorId = dto.ProgrammeId
+            };
+            _context.Users.Add(user);
+        }
+        else
+        {
+            user.Name = dto.Name;
+            user.SemesterNumber = dto.SemesterNumber;
+            user.MajorId = dto.ProgrammeId;
+        }
+
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
 
 }
+

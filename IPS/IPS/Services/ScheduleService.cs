@@ -1,0 +1,125 @@
+namespace IPS.Services;
+
+using IPS.Data;
+using IPS.Models;
+using IPS.Models.Test;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Collections.Generic;
+
+public class ScheduleService
+{
+    private readonly ApplicationDbContext _db;
+    private readonly CourseService _courseService;
+
+    public ScheduleService(ApplicationDbContext db, CourseService courseService)
+    {
+        this._db = db;
+        this._courseService = courseService;
+    }
+
+    public async Task<int?> GetUserByAuthIdAsync(string authId)
+    {
+        return await _db.Users
+            .Where(u => u.UserAuthId == authId)
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<Schedule> GetScheduleById(int scheduleId, int userId)
+        {
+            var schedule = await _db.Schedules
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Name)
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Faculty)
+                            .ThenInclude(f => f.Name)
+                .Include(s => s.ScheduleCourses)
+                    .ThenInclude(sc => sc.Course)
+                        .ThenInclude(c => c.Terms)
+                .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
+
+            return schedule;
+        }
+
+    public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, int userId)
+    {
+
+        var course = await this._courseService.GetByIdAsync(courseId);
+        if (course == null)
+        {
+            return false;
+        }
+
+        var schedule = await this._db.Schedules
+            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId)
+            .ConfigureAwait(false);
+
+        if (schedule == null)
+        {
+            return false;
+        }
+
+        var exists = await _db.ScheduleCourses
+            .AnyAsync(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
+
+        if (exists)
+        {
+            return false;
+        }
+
+        var scheduleCourse = new ScheduleCourse
+        {
+            ScheduleId = scheduleId,
+            CourseId = courseId,
+        };
+
+        await _db.ScheduleCourses.AddAsync(scheduleCourse);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> RemoveCourseFromSchedule(int scheduleId, string courseId, int userId)
+    {
+        var isScheduleOwned = await this._db.Schedules
+            .AnyAsync(s => s.Id == scheduleId && s.UserId == userId)
+            .ConfigureAwait(false);
+        if (!isScheduleOwned)
+        {
+            return false;
+        }
+
+        var scheduleCourse = await _db.ScheduleCourses
+            .FirstOrDefaultAsync(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
+
+        if (scheduleCourse == null)
+        {
+            return false;
+        }
+
+        _db.ScheduleCourses.Remove(scheduleCourse);
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<IEnumerable<string>> GetCourseIds(int scheduleId, int userId)
+    {
+        var schedule = await this._db.Schedules
+            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId)
+            .ConfigureAwait(false);
+        if (schedule == null)
+        {
+            return Enumerable.Empty<string>();
+        }
+
+        var addedCourseIds = await _db.ScheduleCourses
+            .Where(sc => sc.ScheduleId == scheduleId)
+            .Select(sc => sc.CourseId)
+            .Distinct()
+            .ToListAsync();
+
+        return addedCourseIds;
+    }
+}

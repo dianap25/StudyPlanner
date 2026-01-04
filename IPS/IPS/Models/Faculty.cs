@@ -8,5 +8,7 @@ public class Faculty
 
     [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }
+    
+    public int NameId { get; set; }
 
 }
