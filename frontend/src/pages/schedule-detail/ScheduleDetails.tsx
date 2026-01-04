@@ -3,9 +3,12 @@ import { type ISchedule } from '../schedules-view/ScheduleItem';
 import type { ICourse } from '../courses-view/CoursesView';
 import ScheduleCourseItem from './ScheduleCourseItem';
 import { useSchedule } from '../../hooks/useSchedule';
+import { NoteService, type NoteType } from "../../services/NoteService";
+
 
 export interface IScheduleCourse extends ICourse {
   note?: string;
+  noteType?: string;
   courseGroup?: string;
 }
 
@@ -16,6 +19,16 @@ export interface IScheduleDetails extends ISchedule {
 export default function ScheduleDetails() {
   const { id } = useParams();
   const { schedule, loading, error, removeCourse } = useSchedule(id);
+  const saveNote = async (courseId: string, payload: { type: NoteType; value: string }) => {
+    if (!id) throw new Error("Schedule id is missing");
+    await NoteService.upsertCourseNote(Number(id), courseId, payload);
+  };
+
+  const deleteNote = async (courseId: string) => {
+    if (!id) throw new Error("Schedule id is missing");
+    await NoteService.deleteCourseNote(Number(id), courseId);
+  };
+
 
   return (
     <div className="container p-3">
@@ -55,9 +68,17 @@ export default function ScheduleDetails() {
                   </Link>
                 </div>
                 <div className="border shadow-sm rounded p-3">
-                  {schedule?.courses.map((course) => (
-                    <ScheduleCourseItem {...course} onUpdate={removeCourse} />
-                  ))}
+                      {schedule?.courses.map((course) => (
+                        <ScheduleCourseItem
+                          key={course.id}
+                          {...course}
+                          scheduleId={Number(id)}
+                          onUpdate={removeCourse}
+                          onSaveNote={saveNote}
+                          onDeleteNote={deleteNote}
+                        />
+                      ))}
+
                 </div>
               </div>
 

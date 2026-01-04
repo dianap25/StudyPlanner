@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace IPS.Controllers;
 
 using System.Security.Claims;
@@ -53,8 +55,9 @@ public class SchedulesController : ControllerBase
     public async Task<ActionResult<ScheduleDetails>> getScheduleById(int id)
     {
         var currentUserId = await GetCurrentUserIdAsync();
-
+        
         var schedule = await this._scheduleService.GetScheduleById(id, currentUserId.Value).ConfigureAwait(false);
+        
         if (schedule == null)
         {
             return NotFound();
@@ -116,7 +119,7 @@ public class SchedulesController : ControllerBase
 
         foreach (var sc in original.ScheduleCourses)
         {
-           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId.Value).ConfigureAwait(false);
+           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId.Value, id).ConfigureAwait(false);
         }
 
 
@@ -139,6 +142,15 @@ public class SchedulesController : ControllerBase
         {
             return Unauthorized();
         }
+
+        
+        //delete course note if exist
+        var scheduleCourses = _context.ScheduleCourses.Where(x => x.ScheduleId == id).ToList();
+        foreach (var sc in scheduleCourses)
+        {
+            await DeleteCourseNote(id, sc.CourseId);
+        }
+        
 
         _context.Schedules.Remove(schedule);
         await _context.SaveChangesAsync();
@@ -193,6 +205,105 @@ public class SchedulesController : ControllerBase
         if (!result)
         {
             return BadRequest();
+        }
+
+        return NoContent();
+    }
+    
+    [HttpPut("{id:int}/courses/{courseId}/add-note")]
+    public async Task<IActionResult> UpsertCourseNote(
+        int id,
+        string courseId,
+        [FromBody] NoteDto req)
+    {
+        if (string.IsNullOrWhiteSpace(req.Value))
+            return BadRequest(new { error = "Note value is required." });
+    
+        var type = (req.Type ?? "Normal").Trim();
+        if (type != "Normal" && type != "Warning")
+            return BadRequest(new { error = "Invalid note type." });
+    
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+    
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+    
+        if (sc.Note != null)
+        {
+            sc.Note.Type = type;
+            sc.Note.Value = req.Value.Trim();
+            await _context.SaveChangesAsync();
+            return Ok(new { noteId = sc.Note.Id });
+        }
+    
+        var note = new Note { Type = type, Value = req.Value.Trim() };
+        _context.Notes.Add(note);
+        await _context.SaveChangesAsync();
+    
+        sc.NoteId = note.Id;
+        await _context.SaveChangesAsync();
+    
+        return Ok(new { noteId = note.Id });
+    }
+    
+    [HttpGet("{id:int}/courses/{courseId}/note")]
+    public async Task<ActionResult<NoteDto>> GetOrCreateNote(int id, string courseId)
+    {
+        
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+        
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+        
+        if (sc.Note != null)
+        {
+            return Ok(new NoteDto
+            {
+                Id = sc.Note.Id,
+                Type = sc.Note.Type,
+                Value = sc.Note.Value
+            });
+        }
+        return Ok(new Note());
+    }
+    
+    [Authorize]
+    [HttpDelete("{id:int}/courses/{courseId}/note")]
+    public async Task<IActionResult> DeleteCourseNote(int id, string courseId)
+    {
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+        
+        if (sc.Note == null && sc.NoteId == null)
+            return NoContent();
+        
+        var note = sc.Note; 
+        sc.NoteId = null;
+        sc.Note = null;
+
+        await _context.SaveChangesAsync();
+        
+        if (note != null)
+        {
+            _context.Notes.Remove(note);
+            await _context.SaveChangesAsync();
+        }
+        else if (sc.NoteId != null)
+        {
+            var existing = await _context.Notes.FindAsync(sc.NoteId.Value);
+            if (existing != null)
+            {
+                _context.Notes.Remove(existing);
+                await _context.SaveChangesAsync();
+            }
         }
 
         return NoContent();

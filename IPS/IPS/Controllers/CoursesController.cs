@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using AutoMapper;
+using IPS.Data;
 using IPS.Dtos;
 using IPS.Models;
 using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace IPS.Controllers;
 
@@ -74,5 +76,7 @@ public class CoursesController : ControllerBase
         });
         return Ok(response);
     }
+
+    
 }
 
