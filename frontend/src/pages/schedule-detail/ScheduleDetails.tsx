@@ -3,7 +3,7 @@ import { type ISchedule } from '../schedules-view/ScheduleItem';
 import type { ICourse } from '../courses-view/CoursesView';
 import ScheduleCourseItem from './ScheduleCourseItem';
 import { useSchedule } from '../../hooks/useSchedule';
-import { NoteService, type NoteType } from "../../services/ScheduleService";
+import { NoteService, type NoteType } from "../../services/NoteService";
 
 
 export interface IScheduleCourse extends ICourse {
