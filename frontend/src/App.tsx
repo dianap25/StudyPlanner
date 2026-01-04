@@ -6,6 +6,8 @@ import LoginPage from './pages/auth-view/LoginPage';
 import RegisterPage from './pages/auth-view/RegisterPage';
 import SchedulesView from './pages/schedules-view/SchedulesView';
 import NewScheduleForm from './pages/schedules-view/NewScheduleForm';
+import { RequirementsPage } from "./pages/requirements-view/RequirementsPage";
+
 import './App.css';
 import ScheduleDetails from './pages/schedule-detail/ScheduleDetails';
 import Navbar from './components/Navbar';
@@ -66,6 +68,7 @@ function AppInner() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/schedules" element={<SchedulesView />} />
         <Route path="/schedules/create" element={<NewScheduleForm />} />
+        <Route path="/requirements/:scheduleId" element={<RequirementsPage />} />
         <Route path="/schedules/:id" element={<ScheduleDetails />} />
         <Route path="/schedules/:id/courses" element={<CourseSelection />} />
         <Route path="/courses" element={<CoursesView />} />

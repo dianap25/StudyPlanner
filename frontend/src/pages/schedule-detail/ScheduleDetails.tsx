@@ -44,7 +44,7 @@ export default function ScheduleDetails() {
             <>
               <div className="d-flex justify-content-center gap-2 mb-3">
                 <button className="btn btn-primary">Define Course Groups</button>
-                <button className="btn btn-primary">Define Requirements</button>
+                <button className="btn btn-primary" onClick={() => navigate(`/requirements/${id}`)}>Define Requirements</button>
               </div>
 
               <div className="mb-4">
