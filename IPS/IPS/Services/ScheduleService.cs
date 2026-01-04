@@ -46,7 +46,7 @@ public class ScheduleService
             return schedule;
         }
 
-    public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, int userId)
+    public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, int userId, int? parentScheduleId = null)
     {
 
         var course = await this._courseService.GetByIdAsync(courseId);
@@ -71,12 +71,31 @@ public class ScheduleService
         {
             return false;
         }
-
+        
+        
         var scheduleCourse = new ScheduleCourse
         {
             ScheduleId = scheduleId,
-            CourseId = courseId,
+            CourseId = courseId
         };
+        
+        //copy note if exist 
+        if (parentScheduleId != null)
+        {
+            var sc = await _db.ScheduleCourses
+                .Include(x => x.Note)
+                .FirstOrDefaultAsync(x =>  x.ScheduleId == parentScheduleId && x.CourseId == courseId);
+            
+            if (sc != null && sc.Note != null)
+            {
+                Console.WriteLine();
+                var newNote = new Note{
+                    Type = sc.Note.Type,
+                    Value = sc.Note.Value};
+                await _db.Notes.AddAsync(newNote);
+                scheduleCourse.Note = newNote;
+            }
+        }
 
         await _db.ScheduleCourses.AddAsync(scheduleCourse);
         await _db.SaveChangesAsync();

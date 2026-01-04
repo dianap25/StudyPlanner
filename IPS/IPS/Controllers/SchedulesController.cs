@@ -119,7 +119,7 @@ public class SchedulesController : ControllerBase
 
         foreach (var sc in original.ScheduleCourses)
         {
-           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId.Value).ConfigureAwait(false);
+           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId.Value, id).ConfigureAwait(false);
         }
 
 
