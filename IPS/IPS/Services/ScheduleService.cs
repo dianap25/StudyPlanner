@@ -113,6 +113,7 @@ public class ScheduleService
         }
 
         var scheduleCourse = await _db.ScheduleCourses
+            .Include(x => x.Note)
             .FirstOrDefaultAsync(sc => sc.ScheduleId == scheduleId && sc.CourseId == courseId);
 
         if (scheduleCourse == null)
@@ -120,10 +121,17 @@ public class ScheduleService
             return false;
         }
 
+        if (scheduleCourse.Note != null)
+        {
+            _db.Notes.Remove(scheduleCourse.Note);
+            await _db.SaveChangesAsync();
+        }
+
         _db.ScheduleCourses.Remove(scheduleCourse);
         await _db.SaveChangesAsync();
         return true;
     }
+    
 
     public async Task<IEnumerable<string>> GetCourseIds(int scheduleId, int userId)
     {

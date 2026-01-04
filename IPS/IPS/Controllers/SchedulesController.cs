@@ -143,6 +143,15 @@ public class SchedulesController : ControllerBase
             return Unauthorized();
         }
 
+        
+        //delete course note if exist
+        var scheduleCourses = _context.ScheduleCourses.Where(x => x.ScheduleId == id).ToList();
+        foreach (var sc in scheduleCourses)
+        {
+            await DeleteCourseNote(id, sc.CourseId);
+        }
+        
+
         _context.Schedules.Remove(schedule);
         await _context.SaveChangesAsync();
 

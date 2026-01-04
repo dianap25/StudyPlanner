@@ -82,7 +82,7 @@ namespace IPS.Migrations
 
                     b.HasIndex("NameId");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", (string)null);
 
                     b.HasData(
                         new
@@ -116,7 +116,7 @@ namespace IPS.Migrations
 
                     b.HasIndex("NameId");
 
-                    b.ToTable("Faculties");
+                    b.ToTable("Faculties", (string)null);
                 });
 
             modelBuilder.Entity("IPS.Models.LocalizedName", b =>
@@ -139,7 +139,7 @@ namespace IPS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LocalizedName");
+                    b.ToTable("LocalizedName", (string)null);
 
                     b.HasAnnotation("Relational:JsonPropertyName", "name");
 
@@ -202,7 +202,7 @@ namespace IPS.Migrations
 
                     b.HasIndex("NameId");
 
-                    b.ToTable("Programmes");
+                    b.ToTable("Programmes", (string)null);
                 });
 
             modelBuilder.Entity("IPS.Models.Schedule", b =>
@@ -230,7 +230,7 @@ namespace IPS.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Schedules");
+                    b.ToTable("Schedules", (string)null);
                 });
 
             modelBuilder.Entity("IPS.Models.ScheduleCourse", b =>
@@ -280,7 +280,7 @@ namespace IPS.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Terms");
+                    b.ToTable("Terms", (string)null);
 
                     b.HasData(
                         new
@@ -324,7 +324,7 @@ namespace IPS.Migrations
                         .IsUnique()
                         .HasFilter("[UserAuthId] IS NOT NULL");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
