@@ -2,3 +2,17 @@
   width: max-content;
   min-width: 100%;
 }
+
+.flex-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  gap: 3rem; 
+}
+
+.button-container {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem; 
+}

@@ -24,4 +24,7 @@ public class Schedule
 
     public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
 
+    public List<Requirement> Requirements { get; set; }
+
+
 }
