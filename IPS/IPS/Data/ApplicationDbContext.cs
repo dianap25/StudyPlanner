@@ -84,7 +84,12 @@ public class ApplicationDbContext : IdentityDbContext
 
         modelBuilder.Entity<LocalizedName>().HasData(
             new LocalizedName { Id = 10, En = "Computer Architecture", Pl = "Architektura komputerów"},
-            new LocalizedName { Id = 11, En = "Calculus", Pl = "Analiza matematyczna"}
+            new LocalizedName { Id = 11, En = "Calculus", Pl = "Analiza matematyczna"},
+            new LocalizedName { Id = 12, En = "EITI", Pl = "EITI"}
+        );
+
+        modelBuilder.Entity<Faculty>().HasData(
+            new Faculty { Id = "1" , NameId = 12 }
         );
 
         modelBuilder.Entity<Course>().HasData(

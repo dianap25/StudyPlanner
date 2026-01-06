@@ -26,7 +26,6 @@ public class SchedulesControllerTests
 
     private static void SeedUser(ApplicationDbContext context, int userId, string authId)
     {
-        // Adjust entity/fields if your model differs
         context.Users.Add(new User
         {
             Id = userId,

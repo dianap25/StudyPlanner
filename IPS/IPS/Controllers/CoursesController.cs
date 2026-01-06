@@ -37,6 +37,7 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<CourseView>>> GetCourses(int? scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
@@ -58,6 +59,7 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet("filtered")]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
     {
         var currentUserId = await GetCurrentUserIdAsync();
