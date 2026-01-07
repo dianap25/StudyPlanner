@@ -1,18 +1,20 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using AutoMapper;
-using IPS.Data;
 using IPS.Dtos;
-using IPS.Models;
 using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[SuppressMessage(
+    "Design",
+    "CA1515:Consider making public types internal",
+    Justification = "ASP.NET Core public API controller"
+)]
 public class CoursesController : ControllerBase
 {
 
@@ -60,10 +62,15 @@ public class CoursesController : ControllerBase
 
     [HttpGet("filtered")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
+    public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto? filter)
     {
         var currentUserId = await GetCurrentUserIdAsync();
         IEnumerable<string> scheduleCourseIds = Enumerable.Empty<string>();
+        
+        if (filter is null)
+        {
+            return BadRequest();
+        }
 
         if (filter.scheduleId.HasValue && currentUserId != null)
         {

@@ -130,7 +130,7 @@ public class SchedulesControllerTests
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, "1");
 
-        var result = await controller.getScheduleById(123);
+        var result = await controller.GetScheduleById(123);
         Assert.IsType<NotFoundResult>(result.Result);
     }
 

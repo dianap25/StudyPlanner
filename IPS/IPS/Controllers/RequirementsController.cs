@@ -1,8 +1,7 @@
+using System.Diagnostics.CodeAnalysis;
 using IPS.Models;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using IPS.Dtos;
-using IPS.Data;
 using Microsoft.AspNetCore.Mvc;
 using IPS.Services;
 
@@ -12,9 +11,15 @@ namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+[SuppressMessage(
+    "Design",
+    "CA1515:Consider making public types internal",
+    Justification = "ASP.NET Core public API controller"
+)]
 public class RequirementsController : ControllerBase
 {
     private readonly ScheduleService _scheduleService;
+    
 
     private async Task<int?> GetCurrentUserIdAsync()
     {
@@ -29,6 +34,7 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Get(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        
         var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
             return NotFound();

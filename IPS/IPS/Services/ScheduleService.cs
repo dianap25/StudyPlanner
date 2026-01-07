@@ -26,7 +26,7 @@ public class ScheduleService
             .FirstOrDefaultAsync();
     }
 
-    public async Task<Schedule> GetScheduleById(int scheduleId, int userId)
+    public async Task<Schedule?> GetScheduleById(int scheduleId, int userId)
         {
             var schedule = await _db.Schedules
                 .Include(s => s.ScheduleCourses)
