@@ -1,16 +1,9 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace IPS.Controllers;
 
 using System.Diagnostics;
 using Models;
 using Microsoft.AspNetCore.Mvc;
 
-[SuppressMessage(
-    "Design",
-    "CA1515:Consider making public types internal",
-    Justification = "ASP.NET Core public API controller"
-)]
 public class HomeController : Controller
 {
     public IActionResult Index()

@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using AutoMapper;
 using IPS.Dtos;
@@ -10,11 +9,7 @@ namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[SuppressMessage(
-    "Design",
-    "CA1515:Consider making public types internal",
-    Justification = "ASP.NET Core public API controller"
-)]
+
 public class CoursesController : ControllerBase
 {
 

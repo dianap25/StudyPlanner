@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -12,11 +11,7 @@ namespace IPS.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-[SuppressMessage(
-    "Design",
-    "CA1515:Consider making public types internal",
-    Justification = "ASP.NET Core public API controller"
-)]
+
 public class AuthController : ControllerBase
 {
     private readonly UserManager<IdentityUser> _userManager;

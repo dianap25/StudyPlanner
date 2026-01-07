@@ -106,7 +106,7 @@ public class UserControllerTests
         using var context = CreateInMemoryContext(nameof(GetSettings_ReturnsOk_WithProgrammeAndFacultyNames_WhenProgrammeExists));
         
         var authUser = new IdentityUser { Id = "auth-1" };
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = 1,
             UserAuthId = "auth-1",
@@ -159,7 +159,7 @@ public class UserControllerTests
 
         var authUser = new IdentityUser { Id = "auth-1" };
 
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = 1,
             UserAuthId = "auth-1",
@@ -196,7 +196,7 @@ public class UserControllerTests
 
         var authUser = new IdentityUser { Id = "auth-1" };
 
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = 1,
             UserAuthId = "auth-1",
@@ -228,7 +228,7 @@ public class UserControllerTests
 
         Assert.IsType<NoContentResult>(result);
 
-        var updated = await context.Users.FirstAsync(u => u.UserAuthId == "auth-1");
+        var updated = await context.UserProfiles.FirstAsync(u => u.UserAuthId == "auth-1");
         Assert.Equal("Nowe Imie", updated.Name);
         Assert.Equal(2, updated.SemesterNumber);
         Assert.Equal("P2", updated.MajorId);
@@ -371,7 +371,7 @@ public class UserControllerTests
 
         Assert.IsType<NoContentResult>(result);
 
-        var created = await context.Users.FirstOrDefaultAsync(u => u.UserAuthId == "auth-1");
+        var created = await context.UserProfiles.FirstOrDefaultAsync(u => u.UserAuthId == "auth-1");
         Assert.NotNull(created);
         Assert.Equal("Jan", created!.Name);
         Assert.Equal(2, created.SemesterNumber);
@@ -385,7 +385,7 @@ public class UserControllerTests
 
         SeedProgramme(context, programmeId: "P1", facultyId: "1", programmeNameId: 120, programmeNamePl: "Informatyka");
 
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = 1,
             UserAuthId = "auth-1",
@@ -417,7 +417,7 @@ public class UserControllerTests
 
         Assert.IsType<NoContentResult>(result);
 
-        var updated = await context.Users.FirstAsync(u => u.UserAuthId == "auth-1");
+        var updated = await context.UserProfiles.FirstAsync(u => u.UserAuthId == "auth-1");
         Assert.Equal("New", updated.Name);
         Assert.Equal(3, updated.SemesterNumber);
         Assert.Equal("P1", updated.MajorId);

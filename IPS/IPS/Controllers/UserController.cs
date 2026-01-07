@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using IPS.Data;
 using IPS.Models;
@@ -12,11 +11,6 @@ namespace IPS.Controllers;
 
 [ApiController]
 [Route("api/")]
-[SuppressMessage(
-    "Design",
-    "CA1515:Consider making public types internal",
-    Justification = "ASP.NET Core public API controller"
-)]
 public class UserController : ControllerBase
 {
 
@@ -39,7 +33,7 @@ public class UserController : ControllerBase
             return Unauthorized();
         }
 
-        var userProfile = await _context.Users
+        var userProfile = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
 
@@ -116,7 +110,7 @@ public class UserController : ControllerBase
 
         }
 
-        var userProfile = await _context.Users
+        var userProfile = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
 
@@ -208,7 +202,7 @@ public class UserController : ControllerBase
         }
 
 
-        var user = await _context.Users
+        var user = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == authUser.Id);
 
         if (user == null)
@@ -220,7 +214,7 @@ public class UserController : ControllerBase
                 SemesterNumber = dto.SemesterNumber,
                 MajorId = dto.ProgrammeId
             };
-            _context.Users.Add(user);
+            _context.UserProfiles.Add(user);
         }
         else
         {

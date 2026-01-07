@@ -28,7 +28,7 @@ public class CoursesControllerTests
 
     private static void SeedUser(ApplicationDbContext context, int userId, string authId)
     {
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = userId,
             Name = $"User {userId}",

@@ -1,9 +1,10 @@
+using IPS.Models;
 namespace IPS.Data;
 
-using IPS.Models;
 public class TestData
 {
     private static TestData _instance;
+    
     public static TestData Instance => _instance ??= new TestData();
     public List<Schedule> Schedules = new()
     {

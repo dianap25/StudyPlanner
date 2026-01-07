@@ -82,7 +82,7 @@ public class ScheduleServiceTests
 
     private static void SeedUser(ApplicationDbContext ctx, int userId, string authId)
     {
-        ctx.Users.Add(new User
+        ctx.UserProfiles.Add(new User
         {
             Id = userId,
             Name = $"User {userId}",
