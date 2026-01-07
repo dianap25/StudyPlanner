@@ -3,15 +3,14 @@ using System.Text.Json.Serialization;
 
 public class Course
 {
-    [JsonPropertyName("id")]
-    public string Id { get; set; }
+    [JsonPropertyName("id")] public string Id { get; set; } = null!;
 
     [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }
     public int NameId { get; set; }
 
     [JsonPropertyName("ects_credits_simplified")]
-    public float? ECTS { get; set; }
+    public float? Ects { get; set; }
 
     [JsonPropertyName("fac_id")]
     public string FacultyId { get; set; }

@@ -59,7 +59,7 @@ public class ScheduleServiceTests
             NameId = nCs101.Id,
             FacultyId = "1",
             Faculty = f1,
-            ECTS = 6,
+            Ects = 6,
             Active = true,
             Terms = new List<Term> { t2025Z }
         };
@@ -71,7 +71,7 @@ public class ScheduleServiceTests
             NameId = nCs102.Id,
             FacultyId = "1",
             Faculty = f1,
-            ECTS = 5,
+            Ects = 5,
             Active = true,
             Terms = new List<Term> { t2025L }
         };

@@ -56,7 +56,7 @@ public class CourseService
 
         if (filter.Ects.HasValue)
         {
-            query = query.Where(c => c.ECTS == filter.Ects.Value);
+            query = query.Where(c => c.Ects == filter.Ects.Value);
         }
 
         return await query.ToListAsync();

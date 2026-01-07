@@ -6,7 +6,7 @@ public class ScheduleDetails
 {
     public int Id { get; set; }
 
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     public int SemesterNumber { get; set; }
 

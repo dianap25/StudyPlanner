@@ -3,8 +3,7 @@ namespace IPS.Models;
 
 public class Faculty
 {
-    [JsonPropertyName("id")]
-    public string Id { get; set; }
+    [JsonPropertyName("id")] public string Id { get; set; } = null!;
 
     [JsonPropertyName("name")]
     public LocalizedName Name { get; set; }

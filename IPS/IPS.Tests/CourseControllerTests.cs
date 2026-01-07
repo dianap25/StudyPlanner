@@ -239,7 +239,7 @@ public class CoursesControllerTests
 
         var filter = new CourseFilterDto
         {
-            scheduleId = scheduleId,
+            ScheduleId = scheduleId,
             FacultyId = null,
             Term = null,
             Ects = null
@@ -274,7 +274,7 @@ public class CoursesControllerTests
 
         var filter = new CourseFilterDto
         {
-            scheduleId = null
+            ScheduleId = null
         };
 
         var result = await controller.GetCoursesFiltered(filter);

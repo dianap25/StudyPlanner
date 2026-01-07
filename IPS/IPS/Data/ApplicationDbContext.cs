@@ -95,8 +95,8 @@ public class ApplicationDbContext : IdentityDbContext
         );
 
         builder.Entity<Course>().HasData(
-            new Course { Id = "CS101", NameId = 10, ECTS = 6, FacultyId = "1", Active = true },
-            new Course { Id = "CS102", NameId = 11, ECTS = 5, FacultyId = "1", Active = true }
+            new Course { Id = "CS101", NameId = 10, Ects = 6, FacultyId = "1", Active = true },
+            new Course { Id = "CS102", NameId = 11, Ects = 5, FacultyId = "1", Active = true }
         );
 
         builder.Entity<Term>().HasData(

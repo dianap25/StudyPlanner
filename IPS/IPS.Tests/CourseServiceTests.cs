@@ -56,7 +56,7 @@ public class CourseServiceTests
             Name = nCs101,
             NameId = nCs101.Id,
             FacultyId = "1",
-            ECTS = 6,
+            Ects = 6,
             Active = true,
             Terms = new List<Term> { t2025Z }
         };
@@ -67,7 +67,7 @@ public class CourseServiceTests
             Name = nCs102,
             NameId = nCs102.Id,
             FacultyId = "1",
-            ECTS = 5,
+            Ects = 5,
             Active = true,
             Terms = new List<Term> { t2025L }
         };
@@ -78,7 +78,7 @@ public class CourseServiceTests
             Name = nMath201,
             NameId = nMath201.Id,
             FacultyId = "2",
-            ECTS = 4,
+            Ects = 4,
             Active = true,
             Terms = new List<Term> { t2025Z, t2025L }
         };
@@ -89,7 +89,7 @@ public class CourseServiceTests
             Name = nEe301,
             NameId = nEe301.Id,
             FacultyId = "3",
-            ECTS = 5,
+            Ects = 5,
             Active = true,
             Terms = new List<Term> { t2025Z }
         };
@@ -169,7 +169,7 @@ public class CourseServiceTests
 
         Assert.Single(result);
         Assert.Equal("MATH201", result[0].Id);
-        Assert.Equal(4, result[0].ECTS);
+        Assert.Equal(4, result[0].Ects);
     }
 
     [Fact]

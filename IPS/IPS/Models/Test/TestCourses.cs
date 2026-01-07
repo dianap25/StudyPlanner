@@ -8,7 +8,7 @@ public static class TestCourses
         {
             Id = "CS101",
             Name = new LocalizedName { En = "Computer Architecture", Pl = "Architektura komputerów" },
-            ECTS = 6,
+            Ects = 6,
             FacultyId = "WEiTI",
             Faculty = TestFaculties.Faculties.Find(f => f.Id == "WEiTI"),
             Terms = new List<Term> { new Term { Name = "2025Z" } },
@@ -18,7 +18,7 @@ public static class TestCourses
         {
             Id = "CS102",
             Name = new LocalizedName { En = "Calculus", Pl = "Analiza matematyczna" },
-            ECTS = 5,
+            Ects = 5,
             FacultyId = "WEiTI",
             Faculty = TestFaculties.Faculties.Find(f => f.Id == "WEiTI"),
             Terms = new List<Term> { new Term { Name = "2025Z" }, new Term { Name = "2025L" } },

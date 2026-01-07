@@ -37,7 +37,7 @@ public class RequirementsController : ControllerBase
         id = schedule.Id,
         requirements = schedule.Requirements.Select(r => new {
             className = r.Class.Name,
-            ects = r.ECTS
+            ects = r.Ects
         }).ToList()
         });
     }
@@ -57,7 +57,7 @@ public class RequirementsController : ControllerBase
         {
             Id = nextId++,
             Class = new ProgrammeClass { Name = r.ClassName },
-            ECTS = r.ECTS,
+            Ects = r.Ects,
         }).ToList();
 
 

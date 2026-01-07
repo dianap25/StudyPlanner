@@ -67,10 +67,10 @@ public class CoursesController : ControllerBase
             return BadRequest();
         }
 
-        if (filter.scheduleId.HasValue && currentUserId != null)
+        if (filter.ScheduleId.HasValue && currentUserId != null)
         {
             scheduleCourseIds = await _scheduleService
-                .GetCourseIds(filter.scheduleId.Value, currentUserId.Value);
+                .GetCourseIds(filter.ScheduleId.Value, currentUserId.Value);
         }
         
         var courses = await _courseService.GetCoursesFiltered(filter);

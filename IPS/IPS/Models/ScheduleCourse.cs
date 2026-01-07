@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace IPS.Models;
 
 public class ScheduleCourse
@@ -8,7 +10,7 @@ public class ScheduleCourse
 
     public Schedule Schedule { get; set; }
 
-    public string CourseId { get; set; }
+    [MaxLength(255)] public string CourseId { get; set; } = null!;
 
     public Course Course { get; set; }
 

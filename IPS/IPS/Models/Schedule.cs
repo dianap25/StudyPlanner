@@ -8,8 +8,7 @@ public class Schedule
 {
     public int Id { get; set; }
 
-    [Required]
-    public string Name { get; set; }
+    [Required][MaxLength(255)] public string Name { get; set; } = null!;
 
     [Required]
     public int SemesterNumber { get; set; }

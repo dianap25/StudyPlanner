@@ -11,7 +11,7 @@ public class Requirement
     public ProgrammeClass Class  { get; set; }
 
     [Required]
-    public int? ECTS { get; set; }
+    public int? Ects { get; set; }
 
     public int ScheduleId { get; set; }
 
