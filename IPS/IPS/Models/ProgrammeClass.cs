@@ -9,6 +9,6 @@ public class ProgrammeClass
 
     [Required] [MaxLength(255)] public string Name { get; set; } = null!;
 
-    public IdentityUser User { get; set; }
+    public IdentityUser User { get; set; } = null!;
 
 }

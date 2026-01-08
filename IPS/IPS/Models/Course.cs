@@ -1,19 +1,20 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace IPS.Models;
 using System.Text.Json.Serialization;
 
 public class Course
 {
-    [JsonPropertyName("id")] public string Id { get; set; } = null!;
+    [JsonPropertyName("id")][MaxLength(255)] public string Id { get; set; } = null!;
 
-    [JsonPropertyName("name")]
-    public LocalizedName Name { get; set; }
+    [JsonPropertyName("name")] public LocalizedName Name { get; set; } = null!;
     public int NameId { get; set; }
 
     [JsonPropertyName("ects_credits_simplified")]
     public float? Ects { get; set; }
 
-    [JsonPropertyName("fac_id")]
-    public string FacultyId { get; set; }
+    [JsonPropertyName("fac_id")][MaxLength(255)]
+    public string FacultyId { get; set; } = String.Empty;
 
     public Faculty Faculty { get; set; }
 

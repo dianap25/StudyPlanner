@@ -1,7 +1,5 @@
-namespace IPS.Models.Auth;
-
 using System.ComponentModel.DataAnnotations;
-
+namespace IPS.Models.Auth;
 public class RegisterRequest
 {
     [Required]

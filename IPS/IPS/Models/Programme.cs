@@ -1,13 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace IPS.Models;
 
 public class Programme
 {
     public string Id { get; set; } = null!;
 
-    public LocalizedName Name { get; set; }
+    [MaxLength(255)]
+    public LocalizedName Name { get; set; } = null!;
     public int NameId { get; set; }
 
-    public string FacultyId { get; set; }
+    [MaxLength(255)] public string FacultyId { get; set; } = String.Empty;
 
     public Faculty Faculty { get; set; }
 

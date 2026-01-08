@@ -1,8 +1,6 @@
 namespace IPS.Models;
 
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Identity;
 
 public class Schedule
 {
@@ -19,11 +17,11 @@ public class Schedule
     [Required]
     public int UserId { get; set; }
 
-    public User User { get; set; }
+    public User User { get; set; } = null!;
 
     public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
 
-    public List<Requirement> Requirements { get; set; }
+    public List<Requirement> Requirements { get; set; } = new();
 
 
 }
