@@ -10,6 +10,6 @@ public class CourseDetails
 
     public string Faculty { get; set; } = String.Empty;
 
-    public List<string> Terms { get; set; } = new List<string>();
+    public IReadOnlyList<string> Terms { get; init; } = Array.Empty<string>();
 
 }

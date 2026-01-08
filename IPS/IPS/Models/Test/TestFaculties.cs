@@ -2,12 +2,16 @@ namespace IPS.Models.Test;
 
 public static class TestFaculties
 {
-    public static readonly List<Faculty> Faculties = new()
-    {
+    public static IReadOnlyList<Faculty> Faculties { get; } =
+    [
         new Faculty
         {
             Id = "WEiTI",
-            Name = new LocalizedName { En = "-", Pl = "Wydział Elektroniki i Technik Informacyjnych" },
-        },
-    };
+            Name = new LocalizedName
+            {
+                En = "-",
+                Pl = "Wydział Elektroniki i Technik Informacyjnych"
+            }
+        }
+    ];
 }

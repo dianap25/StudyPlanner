@@ -1,8 +1,7 @@
-using System.Linq;
-using System.Net.Http.Json;
 using System.Text.Json;
 using HtmlAgilityPack;
 using IPS.Models;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace IPS.Services;
 
@@ -70,18 +69,28 @@ internal class UsosApiClient
 
     }
 
-    public async Task<List<Faculty>> GetAllFacultiesAsync(List<string> facultyIds)
+    public async Task<List<Faculty>> GetAllFacultiesAsync(List<string>? facultyIds)
     {
-        var faculties = new List<Faculty>();
+        if (facultyIds is null || facultyIds.Count == 0)
+            return new List<Faculty>();
+
+        var result = new List<Faculty>();
 
         foreach (var id in facultyIds)
         {
-            var fac = await _http.GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}");
+            var faculty = await _http
+                .GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}")
+                .ConfigureAwait(false);
 
-            faculties.Add(fac);
+            if (faculty is not null)
+            {
+                result.Add(faculty);
+            }
         }
-        return faculties;
+
+        return result;
     }
+
 
     public async Task<List<string>> ScrapeCourseIdsAsync()
     {

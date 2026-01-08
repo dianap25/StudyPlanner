@@ -8,5 +8,6 @@ public class Note
     
     public string Value { get; set; } = default!;
     
-    public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
+    public ICollection<ScheduleCourse> ScheduleCourses { get; } = new List<ScheduleCourse>();
+
 }

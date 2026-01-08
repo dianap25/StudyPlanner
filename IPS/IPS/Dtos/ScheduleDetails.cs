@@ -12,6 +12,7 @@ public class ScheduleDetails
 
     public DateTime DateCreated { get; set; }
 
-    public List<ScheduleCourseDto> Courses { get; set; } = new();
+    public IReadOnlyList<ScheduleCourseDto> Courses { get; init; }
+        = Array.Empty<ScheduleCourseDto>();
 
 }

@@ -13,7 +13,11 @@ namespace IPS.Controllers;
 public class RequirementsController : ControllerBase
 {
     private readonly ScheduleService _scheduleService;
-    
+
+    public RequirementsController(ScheduleService scheduleService)
+    {
+        _scheduleService = scheduleService;
+    }
 
     private async Task<int?> GetCurrentUserIdAsync()
     {
@@ -28,6 +32,10 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Get(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
         
         var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
@@ -43,9 +51,14 @@ public class RequirementsController : ControllerBase
     }
 
     [HttpPut("{scheduleId}")]
-    public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput newReq)
+    public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+        
         var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
         {
@@ -53,6 +66,10 @@ public class RequirementsController : ControllerBase
         }
         int nextId = schedule.Requirements.Max(r => r.Id) + 1;
 
+        if (newReq == null)
+        {
+            return BadRequest();
+        }
         schedule.Requirements = newReq.Requirements.Select(r => new Requirement
         {
             Id = nextId++,

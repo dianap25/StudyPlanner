@@ -1,11 +1,8 @@
-namespace IPS.Services;
-
 using IPS.Data;
 using IPS.Models;
-using IPS.Models.Test;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Collections.Generic;
+
+namespace IPS.Services;
 
 public class ScheduleService
 {

@@ -1,12 +1,14 @@
-namespace IPS.Models;
-
 using System.ComponentModel.DataAnnotations;
+
+namespace IPS.Models;
 
 public class Schedule
 {
     public int Id { get; set; }
 
-    [Required][MaxLength(255)] public string Name { get; set; } = null!;
+    [Required]
+    [MaxLength(255)]
+    public string Name { get; set; } = null!;
 
     [Required]
     public int SemesterNumber { get; set; }
@@ -19,9 +21,9 @@ public class Schedule
 
     public User User { get; set; } = null!;
 
-    public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
+    public ICollection<ScheduleCourse> ScheduleCourses { get; set; }
+        = new List<ScheduleCourse>();
 
-    public List<Requirement> Requirements { get; set; } = new();
-
-
+    public ICollection<Requirement> Requirements { get; set; }
+        = new List<Requirement>();
 }
