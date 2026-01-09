@@ -1,15 +1,15 @@
-namespace IPS.Models;
-
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Identity;
+using System.Diagnostics.CodeAnalysis;
+
+namespace IPS.Models;
 
 public class Schedule
 {
     public int Id { get; set; }
 
     [Required]
-    public string Name { get; set; }
+    [MaxLength(255)]
+    public string Name { get; set; } = null!;
 
     [Required]
     public int SemesterNumber { get; set; }
@@ -20,11 +20,19 @@ public class Schedule
     [Required]
     public int UserId { get; set; }
 
-    public User User { get; set; }
+    public User User { get; set; } = null!;
 
-    public List<ScheduleCourse> ScheduleCourses { get; set; } = new();
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "EF Core requires a setter for relationship materialization.")]
+    public ICollection<ScheduleCourse> ScheduleCourses { get; set; }
+        = new List<ScheduleCourse>();
 
-    public List<Requirement> Requirements { get; set; }
-
-
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "EF Core requires a setter for relationship materialization.")]
+    public ICollection<Requirement> Requirements { get; set; }
+        = new List<Requirement>();
 }

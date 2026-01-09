@@ -1,11 +1,8 @@
-namespace IPS.Services;
-
 using IPS.Data;
 using IPS.Models;
-using IPS.Models.Test;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Collections.Generic;
+
+namespace IPS.Services;
 
 public class ScheduleService
 {
@@ -20,13 +17,13 @@ public class ScheduleService
 
     public async Task<int?> GetUserByAuthIdAsync(string authId)
     {
-        return await _db.Users
+        return await _db.UserProfiles
             .Where(u => u.UserAuthId == authId)
             .Select(u => (int?)u.Id)
             .FirstOrDefaultAsync();
     }
 
-    public async Task<Schedule> GetScheduleById(int scheduleId, int userId)
+    public async Task<Schedule?> GetScheduleById(int scheduleId, int userId)
         {
             var schedule = await _db.Schedules
                 .Include(s => s.ScheduleCourses)

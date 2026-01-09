@@ -1,9 +1,8 @@
-namespace IPS.Mapping;
-
 using AutoMapper;
 using IPS.Dtos;
 using IPS.Models;
 
+namespace IPS.Mapping;
 public class MappingProfile : Profile
 {
     public MappingProfile()
@@ -20,12 +19,15 @@ public class MappingProfile : Profile
        
         CreateMap<Course, CourseDetails>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Pl))
-            .ForMember(dest => dest.ECTS, opt => opt.MapFrom(src => src.ECTS ?? 0))
+            .ForMember(dest => dest.Ects, opt => opt.MapFrom(src => src.Ects ?? 0))
             .ForMember(dest => dest.Faculty, opt => opt.MapFrom(src => src.Faculty.Name.Pl))
             .ForMember(dest => dest.Terms, opt => opt.MapFrom(src => src.Terms
-                .Select(t => t.Name.EndsWith("Z") ? "Winter" : t.Name.EndsWith("L") ? "Summer" : "-")
+                .Select(t =>
+                    t.Name.EndsWith('Z'.ToString(), StringComparison.Ordinal) ? "Winter" :
+                    t.Name.EndsWith('L'.ToString(), StringComparison.Ordinal) ? "Summer" : "-")
                 .Distinct()
                 .ToList()));
+
 
 
         CreateMap<Schedule, ScheduleDetails>()
@@ -36,7 +38,8 @@ public class MappingProfile : Profile
 
                 foreach (var dto in dest.Courses)
                 {
-                    if (dto?.Id == null) continue;
+                    if (string.IsNullOrEmpty(dto.Id))
+                        continue;
 
                     if (byCourseId.TryGetValue(dto.Id, out var sc))
                     {
@@ -45,9 +48,6 @@ public class MappingProfile : Profile
                     }
                 }
             });
-
-
-
       
         CreateMap<Course, ScheduleCourseDto>()
             .IncludeBase<Course, CourseDetails>();
@@ -55,13 +55,14 @@ public class MappingProfile : Profile
         
         CreateMap<Course, CourseView>()
             .IncludeBase<Course, CourseDetails>()
-            .ForMember(dest => dest.IsAdded, opt => opt.MapFrom((src, dest, destMember, context) =>
+            .ForMember(dest => dest.IsAdded, opt => opt.MapFrom((src, _, _, context) =>
             {
                 if (context.Items.TryGetValue("ScheduleCourseIds", out var value) &&
                     value is IEnumerable<string> ids)
                 {
                     return ids.Contains(src.Id);
                 }
+
                 return false;
             }));
     }

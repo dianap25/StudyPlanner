@@ -5,7 +5,8 @@ public class Term
 {
     [JsonPropertyName("id")]
     public int Id { get; set; }
-    public string Name { get; set; }
+
+    public string Name { get; set; } = null!;
     
-    public ICollection<Course> Courses { get; set; } = new List<Course>();
+    public ICollection<Course> Courses { get; init; } = new List<Course>();
 }

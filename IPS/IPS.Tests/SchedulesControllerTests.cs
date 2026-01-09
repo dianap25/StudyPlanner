@@ -26,8 +26,7 @@ public class SchedulesControllerTests
 
     private static void SeedUser(ApplicationDbContext context, int userId, string authId)
     {
-        // Adjust entity/fields if your model differs
-        context.Users.Add(new User
+        context.UserProfiles.Add(new User
         {
             Id = userId,
             Name = $"User {userId}",
@@ -131,7 +130,7 @@ public class SchedulesControllerTests
         var mapperMock = CreateMapperMock();
         var controller = CreateController(context, mapperMock.Object, "1");
 
-        var result = await controller.getScheduleById(123);
+        var result = await controller.GetScheduleById(123);
         Assert.IsType<NotFoundResult>(result.Result);
     }
 
