@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace IPS.Models;
 
 using System.ComponentModel.DataAnnotations;

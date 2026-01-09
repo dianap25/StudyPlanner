@@ -8,5 +8,5 @@ public class Term
 
     public string Name { get; set; } = null!;
     
-    public ICollection<Course> Courses { get; set; } = new List<Course>();
+    public ICollection<Course> Courses { get; init; } = new List<Course>();
 }

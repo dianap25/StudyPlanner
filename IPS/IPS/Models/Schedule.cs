@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 
 namespace IPS.Models;
 
@@ -21,9 +22,17 @@ public class Schedule
 
     public User User { get; set; } = null!;
 
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "EF Core requires a setter for relationship materialization.")]
     public ICollection<ScheduleCourse> ScheduleCourses { get; set; }
         = new List<ScheduleCourse>();
 
+    [SuppressMessage(
+        "Usage",
+        "CA2227:Collection properties should be read only",
+        Justification = "EF Core requires a setter for relationship materialization.")]
     public ICollection<Requirement> Requirements { get; set; }
         = new List<Requirement>();
 }

@@ -24,10 +24,10 @@ public class Course
     public Faculty Faculty { get; set; } = null!; 
 
     [JsonPropertyName("terms")]
-    public ICollection<Term> Terms { get; set; } = new List<Term>();
+    public ICollection<Term> Terms { get; init; } = new List<Term>();
 
     [JsonPropertyName("is_currently_conducted")]
     public bool Active { get; set; }
-
-    public ICollection<ScheduleCourse> ScheduleCourses { get; set; } = new List<ScheduleCourse>();
+    
+    public ICollection<ScheduleCourse> ScheduleCourses { get; init; } = new List<ScheduleCourse>();
 }

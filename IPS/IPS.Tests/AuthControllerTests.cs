@@ -121,9 +121,9 @@ public class AuthControllerTests
         var tokenProp = ok.Value!.GetType().GetProperty("token");
         Assert.NotNull(tokenProp);
 
-        var token = tokenProp!.GetValue(ok.Value) as string;
+        var token = tokenProp.GetValue(ok.Value) as string;
         Assert.False(string.IsNullOrWhiteSpace(token));
-        Assert.Contains(".", token!);
+        Assert.Contains(".", token);
 
         um.Verify(x => x.AddToRoleAsync(It.IsAny<IdentityUser>(), "User"), Times.Once);
     }
@@ -209,9 +209,9 @@ public class AuthControllerTests
         var tokenProp = ok.Value!.GetType().GetProperty("token");
         Assert.NotNull(tokenProp);
 
-        var token = tokenProp!.GetValue(ok.Value) as string;
+        var token = tokenProp.GetValue(ok.Value) as string;
         Assert.False(string.IsNullOrWhiteSpace(token));
-        Assert.Contains(".", token!);
+        Assert.Contains(".", token);
     }
 
     [Fact]
