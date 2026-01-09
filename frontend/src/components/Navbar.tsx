@@ -9,7 +9,7 @@ export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
   if (!isLoggedIn) return null;
 
   return (
-    <nav className="navbar bg-body-tertiary shadow-sm">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
       <div className="container-fluid">
         <span className="navbar-brand mb-0 h1">IPS</span>
 

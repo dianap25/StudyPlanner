@@ -32,7 +32,7 @@ export default function NewScheduleForm() {
 
   return (
     <div className="container p-3">
-      <div className="card">
+      <div className="card shadow-sm">
         <div className="card-header d-flex justify-content-between align-items-center">
           <h4 className="mb-0">Create Schedule</h4>
         </div>

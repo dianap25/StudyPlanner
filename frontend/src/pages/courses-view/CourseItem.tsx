@@ -23,38 +23,41 @@ export default function CourseItem(props: CourseItemProps) {
 
   return (
     <tr>
-      <td>{props.id}</td>
-      <td>{props.name}</td>
-      <td>{props.faculty}</td>
+      <td>
+        <code>{props.id}</code>
+      </td>
+      <td className="text-dark fw-500">{props.name}</td>
+      <td className="text-muted">{props.faculty}</td>
       <td>{props.terms.join(', ')}</td>
-      <td>{props.ects}</td>
+      <td>
+        <span className="text-dark">{props.ects}</span>
+      </td>
       {props.scheduleId ? (
         <td className="text-end">
           {props.isAdded ? (
-            <button onClick={handleRemoveCourse} className="btn btn-outline-danger">
-              Remove from schedule
+            <button onClick={handleRemoveCourse} className="btn btn-sm btn-outline-danger">
+              <i className="bi bi-trash me-1"></i>Remove
             </button>
           ) : (
-            <button onClick={handleAddCourse} className="btn btn-outline-primary">
-              Add to schedule
+            <button onClick={handleAddCourse} className="btn btn-sm btn-outline-success">
+              <i className="bi bi-plus-circle me-1"></i>Add
             </button>
           )}
         </td>
       ) : (
         <td className="text-end">
-          <button className="btn btn-outline-primary" disabled>
-            <i className="bi bi-lock fs-4"></i>
+          <button className="btn btn-sm btn-outline-secondary" disabled>
+            <i className="bi bi-lock"></i>
           </button>
         </td>
       )}
       <td>
-        <div className="d-flex align-items-center gap-2">
-
+        <div className="d-flex align-items-center justify-content-center">
           {hasMissingData && (
             <i
-              className="bi bi-exclamation-circle-fill text-danger fs-4"
-              title={missingReasons.join(", ")}
-              aria-label={`Missing data: ${missingReasons.join(", ")}`}
+              className="bi bi-exclamation-circle-fill text-warning fs-5"
+              title={missingReasons.join(', ')}
+              aria-label={`Missing data: ${missingReasons.join(', ')}`}
               role="img"
             />
           )}
