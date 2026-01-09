@@ -92,19 +92,19 @@ export function RequirementsPage() {
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
-                    <td>
+                    <td className="p-0">
                       <input
                         value={r.className}
                         onChange={(e) => updateRow(i, 'className', e.target.value)}
-                        className="form-control form-control-sm"
+                        className="form-control"
                         placeholder="Enter class name"
                       />
                     </td>
-                    <td>
+                    <td className="p-0">
                       <input
                         type="number"
                         value={r.ects}
-                        className="form-control form-control-sm"
+                        className="form-control"
                         onChange={(e) => updateRow(i, 'ects', Number(e.target.value))}
                         placeholder="ECTS"
                       />

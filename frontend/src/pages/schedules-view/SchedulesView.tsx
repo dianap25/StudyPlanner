@@ -103,7 +103,7 @@ export default function SchedulesView() {
               {error}
             </div>
           ) : (
-            <div className="list-group list-group-flush">
+            <div className="list-group list-group-flush gap-2">
               {filteredSchedules.map((schedule: ISchedule) => (
                 <ScheduleItem key={schedule.id} {...schedule} refresh={fetchSchedules} />
               ))}

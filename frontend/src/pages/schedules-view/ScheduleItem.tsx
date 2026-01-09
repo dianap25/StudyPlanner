@@ -24,7 +24,7 @@ export default function ScheduleItem(props: ScheduleItemProps) {
   };
 
   return (
-    <div className="list-group-item bg-white border-bottom d-flex justify-content-between align-items-center p-3 hover-light border rounded">
+    <div className="list-group-item bg-light border-bottom d-flex justify-content-between align-items-center p-3 hover-light border rounded">
       <div>
         <Link to={`/schedules/${props.id}`} className="text-decoration-none">
           <h4 className="mb-1 text-dark">{props.name}</h4>

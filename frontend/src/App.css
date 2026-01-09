@@ -20,7 +20,7 @@
 }
 
 .hover-light:hover {
-  background-color: #faf8fa !important;
+  background-color: #e8dfee !important;
   transition: background-color 0.2s ease;
 }
 
