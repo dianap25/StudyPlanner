@@ -6,12 +6,13 @@ public class ScheduleDetails
 {
     public int Id { get; set; }
 
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     public int SemesterNumber { get; set; }
 
     public DateTime DateCreated { get; set; }
 
-    public List<ScheduleCourseDto> Courses { get; set; } = new();
+    public IReadOnlyList<ScheduleCourseDto> Courses { get; init; }
+        = Array.Empty<ScheduleCourseDto>();
 
 }

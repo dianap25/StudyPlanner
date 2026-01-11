@@ -1,13 +1,13 @@
+using System.Globalization;
 using IPS.Data;
 using IPS.Models;
 using Microsoft.EntityFrameworkCore;
-
-namespace IPS.Controllers;
-
 using IPS.Dtos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+
+namespace IPS.Controllers;
 
 [ApiController]
 [Route("api/")]
@@ -33,7 +33,7 @@ public class UserController : ControllerBase
             return Unauthorized();
         }
 
-        var userProfile = await _context.Users
+        var userProfile = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
 
@@ -47,25 +47,41 @@ public class UserController : ControllerBase
         var facultyName = String.Empty;
         if (programme != null)
         {
-            programmeName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == programme.NameId)).Pl;
-            var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.Id == programme.FacultyId);
-            facultyName = (await _context.LocalizedName.FirstOrDefaultAsync(l => l.Id == faculty.NameId)).Pl;
+            var programmeLocalized = await _context.LocalizedName
+                .FirstOrDefaultAsync(l => l.Id == programme.NameId)
+                .ConfigureAwait(false);
+
+            programmeName = programmeLocalized?.Pl ?? string.Empty;
+            var faculty = await _context.Faculties
+                .FirstOrDefaultAsync(f => f.Id == programme.FacultyId)
+                .ConfigureAwait(false);
+
+            if (faculty is not null)
+            {
+                var facultyLocalized = await _context.LocalizedName
+                    .FirstOrDefaultAsync(l => l.Id == faculty.NameId)
+                    .ConfigureAwait(false);
+
+                facultyName = facultyLocalized?.Pl ?? string.Empty;
+            }
         }
 
         var dto = new UpdateProfileDto
         {
-            Name = userProfile.Name ?? string.Empty,
-            SemesterNumber = (int)userProfile.SemesterNumber,
+            Name = userProfile.Name,
+            SemesterNumber = userProfile.SemesterNumber ?? 1,
             ProgrammeId = programmeName,
             FacultyId = facultyName
         };
         return Ok(dto);
     }
 
-   [HttpPost("settings")]
+    [HttpPost("settings")]
     [Authorize]
-    public async Task<IActionResult> ChangePassword([FromBody] UserProfileUpdates dto)
+    public async Task<IActionResult> ChangePassword([FromBody] UserProfileUpdates? dto)
     {
+        if (dto is null)
+            return BadRequest(); 
         var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
         if (user == null)
             return Unauthorized();
@@ -94,7 +110,7 @@ public class UserController : ControllerBase
 
         }
 
-        var userProfile = await _context.Users
+        var userProfile = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == user.Id)
             .ConfigureAwait(false);
 
@@ -128,7 +144,10 @@ public class UserController : ControllerBase
             .Select(f => new
             {
                 f.Id,
-                Name = (_context.LocalizedName.FirstOrDefault(l => l.Id == f.NameId)).Pl,
+                Name = _context.LocalizedName
+                    .Where(l => l.Id == f.NameId)
+                    .Select(l => l.Pl)
+                    .FirstOrDefault() ?? string.Empty
             }).ToListAsync();
 
         return Ok(faculties);
@@ -141,14 +160,18 @@ public class UserController : ControllerBase
 
         if (facultyId.HasValue)
         {
-            query = query.Where(p => p.FacultyId == facultyId.ToString());
+            var facultyIdStr = facultyId.Value.ToString(CultureInfo.InvariantCulture);
+            query = query.Where(p => p.FacultyId == facultyIdStr);
         }
 
         var programmes = await query
             .Select(p => new
             {
                 p.Id,
-                Name = (_context.LocalizedName.FirstOrDefault(l => l.Id == p.NameId)).Pl,
+                Name = _context.LocalizedName
+                    .Where(l => l.Id == p.NameId)
+                    .Select(l => l.Pl)
+                    .FirstOrDefault() ?? string.Empty, 
                 p.FacultyId
             })
             .ToListAsync();
@@ -158,8 +181,11 @@ public class UserController : ControllerBase
 
 
     [HttpPost("select-faculty-programme")]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto dto)
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto? dto)
     {
+        if (dto is null)
+            return BadRequest();
+        
         var authUser = await _userManager.GetUserAsync(User).ConfigureAwait(false);
         if (authUser == null)
         {
@@ -176,7 +202,7 @@ public class UserController : ControllerBase
         }
 
 
-        var user = await _context.Users
+        var user = await _context.UserProfiles
             .FirstOrDefaultAsync(u => u.UserAuthId == authUser.Id);
 
         if (user == null)
@@ -188,7 +214,7 @@ public class UserController : ControllerBase
                 SemesterNumber = dto.SemesterNumber,
                 MajorId = dto.ProgrammeId
             };
-            _context.Users.Add(user);
+            _context.UserProfiles.Add(user);
         }
         else
         {

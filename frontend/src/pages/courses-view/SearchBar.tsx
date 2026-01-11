@@ -1,8 +1,8 @@
-import * as yup from "yup";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { defaultFilter, type SearchFilters } from "./SearchUtils";
+import * as yup from 'yup';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { defaultFilter, type SearchFilters } from './SearchUtils';
 
 interface SearchBarProps {
   scheduleId?: number;
@@ -18,7 +18,7 @@ const schema: yup.ObjectSchema<FormValues> = yup.object().shape({
   term: yup.string().optional(),
   ects: yup
     .number()
-    .transform((v, ov) => (ov === "" ? undefined : v))
+    .transform((v, ov) => (ov === '' ? undefined : v))
     .min(0)
     .optional(),
 });
@@ -37,9 +37,9 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
 
   useEffect(() => {
     if (scheduleId !== undefined) {
-      setValue("scheduleId", scheduleId, { shouldValidate: false, shouldDirty: false });
+      setValue('scheduleId', scheduleId, { shouldValidate: false, shouldDirty: false });
     } else {
-      setValue("scheduleId", undefined, { shouldValidate: false, shouldDirty: false });
+      setValue('scheduleId', undefined, { shouldValidate: false, shouldDirty: false });
     }
   }, [scheduleId, setValue]);
 
@@ -67,56 +67,73 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
   };
 
   return (
-    <div className="card shadow mb-5 mx-5">
+    <div className="card shadow-sm mb-4">
+      <div className="card-header bg-light">
+        <h6 className="mb-0 text-dark">Filter Courses</h6>
+      </div>
       <div className="card-body">
         <form onSubmit={handleSubmit(handleSearch)}>
-          <input type="hidden" {...register("scheduleId")} />
+          <input type="hidden" {...register('scheduleId')} />
 
           <div className="row g-3 mb-3">
             <div className="col-md-6">
-              <label className="form-label">Course (client-side)</label>
+              <label className="form-label text-dark">Course Name</label>
               <input
                 type="text"
                 className="form-control"
                 placeholder="Search by course name"
-                {...register("courseName")}
+                {...register('courseName')}
               />
               {errors.courseName && (
-                <div className="invalid-feedback d-block">{String(errors.courseName.message)}</div>
+                <div className="invalid-feedback d-block text-danger">
+                  {String(errors.courseName.message)}
+                </div>
               )}
             </div>
 
             <div className="col-md-2">
-              <label className="form-label">FacultyId</label>
+              <label className="form-label text-dark">Faculty</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder=""
-                {...register("faculty")}
+                placeholder="Faculty ID"
+                {...register('faculty')}
               />
               {errors.faculty && (
-                <div className="invalid-feedback d-block">{String(errors.faculty.message)}</div>
+                <div className="invalid-feedback d-block text-danger">
+                  {String(errors.faculty.message)}
+                </div>
               )}
             </div>
 
             <div className="col-md-2">
-              <label className="form-label">Term</label>
-              <select className="form-select" {...register("term")}>
+              <label className="form-label text-dark">Term</label>
+              <select className="form-select" {...register('term')}>
                 <option value="">All Terms</option>
                 <option value="Winter">Winter</option>
                 <option value="Summer">Summer</option>
                 <option value="All Year">All Year</option>
               </select>
               {errors.term && (
-                <div className="invalid-feedback d-block">{String(errors.term.message)}</div>
+                <div className="invalid-feedback d-block text-danger">
+                  {String(errors.term.message)}
+                </div>
               )}
             </div>
 
             <div className="col-md-2">
-              <label className="form-label">ECTS</label>
-              <input type="number" className="form-control" min={0} {...register("ects")} />
+              <label className="form-label text-dark">ECTS</label>
+              <input
+                type="number"
+                className="form-control"
+                min={0}
+                placeholder="ECTS"
+                {...register('ects')}
+              />
               {errors.ects && (
-                <div className="invalid-feedback d-block">{String(errors.ects.message)}</div>
+                <div className="invalid-feedback d-block text-danger">
+                  {String(errors.ects.message)}
+                </div>
               )}
             </div>
           </div>
@@ -126,17 +143,21 @@ export default function SearchBar({ scheduleId, onSearch }: SearchBarProps) {
               <button
                 type="button"
                 onClick={() => window.history.back()}
-                className="btn btn-outline-primary"
+                className="btn btn-outline-secondary"
               >
-                Back
+                <i className="bi bi-arrow-left me-2"></i>Back
               </button>
             </div>
-            <div className="col d-flex justify-content-end gap-2">
-              <button type="button" className="btn btn-outline-secondary" onClick={() => handleResetAndSearch()}>
-                Reset
+            <div className="col d-flex justify-content-end gap-2 flex-wrap">
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={() => handleResetAndSearch()}
+              >
+                <i className="bi bi-arrow-counterclockwise me-2"></i>Reset
               </button>
               <button type="submit" className="btn btn-primary">
-                Search
+                <i className="bi bi-search me-2"></i>Search
               </button>
             </div>
           </div>

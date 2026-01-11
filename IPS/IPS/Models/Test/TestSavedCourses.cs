@@ -2,5 +2,6 @@ namespace IPS.Models.Test;
 
 public static class TestSavedCourses
 {
-    public static List<ScheduleCourse> SavedCourses { get; } = new();
+    public static IReadOnlyList<ScheduleCourse> SavedCourses { get; }
+        = Array.Empty<ScheduleCourse>();
 }

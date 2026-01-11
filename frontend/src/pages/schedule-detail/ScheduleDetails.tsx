@@ -1,11 +1,13 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { type ISchedule } from '../schedules-view/ScheduleItem';
 import type { ICourse } from '../courses-view/CoursesView';
 import ScheduleCourseItem from './ScheduleCourseItem';
 import { useSchedule } from '../../hooks/useSchedule';
+import { NoteService, type NoteType } from '../../services/NoteService';
 
 export interface IScheduleCourse extends ICourse {
   note?: string;
+  noteType?: string;
   courseGroup?: string;
 }
 
@@ -15,12 +17,22 @@ export interface IScheduleDetails extends ISchedule {
 
 export default function ScheduleDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { schedule, loading, error, removeCourse } = useSchedule(id);
+  const saveNote = async (courseId: string, payload: { type: NoteType; value: string }) => {
+    if (!id) throw new Error('Schedule id is missing');
+    await NoteService.upsertCourseNote(Number(id), courseId, payload);
+  };
+
+  const deleteNote = async (courseId: string) => {
+    if (!id) throw new Error('Schedule id is missing');
+    await NoteService.deleteCourseNote(Number(id), courseId);
+  };
 
   return (
     <div className="container p-3">
-      <div className="card shadow">
-        <div className="card-header text-left">
+      <div className="card shadow-sm">
+        <div className="card-header bg-light text-left">
           <h2 className="mb-1">{schedule?.name ?? 'Schedule'}</h2>
           <h4 className="text-muted">Semester: {schedule?.semesterNumber ?? '-'}</h4>
           <h5 className="text-muted">
@@ -44,7 +56,9 @@ export default function ScheduleDetails() {
             <>
               <div className="d-flex justify-content-center gap-2 mb-3">
                 <button className="btn btn-primary">Define Course Groups</button>
-                <button className="btn btn-primary" onClick={() => navigate(`/requirements/${id}`)}>Define Requirements</button>
+                <button className="btn btn-primary" onClick={() => navigate(`/requirements/${id}`)}>
+                  Define Requirements
+                </button>
               </div>
 
               <div className="mb-4">
@@ -56,7 +70,14 @@ export default function ScheduleDetails() {
                 </div>
                 <div className="border shadow-sm rounded p-3">
                   {schedule?.courses.map((course) => (
-                    <ScheduleCourseItem {...course} onUpdate={removeCourse} />
+                    <ScheduleCourseItem
+                      key={course.id}
+                      {...course}
+                      scheduleId={Number(id)}
+                      onUpdate={removeCourse}
+                      onSaveNote={saveNote}
+                      onDeleteNote={deleteNote}
+                    />
                   ))}
                 </div>
               </div>

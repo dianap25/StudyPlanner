@@ -1,7 +1,7 @@
 namespace IPS.Dtos;
-using IPS.Models;
 
 public class ScheduleRequirementsInput
 {
-    public List<RequirementInput> Requirements { get; set; }
+    public IReadOnlyList<RequirementInput> Requirements { get; init; }
+        = Array.Empty<RequirementInput>();
 }

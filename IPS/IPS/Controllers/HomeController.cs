@@ -1,18 +1,11 @@
 namespace IPS.Controllers;
 
 using System.Diagnostics;
-using IPS.Models;
+using Models;
 using Microsoft.AspNetCore.Mvc;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> logger;
-
-    public HomeController(ILogger<HomeController> logger)
-    {
-        this.logger = logger;
-    }
-
     public IActionResult Index()
     {
         return this.View();

@@ -11,6 +11,7 @@ dotnet_sort_system_directives_first = true
 
 csharp_new_line_before_open_brace = all
 
+[**]
 dotnet_diagnostic.SA1600.severity = none
 dotnet_diagnostic.SA1633.severity = none
 dotnet_diagnostic.SA1649.severity = none
@@ -20,4 +21,21 @@ dotnet_diagnostic.SA1401.severity = none
 dotnet_diagnostic.SA1309.severity = none
 dotnet_diagnostic.SA1300.severity = none
 dotnet_diagnostic.CA2007.severity = none
+
+[**/Migrations/**]
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1812.severity = none
+
+
+[**/Areas/**]
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1812.severity = none
+dotnet_diagnostic.CS7022.severity = none
+dotnet_diagnostic.CS1998.severity = none
+
+# Program.cs
+[**/*.cs]
+dotnet_diagnostic.CS7022.severity = none
 

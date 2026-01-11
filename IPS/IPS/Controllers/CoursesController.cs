@@ -1,16 +1,15 @@
 using System.Security.Claims;
 using AutoMapper;
 using IPS.Dtos;
-using IPS.Models;
 using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
+
 public class CoursesController : ControllerBase
 {
 
@@ -35,6 +34,7 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<CourseView>>> GetCourses(int? scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
@@ -56,15 +56,21 @@ public class CoursesController : ControllerBase
     }
 
     [HttpGet("filtered")]
-    public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto filter)
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<CourseView>>> GetCoursesFiltered([FromQuery] CourseFilterDto? filter)
     {
         var currentUserId = await GetCurrentUserIdAsync();
         IEnumerable<string> scheduleCourseIds = Enumerable.Empty<string>();
+        
+        if (filter is null)
+        {
+            return BadRequest();
+        }
 
-        if (filter.scheduleId.HasValue && currentUserId != null)
+        if (filter.ScheduleId.HasValue && currentUserId != null)
         {
             scheduleCourseIds = await _scheduleService
-                .GetCourseIds(filter.scheduleId.Value, currentUserId.Value);
+                .GetCourseIds(filter.ScheduleId.Value, currentUserId.Value);
         }
         
         var courses = await _courseService.GetCoursesFiltered(filter);
@@ -74,5 +80,7 @@ public class CoursesController : ControllerBase
         });
         return Ok(response);
     }
+
+    
 }
 

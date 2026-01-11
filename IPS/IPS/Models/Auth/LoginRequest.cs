@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+namespace IPS.Models.Auth;
+
 public class LoginRequest
 {
     [Required]

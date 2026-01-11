@@ -2,7 +2,6 @@ using IPS.Data;
 using IPS.Dtos;
 using IPS.Models;
 using Microsoft.EntityFrameworkCore;
-using IPS.Models.Test;
 
 namespace IPS.Services;
 
@@ -15,48 +14,49 @@ public class CourseService
         _db = db;
     }
 
-    public async Task<List<Course>> GetCoursesFiltered(CourseFilterDto filter)
+    public async Task<List<Course>> GetCoursesFiltered(CourseFilterDto? filter)
     {
         IQueryable<Course> query = _db.Courses
             .AsNoTracking()
             .Include(c => c.Terms)
             .Include(c => c.Faculty) .ThenInclude(f => f.Name)
             .Include(c => c.Name);
-
-        if (!string.IsNullOrWhiteSpace(filter.FacultyId))
+        
+        var facultyQuery = filter?.FacultyId;
+        if (!string.IsNullOrWhiteSpace(facultyQuery))
         {
-            var q = filter.FacultyId.Trim().ToLower();
-
+            var q = facultyQuery.Trim();
             query = query.Where(c =>
                 _db.Faculties.Any(f =>
                     f.Id == c.FacultyId &&
-                    EF.Functions.Like(f.Name.Pl.ToLower(), $"%{q}%"))
-            );
+                    EF.Functions.Like(f.Name.Pl ?? string.Empty, $"%{q}%")));
         }
-
-        if (!string.IsNullOrWhiteSpace(filter.Term))
+        
+        var term = filter?.Term;
+        if (!string.IsNullOrWhiteSpace(term))
         {
-            switch (filter.Term)
+            var normalizedTerm = term.Trim();
+
+            if (string.Equals(normalizedTerm, "Winter", StringComparison.Ordinal))
             {
-                case "Winter":
-                    query = query.Where(c => c.Terms.Any(t => t.Name.EndsWith("Z")));
-                    break;
-
-                case "Summer":
-                    query = query.Where(c => c.Terms.Any(t => t.Name.EndsWith("L")));
-                    break;
-
-                case "All Year":
-                    query = query.Where(c =>
-                        c.Terms.Any(t => t.Name.EndsWith("Z")) &&
-                        c.Terms.Any(t => t.Name.EndsWith("L")));
-                    break;
+                query = query.Where(c => c.Terms.Any(t => EF.Functions.Like(t.Name, "%Z")));
+            }
+            else if (string.Equals(normalizedTerm, "Summer", StringComparison.Ordinal))
+            {
+                query = query.Where(c => c.Terms.Any(t => EF.Functions.Like(t.Name, "%L")));
+            }
+            else if (string.Equals(normalizedTerm, "All Year", StringComparison.Ordinal))
+            {
+                query = query.Where(c =>
+                    c.Terms.Any(t => EF.Functions.Like(t.Name, "%Z")) &&
+                    c.Terms.Any(t => EF.Functions.Like(t.Name, "%L")));
             }
         }
 
-        if (filter.Ects.HasValue)
+        var ects = filter?.Ects;
+        if (ects.HasValue)
         {
-            query = query.Where(c => c.ECTS == filter.Ects.Value);
+            query = query.Where(c => c.Ects.Equals(ects.Value));
         }
 
         return await query.ToListAsync();

@@ -1,37 +1,64 @@
+using IPS.Models;
+
 namespace IPS.Data;
 
-using IPS.Models;
-public class TestData
+public sealed class TestData
 {
-    private static TestData _instance;
-    public static TestData Instance => _instance ??= new TestData();
-    public List<Schedule> Schedules = new()
+    private static readonly Lazy<TestData> InstanceLazy = new(() => new TestData());
+
+    public static TestData Instance => InstanceLazy.Value;
+    
+    public IReadOnlyList<Schedule> Schedules { get; }
+    
+
+    private TestData()
     {
-        new Schedule
+        Schedules = new List<Schedule>
         {
-            Id = 1,
-            Name = "Test",
-            SemesterNumber = 1,
-            UserId = 123,
-            Requirements = new List<Requirement>
+            new Schedule
             {
-                new Requirement { Id = 1, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 5 },
-                new Requirement { Id = 2, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 3 }
-            }
-
-        },
-        new Schedule
-        {
-
-            Id = 2,
-            Name = "Test2",
-            SemesterNumber = 2,
-            UserId = 123,
-            Requirements = new List<Requirement>
+                Id = 1,
+                Name = "Test",
+                SemesterNumber = 1,
+                UserId = 123,
+                Requirements = new List<Requirement>
+                {
+                    new Requirement
+                    {
+                        Id = 1,
+                        Class = new ProgrammeClass { Id = 1, Name = "Matematyka" },
+                        Ects = 5
+                    },
+                    new Requirement
+                    {
+                        Id = 2,
+                        Class = new ProgrammeClass { Id = 1, Name = "Matematyka" },
+                        Ects = 3
+                    }
+                }
+            },
+            new Schedule
             {
-                new Requirement { Id = 3, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 5 },
-                new Requirement { Id = 4, Class = new ProgrammeClass {Id = 1, Name = "Matematyka"}, ECTS = 3 }
+                Id = 2,
+                Name = "Test2",
+                SemesterNumber = 2,
+                UserId = 123,
+                Requirements = new List<Requirement>
+                {
+                    new Requirement
+                    {
+                        Id = 3,
+                        Class = new ProgrammeClass { Id = 1, Name = "Matematyka" },
+                        Ects = 5
+                    },
+                    new Requirement
+                    {
+                        Id = 4,
+                        Class = new ProgrammeClass { Id = 1, Name = "Matematyka" },
+                        Ects = 3
+                    }
+                }
             }
-        }
-    };
+        };
+    }
 }

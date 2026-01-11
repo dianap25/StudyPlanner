@@ -8,21 +8,20 @@ interface FilterDropdownProps {
 
 export default function FilterDropdown(props: FilterDropdownProps) {
   return (
-    <div className="btn-group m-3">
+    <div className="btn-group gap-2" role="group">
       <button
-        className="btn btn-secondary"
+        className="btn btn-outline-secondary"
         onClick={() => {
           props.setOrderAsc(!props.orderAsc);
         }}
+        title={props.orderAsc ? 'Sort ascending' : 'Sort descending'}
       >
-        <i
-          className={`bi ${props.orderAsc ? "bi-sort-up" : "bi-sort-down"}`}
-        ></i>
-        Sort
+        <i className={`bi ${props.orderAsc ? 'bi-sort-up' : 'bi-sort-down'}`}></i>
+        <span className="ms-2">Sort</span>
       </button>
 
       <button
-        className="btn btn-primary dropdown-toggle"
+        className="btn btn-outline-primary dropdown-toggle"
         type="button"
         data-bs-toggle="dropdown"
         aria-expanded="false"
@@ -32,10 +31,7 @@ export default function FilterDropdown(props: FilterDropdownProps) {
       <ul className="dropdown-menu">
         {props.availableSemesters.map((semester) => (
           <li key={semester}>
-            <button
-              className="dropdown-item"
-              onClick={() => props.setFilter(semester)}
-            >
+            <button className="dropdown-item" onClick={() => props.setFilter(semester)}>
               {semester} Semester
             </button>
           </li>

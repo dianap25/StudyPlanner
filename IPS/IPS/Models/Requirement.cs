@@ -1,17 +1,13 @@
-namespace IPS.Models;
-
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
-
+namespace IPS.Models;
 public class Requirement
 {
     public int Id { get; set; }
-    
-    [Required]
-    public ProgrammeClass Class  { get; set; }
+
+    [Required] public ProgrammeClass Class { get; set; } = null!;
 
     [Required]
-    public int? ECTS { get; set; }
+    public int? Ects { get; set; }
 
     public int ScheduleId { get; set; }
 

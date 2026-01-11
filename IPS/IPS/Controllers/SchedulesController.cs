@@ -1,5 +1,3 @@
-namespace IPS.Controllers;
-
 using System.Security.Claims;
 using AutoMapper;
 using IPS.Data;
@@ -9,6 +7,8 @@ using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+
+namespace IPS.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -40,6 +40,11 @@ public class SchedulesController : ControllerBase
     {
         var currentUserId = await GetCurrentUserIdAsync();
 
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+
         List<Schedule> schedules = await _context.Schedules
                     .Where(s => s.UserId == currentUserId.Value)
                     .ToListAsync().ConfigureAwait(false);
@@ -50,11 +55,16 @@ public class SchedulesController : ControllerBase
 
     [Authorize]
     [HttpGet("{id}")]
-    public async Task<ActionResult<ScheduleDetails>> getScheduleById(int id)
+    public async Task<ActionResult<ScheduleDetails>> GetScheduleById(int id)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
 
         var schedule = await this._scheduleService.GetScheduleById(id, currentUserId.Value).ConfigureAwait(false);
+
         if (schedule == null)
         {
             return NotFound();
@@ -74,6 +84,10 @@ public class SchedulesController : ControllerBase
     public async Task<ActionResult<ScheduleDto>> CreateSchedule(ScheduleInput schedule)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
 
         var newSchedule = this._mapper.Map<Schedule>(schedule);
         newSchedule.UserId = currentUserId.Value;
@@ -83,7 +97,7 @@ public class SchedulesController : ControllerBase
         await _context.SaveChangesAsync();
 
         var response = _mapper.Map<ScheduleDto>(newSchedule);
-        return CreatedAtAction(nameof(getScheduleById), new { id = newSchedule.Id }, response);
+        return CreatedAtAction(nameof(GetScheduleById), new { id = newSchedule.Id }, response);
     }
 
     [Authorize]
@@ -91,6 +105,10 @@ public class SchedulesController : ControllerBase
     public async Task<ActionResult<ScheduleDetails>> CopySchedule(int id)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
 
         var original = await this._scheduleService.GetScheduleById(id, currentUserId.Value).ConfigureAwait(false);
         if (original == null)
@@ -114,14 +132,10 @@ public class SchedulesController : ControllerBase
         _context.Schedules.Add(copy);
         await _context.SaveChangesAsync();
 
-        foreach (var sc in original.ScheduleCourses)
-        {
-           await this._scheduleService.AddCourseToSchedule(copy.Id, sc.CourseId, currentUserId.Value).ConfigureAwait(false);
-        }
-
+        await this._scheduleService.CopySchedule(id, copy.Id, currentUserId.Value).ConfigureAwait(false);
 
         var response = _mapper.Map<ScheduleDto>(copy);
-        return CreatedAtAction(nameof(getScheduleById), new { id = copy.Id }, response);
+        return CreatedAtAction(nameof(GetScheduleById), new { id = copy.Id }, response);
     }
 
     [Authorize]
@@ -140,6 +154,8 @@ public class SchedulesController : ControllerBase
             return Unauthorized();
         }
 
+        await this._scheduleService.DeleteSchedule(id, currentUserId.Value).ConfigureAwait(false);
+
         _context.Schedules.Remove(schedule);
         await _context.SaveChangesAsync();
 
@@ -151,6 +167,10 @@ public class SchedulesController : ControllerBase
     public async Task<IActionResult> AddCourseToSchedule(int id, string courseId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
 
         var schedule = await _scheduleService.GetScheduleById(id, currentUserId.Value);
         if (schedule == null)
@@ -177,9 +197,13 @@ public class SchedulesController : ControllerBase
     public async Task<IActionResult> RemoveCourseFromSchedule(int id, string courseId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
 
         var schedule = await _scheduleService.GetScheduleById(id, currentUserId.Value);
-        if (schedule == null)
+        if (schedule is null)
         {
             return NotFound();
         }
@@ -193,6 +217,108 @@ public class SchedulesController : ControllerBase
         if (!result)
         {
             return BadRequest();
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut("{id:int}/courses/{courseId}/add-note")]
+    public async Task<IActionResult> UpsertCourseNote(
+        int id,
+        string courseId,
+        [FromBody] NoteDto? req)
+    {
+        if (req is null)
+            return BadRequest(new { error = "Request body is required." });
+
+        if (string.IsNullOrWhiteSpace(req.Value))
+            return BadRequest(new { error = "Note value is required." });
+
+        var type = (req.Type).Trim();
+        if (type != "Normal" && type != "Warning")
+            return BadRequest(new { error = "Invalid note type." });
+
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+
+        if (sc.Note != null)
+        {
+            sc.Note.Type = type;
+            sc.Note.Value = req.Value.Trim();
+            await _context.SaveChangesAsync();
+            return Ok(new { noteId = sc.Note.Id });
+        }
+
+        var note = new Note { Type = type, Value = req.Value.Trim() };
+        _context.Notes.Add(note);
+        await _context.SaveChangesAsync();
+
+        sc.NoteId = note.Id;
+        await _context.SaveChangesAsync();
+
+        return Ok(new { noteId = note.Id });
+    }
+
+    [HttpGet("{id:int}/courses/{courseId}/note")]
+    public async Task<ActionResult<NoteDto>> GetOrCreateNote(int id, string courseId)
+    {
+
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+
+        if (sc.Note != null)
+        {
+            return Ok(new NoteDto
+            {
+                Id = sc.Note.Id,
+                Type = sc.Note.Type,
+                Value = sc.Note.Value
+            });
+        }
+        return Ok(new Note());
+    }
+
+    [Authorize]
+    [HttpDelete("{id:int}/courses/{courseId}/note")]
+    public async Task<IActionResult> DeleteCourseNote(int id, string courseId)
+    {
+        var sc = await _context.ScheduleCourses
+            .Include(x => x.Note)
+            .FirstOrDefaultAsync(x => x.ScheduleId == id && x.CourseId == courseId);
+
+        if (sc == null)
+            return NotFound(new { error = "Course is not in this schedule." });
+
+        if (sc.Note == null && sc.NoteId == null)
+            return NoContent();
+
+        var note = sc.Note;
+        sc.NoteId = null;
+        sc.Note = null;
+
+        await _context.SaveChangesAsync();
+
+        if (note != null)
+        {
+            _context.Notes.Remove(note);
+            await _context.SaveChangesAsync();
+        }
+        else if (sc.NoteId != null)
+        {
+            var existing = await _context.Notes.FindAsync(sc.NoteId.Value);
+            if (existing != null)
+            {
+                _context.Notes.Remove(existing);
+                await _context.SaveChangesAsync();
+            }
         }
 
         return NoContent();

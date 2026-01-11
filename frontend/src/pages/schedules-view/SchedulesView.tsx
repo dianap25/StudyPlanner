@@ -65,16 +65,17 @@ export default function SchedulesView() {
 
   return (
     <div className="container p-3">
-      <div className="card shadow">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <h5 className="mb-0">Schedules</h5>
+      <div className="card shadow-sm">
+        <div className="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <h5 className="mb-0 text-dark">My Schedules</h5>
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-2 flex-wrap">
             <button
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary"
               onClick={() => navigate('/schedules/create')}
+              title="Create a new schedule"
             >
-              Create a new Schedule
+              <i className="bi bi-plus-lg me-2"></i>Create New
             </button>
 
             <FilterDropdown
@@ -93,14 +94,16 @@ export default function SchedulesView() {
               className="d-flex justify-content-center align-items-center"
               style={{ minHeight: 140 }}
             >
-              <div className="spinner-border" role="status">
+              <div className="spinner-border text-primary" role="status">
                 <span className="visually-hidden">Loading...</span>
               </div>
             </div>
           ) : error ? (
-            <div className="alert alert-danger text-center">{error}</div>
+            <div className="alert alert-danger mb-0" role="alert">
+              {error}
+            </div>
           ) : (
-            <div className="list-group">
+            <div className="list-group list-group-flush gap-2">
               {filteredSchedules.map((schedule: ISchedule) => (
                 <ScheduleItem key={schedule.id} {...schedule} refresh={fetchSchedules} />
               ))}

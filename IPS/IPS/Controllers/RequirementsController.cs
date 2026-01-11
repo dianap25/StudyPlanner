@@ -1,8 +1,6 @@
 using IPS.Models;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using IPS.Dtos;
-using IPS.Data;
 using Microsoft.AspNetCore.Mvc;
 using IPS.Services;
 
@@ -15,6 +13,11 @@ namespace IPS.Controllers;
 public class RequirementsController : ControllerBase
 {
     private readonly ScheduleService _scheduleService;
+
+    public RequirementsController(ScheduleService scheduleService)
+    {
+        _scheduleService = scheduleService;
+    }
 
     private async Task<int?> GetCurrentUserIdAsync()
     {
@@ -29,6 +32,11 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Get(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+        
         var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
             return NotFound();
@@ -37,15 +45,20 @@ public class RequirementsController : ControllerBase
         id = schedule.Id,
         requirements = schedule.Requirements.Select(r => new {
             className = r.Class.Name,
-            ects = r.ECTS
+            ects = r.Ects
         }).ToList()
         });
     }
 
     [HttpPut("{scheduleId}")]
-    public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput newReq)
+    public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+        
         var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
         if (schedule == null)
         {
@@ -53,11 +66,15 @@ public class RequirementsController : ControllerBase
         }
         int nextId = schedule.Requirements.Max(r => r.Id) + 1;
 
+        if (newReq == null)
+        {
+            return BadRequest();
+        }
         schedule.Requirements = newReq.Requirements.Select(r => new Requirement
         {
             Id = nextId++,
             Class = new ProgrammeClass { Name = r.ClassName },
-            ECTS = r.ECTS,
+            Ects = r.Ects,
         }).ToList();
 
 
