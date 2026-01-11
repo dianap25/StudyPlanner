@@ -68,6 +68,9 @@ builder.Services.AddHttpClient<UsosApiClient>(client =>
 {
     client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
 });
+
+builder.Services.AddScoped<SyncService>();
+
 var app = builder.Build();
 
 using var scope = app.Services.CreateScope();

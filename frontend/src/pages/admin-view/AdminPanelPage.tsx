@@ -17,17 +17,24 @@ export default function AdminPanelPage() {
     return () => clearInterval(timer);
   }, [isRunning]);
 
+  const check = setInterval(async () => {
+    const res = await fetch("/api/sync/running");
+    const running = await res.json();
+
+    if (!running) {
+      setIsRunning(false);
+      setMessage("Synchronization finished.");
+      clearInterval(check);
+    }
+  }, 2000);
+
+
   const startSync = async () => {
     setMessage("");
     setSeconds(0);
     setIsRunning(true);
 
     await fetch("/api/sync/start", { method: "POST" });
-    //temporary solution
-    setTimeout(() => {
-      setIsRunning(false);
-      setMessage("Synchronization finished.");
-    }, 10000);
   };
 
   const cancelSync = async () => {

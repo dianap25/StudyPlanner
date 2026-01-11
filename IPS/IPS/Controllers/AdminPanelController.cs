@@ -3,6 +3,7 @@ namespace IPS.Controllers;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
+using IPS.Services;
 
 
 [ApiController]
@@ -10,7 +11,14 @@ using System.Threading.Tasks;
 public class AdminPanelController : ControllerBase
 {
     private static CancellationTokenSource? _cts;
-    private static bool _isRunning;
+    static volatile bool _isRunning;
+
+    private readonly SyncService _syncService;
+
+    public AdminPanelController(SyncService syncService)
+    {
+        _syncService = syncService;
+    }
 
     [HttpPost("start")]
     public async Task<IActionResult> StartSync()
@@ -25,7 +33,11 @@ public class AdminPanelController : ControllerBase
         {
             try
             {
-                await SynchronizeAsync(_cts.Token);
+                await _syncService.RunAsync(_cts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+
             }
             finally
             {
@@ -43,6 +55,10 @@ public class AdminPanelController : ControllerBase
         return Ok();
     }
 
+    [HttpGet("running")] 
+    public bool IsRunning() => _isRunning;
+
+
     private async Task SynchronizeAsync(CancellationToken token)
     {
         for (int i = 0; i < 10; i++)
@@ -51,4 +67,5 @@ public class AdminPanelController : ControllerBase
             await Task.Delay(1000, token);
         }
     }
+
 }

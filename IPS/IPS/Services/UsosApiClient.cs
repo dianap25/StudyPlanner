@@ -6,7 +6,7 @@ using IPS.Models;
 
 namespace IPS.Services;
 
-internal class UsosApiClient
+public class UsosApiClient
 {
     private readonly HttpClient _http;
     public List<Faculty> faculties = new List<Faculty>();
@@ -31,6 +31,7 @@ internal class UsosApiClient
         {
             try
             {
+                Console.WriteLine($"Scraping start={start}");
                 var curr = $"&num={num}&start={start}";
 
                 var json = await _http.GetStringAsync(url + curr);
@@ -76,6 +77,7 @@ internal class UsosApiClient
 
         foreach (var id in facultyIds)
         {
+            Console.WriteLine($"faculty{id}");
             var fac = await _http.GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}");
 
             faculties.Add(fac);
@@ -83,7 +85,7 @@ internal class UsosApiClient
         return faculties;
     }
 
-    public async Task<List<string>> ScrapeCourseIdsAsync()
+    public async Task<List<string>> ScrapeCourseIdsAsync(CancellationToken token)
     {
         var courseIds = new List<string>();
         var usoswebClient = new HttpClient();
@@ -94,6 +96,9 @@ internal class UsosApiClient
 
         while (hasNext)
         {
+            Console.WriteLine($"Scraping offset={offset}");
+
+            token.ThrowIfCancellationRequested();
             var url = $"https://usosweb.usos.pw.edu.pl/kontroler.php?_action=katalog2/przedmioty/szukajPrzedmiotu&tab6c35_offset={offset}&tab6c35_limit={limit}&cp_showDescriptions=0&cp_showGroupsColumn=0&cp_cdydsDisplayLevel=2&f_tylkoWRejestracji=0&f_obcojezyczne=0&method=default&kierujNaPlanyGrupy=0&pattern=&prz_kod_pattern=&tab6c35_order=2a1a";
             var html = await usoswebClient.GetStringAsync(url);
             await Task.Delay(150);
@@ -130,6 +135,7 @@ internal class UsosApiClient
 
         foreach (var id in courseIds)
         {
+            Console.WriteLine($"course{id}");
             try
             {
                 var c = await _http.GetFromJsonAsync<Course>($"services/courses/course?course_id={id}&fields=id|name|is_currently_conducted|terms|fac_id|ects_credits_simplified");
@@ -148,11 +154,12 @@ internal class UsosApiClient
         return (courses, facultyIds.ToList());
     }
 
-    public async Task GetAllData()
+    public async Task GetAllData(CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var courseIds = new List<string>();
         var facultyIds = new List<string>();
-        courseIds = await ScrapeCourseIdsAsync();
+        courseIds = await ScrapeCourseIdsAsync(token);
         // courseIds.Add("103B-INIIT-ISP-PS");
         (courses, facultyIds) = await GetAllCoursesAsync(courseIds);
         faculties = await GetAllFacultiesAsync(facultyIds);
