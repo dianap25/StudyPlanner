@@ -17,6 +17,7 @@ import SelectionPage from './pages/auth-view/SelectionPage';
 import CoursesView from './pages/courses-view/CoursesView';
 import { isJwtValid } from './utils/jwt';
 import CourseSelection from './pages/courses-view/CourseSelection';
+import AdminPanelPage from './pages/admin-view/AdminPanelPage';
 
 function AppInner() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
@@ -74,6 +75,7 @@ function AppInner() {
         <Route path="/courses" element={<CoursesView />} />
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
+        <Route path="/adminpanel" element={<AdminPanelPage />} />
       </Routes>
     </>
   );
