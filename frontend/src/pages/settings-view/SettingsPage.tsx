@@ -1,4 +1,10 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import axios, { type AxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -40,7 +46,7 @@ export default function SettingsPage() {
   const [error, setError] = useState<string>('');
   const [success, setSuccess] = useState<string>('');
 
-  const fetchFaculties = async (): Promise<Faculty[]> => {
+  const fetchFaculties = useCallback(async (): Promise<Faculty[]> => {
     setError('');
 
     try {
@@ -53,9 +59,9 @@ export default function SettingsPage() {
       setError(msg);
       return [];
     }
-  };
+  }, []);
 
-  const fetchProgrammes = async (facultyId: string): Promise<Programme[]> => {
+  const fetchProgrammes = useCallback(async (facultyId: string): Promise<Programme[]> => {
     if (!facultyId) {
       setProgrammes([]);
       setSelectedProgrammeId('');
@@ -75,49 +81,56 @@ export default function SettingsPage() {
       setError(msg);
       return [];
     }
-  };
+  }, []);
 
-  const fetchUserSettings = async (facultiesList: Faculty[]) => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setError('You are not authenticated.');
-      return;
-    }
-
-    try {
-      const res = await axios.get<UserSettings>('https://localhost:5001/api/settings', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = res.data;
-
-      setName(data.name ?? '');
-      setSemester(data.semesterNumber?.toString() ?? '');
-
-      const currentFaculty = facultiesList.find((f) => f.name === data.facultyId);
-
-      if (currentFaculty) {
-        setSelectedFacultyId(currentFaculty.id);
-        const programmesList = await fetchProgrammes(currentFaculty.id);
-
-        const currentProgramme = programmesList.find((p) => p.name === data.programmeId);
-
-        if (currentProgramme) {
-          setSelectedProgrammeId(currentProgramme.id);
-        }
-      } else {
-        setSelectedFacultyId('');
-        setSelectedProgrammeId('');
+  const fetchUserSettings = useCallback(
+    async (facultiesList: Faculty[]) => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setError('You are not authenticated.');
+        return;
       }
-    } catch (err: unknown) {
-      const axiosErr = err as AxiosError<{ error?: string }>;
-      const msg =
-        axiosErr.response?.data?.error || axiosErr.message || 'Failed to load current settings.';
-      setError(msg);
-    }
-  };
+
+      try {
+        const res = await axios.get<UserSettings>('https://localhost:5001/api/settings', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = res.data;
+
+        setName(data.name ?? '');
+        setSemester(data.semesterNumber?.toString() ?? '');
+
+        const currentFaculty = facultiesList.find((f) => f.name === data.facultyId);
+
+        if (currentFaculty) {
+          setSelectedFacultyId(currentFaculty.id);
+
+          const programmesList = await fetchProgrammes(currentFaculty.id);
+          const currentProgramme = programmesList.find((p) => p.name === data.programmeId);
+
+          if (currentProgramme) {
+            setSelectedProgrammeId(currentProgramme.id);
+          } else {
+            setSelectedProgrammeId('');
+          }
+        } else {
+          setSelectedFacultyId('');
+          setSelectedProgrammeId('');
+        }
+      } catch (err: unknown) {
+        const axiosErr = err as AxiosError<{ error?: string }>;
+        const msg =
+          axiosErr.response?.data?.error ||
+          axiosErr.message ||
+          'Failed to load current settings.';
+        setError(msg);
+      }
+    },
+    [fetchProgrammes],
+  );
 
   useEffect(() => {
     const init = async () => {
@@ -132,7 +145,7 @@ export default function SettingsPage() {
     };
 
     void init();
-  }, []);
+  }, [fetchFaculties, fetchUserSettings]);
 
   const handleFacultyChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -240,7 +253,7 @@ export default function SettingsPage() {
             .join(' | '),
         );
       } else if (data && typeof data === 'object' && 'errors' in data) {
-        const errors = data.errors as Record<string, string[]>;
+        const errors = (data as { errors: Record<string, string[]> }).errors;
         const msg = Object.entries(errors)
           .map(([field, messages]) => `${field}: ${messages.join(', ')}`)
           .join(' | ');

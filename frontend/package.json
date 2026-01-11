@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings=0",
     "preview": "vite preview",
     "format": "prettier \"src/**/*.{js,jsx,ts,tsx,json,css,md}\" --write"
   },

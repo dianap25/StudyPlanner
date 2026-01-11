@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AxiosError } from 'axios';
 import { ScheduleService } from '../services/ScheduleService';
 import type { IScheduleDetails } from '../pages/schedule-detail/ScheduleDetails';
@@ -8,7 +8,7 @@ export function useSchedule(id?: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchSchedule = async () => {
+  const fetchSchedule = useCallback(async () => {
     if (!id) return;
 
     setLoading(true);
@@ -29,27 +29,19 @@ export function useSchedule(id?: string) {
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchSchedule();
   }, [id]);
 
-  const refresh = () => {
-    fetchSchedule();
-  };
+  useEffect(() => {
+    void fetchSchedule();
+  }, [fetchSchedule]);
+
+  const refresh = () => void fetchSchedule();
 
   const removeCourse = async (courseId: string) => {
     if (!id) return;
     await ScheduleService.removeCourseFromSchedule(id, courseId);
-    refresh();
+    await fetchSchedule();
   };
 
-  return {
-    schedule,
-    loading,
-    error,
-    refresh,
-    removeCourse,
-  };
+  return { schedule, loading, error, refresh, removeCourse };
 }
