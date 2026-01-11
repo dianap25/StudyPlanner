@@ -1,7 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using HtmlAgilityPack;
 using IPS.Models;
+using IPS.Dtos;
+using IPS.Data;
 
 namespace IPS.Services;
 
@@ -14,16 +17,18 @@ namespace IPS.Services;
 public class UsosApiClient
 {
     private readonly HttpClient _http;
+    private readonly ApplicationDbContext _db;
     public IReadOnlyList<Faculty> Faculties { get; private set; } = new List<Faculty>();
     public IReadOnlyList<Course> Courses { get; private set; } = new List<Course>();
 
     // private List<Programme> programmes = new List<Programme>();
 
 
-    public UsosApiClient(HttpClient http)
+    public UsosApiClient(HttpClient http, ApplicationDbContext db)
     {
         _http = http;
         _http.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
+        this._db = db;
     }
 
     public async Task<List<string>> GetIds(string url, string field)
@@ -63,7 +68,7 @@ public class UsosApiClient
         return ids;
     }
 
-    public async Task<List<Faculty>> GetAllFacultiesAsync(List<string>? facultyIds)
+    public async Task<List<Faculty>> GetAllFacultiesAsync(List<string>? facultyIds, CancellationToken token)
     {
         if (facultyIds is null || facultyIds.Count == 0)
             return new List<Faculty>();
@@ -72,14 +77,30 @@ public class UsosApiClient
 
         foreach (var id in facultyIds)
         {
-            var faculty = await _http
-                .GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}")
-                .ConfigureAwait(false);
-
-            if (faculty is not null)
+            token.ThrowIfCancellationRequested();
+            try 
             {
-                result.Add(faculty);
+                var faculty = await _http
+                    .GetFromJsonAsync<Faculty>($"services/fac/faculty?fac_id={id}", token)
+                    .ConfigureAwait(false);
+                if (faculty is not null)
+                {
+                    result.Add(faculty);
+                }
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"[HTTP SKIPPED] {id}: {ex.Message}");
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"[JSON SKIPPED] {id}: {ex.Message}");
+            }
+            await Task.Delay(50, token);
         }
 
         return result;
@@ -129,7 +150,7 @@ public class UsosApiClient
     }
 
 
-    public async Task<(List<Course>, List<string>)> GetAllCoursesAsync(List<string>? courseIds)
+    public async Task<(List<Course>, List<string>)> GetAllCoursesAsync(List<string>? courseIds, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(courseIds);
 
@@ -138,20 +159,57 @@ public class UsosApiClient
         
         foreach (var id in courseIds)
         {
+            token.ThrowIfCancellationRequested();
             Console.WriteLine($"course{id}");
-            try
+        try
+        {
+            var dto = await _http.GetFromJsonAsync<CourseDto>(
+                $"services/courses/course?course_id={id}&fields=id|name|is_currently_conducted|terms|fac_id|ects_credits_simplified", token
+            );
+
+            if (dto != null && dto.Active)
             {
-                var c = await _http.GetFromJsonAsync<Course>($"services/courses/course?course_id={id}&fields=id|name|is_currently_conducted|terms|fac_id|ects_credits_simplified");
-                if (c!= null && c.Active)
+                var course = new Course
                 {
-                    courses.Add(c);
-                    facultyIds.Add(c.FacultyId);
+                    Id = dto.Id,
+                    Name = dto.Name,
+                    Ects = dto.Ects,
+                    FacultyId = dto.FacultyId,
+                    Active = dto.Active
+                };
+
+                foreach (var termDto in dto.Terms)
+                {
+                    var term = await _db.Terms.FirstOrDefaultAsync(t => t.Name == termDto.Name, token);
+                    if (term == null)
+                    {
+                        term = new Term
+                        {
+                            Name = termDto.Name
+                        };
+                        _db.Terms.Add(term);
+                        await _db.SaveChangesAsync(token);
+                    }
+                    course.Terms.Add(term);
                 }
+
+                courses.Add(course);
+                facultyIds.Add(course.FacultyId);
+            }
+        }
+            catch (OperationCanceledException)
+            {
+                throw;
             }
             catch (HttpRequestException ex)
             {
-                Console.WriteLine($"[SKIPPED] {id}: {ex.Message}");
+                Console.WriteLine($"[HTTP SKIPPED] {id}: {ex.Message}");
             }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"[JSON SKIPPED] {id}: {ex.Message}");
+            }
+            await Task.Delay(50, token);
         }
         return (courses, facultyIds.ToList());
     }
@@ -162,8 +220,8 @@ public class UsosApiClient
         var courseIds = await ScrapeCourseIdsAsync(token);
 
         // courseIds.Add("103B-INIIT-ISP-PS");
-        (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds);
-        Faculties = await GetAllFacultiesAsync(facultyIds);
+        (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds, token);
+        Faculties = await GetAllFacultiesAsync(facultyIds, token);
         //programmes = await GetAllProgrammesAsync();
     }
 
