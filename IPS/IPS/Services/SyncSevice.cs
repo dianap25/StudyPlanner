@@ -19,7 +19,7 @@ public class SyncService
         await _usos.GetAllData(token);
         token.ThrowIfCancellationRequested();
 
-        foreach (var faculty in _usos.faculties)
+        foreach (var faculty in _usos.Faculties)
         {
             if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
             {
@@ -32,7 +32,7 @@ public class SyncService
 
         token.ThrowIfCancellationRequested();
 
-        foreach (var course in _usos.courses)
+        foreach (var course in _usos.Courses)
         {
             var existing = await _db.Courses
                 .FirstOrDefaultAsync(c => c.Id == course.Id, token);
@@ -45,7 +45,7 @@ public class SyncService
             else
             {
                 existing.Active = course.Active;
-                existing.ECTS = course.ECTS;
+                existing.Ects = course.Ects;
                 existing.FacultyId = course.FacultyId;
             }
         }

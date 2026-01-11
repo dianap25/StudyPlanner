@@ -14,8 +14,8 @@ namespace IPS.Services;
 public class UsosApiClient
 {
     private readonly HttpClient _http;
-    private IReadOnlyList<Faculty> Faculties { get; set; } = new List<Faculty>();
-    private IReadOnlyList<Course> Courses { get; set; } = new List<Course>();
+    public IReadOnlyList<Faculty> Faculties { get; private set; } = new List<Faculty>();
+    public IReadOnlyList<Course> Courses { get; private set; } = new List<Course>();
 
     // private List<Programme> programmes = new List<Programme>();
 
@@ -63,20 +63,6 @@ public class UsosApiClient
         return ids;
     }
 
-    public async Task<List<string>> GetAllFacultyIdsAsync()
-    {
-        string letters = "qwertyuiopasdfghjklzxcvnmąćęłńóśźż";
-        var facultyIds = new List<string>();
-        foreach (var l in letters)
-        {
-            var url = $"services/fac/search?query={l}&lang=pl";
-            facultyIds.AddRange(await GetIds(url, "id"));
-        }
-        facultyIds = facultyIds.Distinct().ToList();
-        return facultyIds;
-
-    }
-
     public async Task<List<Faculty>> GetAllFacultiesAsync(List<string>? facultyIds)
     {
         if (facultyIds is null || facultyIds.Count == 0)
@@ -115,8 +101,8 @@ public class UsosApiClient
 
             token.ThrowIfCancellationRequested();
             var url = $"https://usosweb.usos.pw.edu.pl/kontroler.php?_action=katalog2/przedmioty/szukajPrzedmiotu&tab6c35_offset={offset}&tab6c35_limit={limit}&cp_showDescriptions=0&cp_showGroupsColumn=0&cp_cdydsDisplayLevel=2&f_tylkoWRejestracji=0&f_obcojezyczne=0&method=default&kierujNaPlanyGrupy=0&pattern=&prz_kod_pattern=&tab6c35_order=2a1a";
-            var html = await usoswebClient.GetStringAsync(new Uri(url));
-            await Task.Delay(150);
+            var html = await usoswebClient.GetStringAsync(new Uri(url), token);
+            await Task.Delay(150, token);
 
             var doc = new HtmlDocument();
             doc.LoadHtml(html);

@@ -21,7 +21,7 @@ public class AdminPanelController : ControllerBase
     }
 
     [HttpPost("start")]
-    public async Task<IActionResult> StartSync()
+    public IActionResult StartSync()
     {
         if (_isRunning)
             return BadRequest("Synchronization in progress");
@@ -59,7 +59,7 @@ public class AdminPanelController : ControllerBase
     public bool IsRunning() => _isRunning;
 
 
-    private async Task SynchronizeAsync(CancellationToken token)
+    private static async Task SynchronizeAsync(CancellationToken token)
     {
         for (int i = 0; i < 10; i++)
         {
