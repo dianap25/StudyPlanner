@@ -3,6 +3,7 @@ using System.Security.Claims;
 using IPS.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using IPS.Services;
+using System.Collections.ObjectModel;
 
 
 namespace IPS.Controllers;
@@ -36,47 +37,42 @@ public class RequirementsController : ControllerBase
         {
             return Unauthorized();
         }
-        
-        var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
-        if (schedule == null)
-            return NotFound();
+        else
+        {
+            var schedule = await this._scheduleService.GetScheduleWithRequirementsAsync(scheduleId, currentUserId.Value).ConfigureAwait(false);
+            if (schedule == null)
+                return NotFound();
 
-        return Ok(new {
-        id = schedule.Id,
-        requirements = schedule.Requirements.Select(r => new {
-            className = r.Class.Name,
-            ects = r.Ects
-        }).ToList()
-        });
+            return Ok(new {
+            id = schedule.Id,
+            requirements = schedule.Requirements.Select(r => new {
+                className = r.Class.Name,
+                ects = r.Ects
+            }).ToList()
+            });
+        }
     }
 
     [HttpPut("{scheduleId}")]
     public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
-    {
+    {   
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null)
         {
             return Unauthorized();
         }
-        
-        var schedule = await this._scheduleService.GetScheduleById(scheduleId, currentUserId.Value).ConfigureAwait(false);
-        if (schedule == null)
+        else
         {
-            return NotFound();
+            if (newReq!=null &&newReq.Requirements!=null)
+            {
+                var inputs = new Collection<RequirementInput>(newReq.Requirements.Select(r => new RequirementInput
+                {
+                    ClassName = r.ClassName,
+                    Ects = r.Ects
+                }).ToList());
+                await _scheduleService.UpdateRequirementsAsync(scheduleId, currentUserId.Value, inputs);
+            }
         }
-        int nextId = schedule.Requirements.Max(r => r.Id) + 1;
-
-        if (newReq == null)
-        {
-            return BadRequest();
-        }
-        schedule.Requirements = newReq.Requirements.Select(r => new Requirement
-        {
-            Id = nextId++,
-            Class = new ProgrammeClass { Name = r.ClassName },
-            Ects = r.Ects,
-        }).ToList();
-
 
         return Ok();
     }
