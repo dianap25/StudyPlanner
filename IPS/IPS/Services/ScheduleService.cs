@@ -185,4 +185,64 @@ public class ScheduleService
 
         return addedCourseIds;
     }
+
+
+    public async Task UpdateRequirementsAsync(int scheduleId, int userId, List<RequirementInput> requirements)
+    {
+        var schedule = await this._db.Schedules
+            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId)
+            .ConfigureAwait(false);
+
+        if (schedule == null) return;
+
+        var currRequirements = schedule.Requirements;
+        var newRequirements = new List<Requirement>();
+
+        foreach (var r in requirements)
+        {
+            var progClass = await _context.ProgrammeClasses
+                .FirstOrDefaultAsync(c => c.UserId == userId && c.Name == r.ClassName);
+
+            if (progClass == null)
+            {
+                progClass = new ProgrammeClass
+                {
+                    Name = r.ClassName,
+                    UserId = userId
+                };
+                _context.ProgrammeClasses.Add(progClass);
+                await _context.SaveChangesAsync();
+            }
+
+            var existingReq = currRequirements.FirstOrDefault(er => er.ClassId == progClass.Id);
+
+            if (existingReq != null)
+            {
+                existingReq.Ects = r.Ects;
+                newRequirements.Add(existingReq);
+            }
+            else
+            {
+                var req = new Requirement
+                {
+                    ScheduleId = scheduleId,
+                    ClassId = progClass.Id,
+                    Ects = r.Ects
+                };
+                newRequirements.Add(req);
+                _context.Requirements.Add(req);
+            }
+        }
+
+        var toRemove = currRequirements
+            .Where(er => !newRequirements.Any(nr => nr.Id == er.Id))
+            .ToList();
+
+        if (toRemove.Any())
+        {
+            _context.Requirements.RemoveRange(toRemove);
+        }
+
+        await _context.SaveChangesAsync();
+    }
 }
