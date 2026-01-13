@@ -70,8 +70,14 @@ public class SyncService
 
                 foreach (var termDto in dto.Terms)
                 {
-                    if (termByName.TryGetValue(termDto.Name, out var term))
-                        course.Terms.Add(term);
+                    if (!termByName.TryGetValue(termDto.Name, out var term))
+                    {
+                        term = new Term { Name = termDto.Name };
+                        _db.Terms.Add(term);
+                        termByName[termDto.Name] = term;
+                    }
+
+                    course.Terms.Add(term);
                 }
             }
 

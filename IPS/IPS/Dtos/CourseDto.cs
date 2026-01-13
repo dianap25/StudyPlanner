@@ -23,7 +23,7 @@ public class CourseDto
     public string FacultyId { get; set; } = null!;
 
     [JsonPropertyName("terms")]
-    public ICollection<TermDto> Terms { get; private set; } = new List<TermDto>();
+    public ICollection<TermDto> Terms { get; init; } = new List<TermDto>();
 
     [JsonPropertyName("is_currently_conducted")]
     public bool Active { get; set; }

@@ -112,7 +112,7 @@ public class UsosApiClient
         int offset = 0;
         int limit = 500;
         //bool hasNext = true;
-        int max = 19999; //temporary solution
+        int max = 50; //temporary solution
 
         while (offset <= max)
         {
@@ -196,7 +196,6 @@ public class UsosApiClient
         // courseIds.Add("103B-INIIT-ISP-PS");
         (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds, token);
         Faculties = await GetAllFacultiesAsync(facultyIds, token);
-        Console.WriteLine(Faculties.Count);
         //programmes = await GetAllProgrammesAsync();
     }
 
