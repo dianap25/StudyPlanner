@@ -5,8 +5,9 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from 'react';
-import axios, { type AxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../../api';
+import { type AxiosError } from 'axios';
 
 interface Faculty {
   id: string;
@@ -50,12 +51,15 @@ export default function SettingsPage() {
     setError('');
 
     try {
-      const res = await axios.get<Faculty[]>('https://localhost:5001/api/faculties');
+      const res = await api.get<Faculty[]>('/faculties');
       setFaculties(res.data);
       return res.data;
     } catch (err: unknown) {
       const axiosErr = err as AxiosError<{ error?: string }>;
-      const msg = axiosErr.response?.data?.error || axiosErr.message || 'Failed to load faculties';
+      const msg =
+        axiosErr.response?.data?.error ||
+        axiosErr.message ||
+        'Failed to load faculties';
       setError(msg);
       return [];
     }
@@ -70,14 +74,15 @@ export default function SettingsPage() {
 
     setError('');
     try {
-      const res = await axios.get<Programme[]>('https://localhost:5001/api/programmes', {
-        params: { facultyId },
-      });
+      const res = await api.get<Programme[]>('/programmes', { params: { facultyId } });
       setProgrammes(res.data);
       return res.data;
     } catch (err: unknown) {
       const axiosErr = err as AxiosError<{ error?: string }>;
-      const msg = axiosErr.response?.data?.error || axiosErr.message || 'Failed to load programmes';
+      const msg =
+        axiosErr.response?.data?.error ||
+        axiosErr.message ||
+        'Failed to load programmes';
       setError(msg);
       return [];
     }
@@ -92,17 +97,11 @@ export default function SettingsPage() {
       }
 
       try {
-        const res = await axios.get<UserSettings>('https://localhost:5001/api/settings', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
+        const res = await api.get<UserSettings>('/settings');
         const data = res.data;
 
         setName(data.name ?? '');
         setSemester(data.semesterNumber?.toString() ?? '');
-
         const currentFaculty = facultiesList.find((f) => f.name === data.facultyId);
 
         if (currentFaculty) {
@@ -178,6 +177,41 @@ export default function SettingsPage() {
     setConfirmNewPassword(e.target.value);
   };
 
+  const handleDeleteUser = async () => {
+    setError('');
+    setSuccess('');
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setError('You are not authenticated.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete your account? This cannot be undone.',
+    );
+    if (!confirmed) return;
+
+    setSaving(true);
+
+    try {
+      await api.delete('/auth/delete');
+
+      localStorage.removeItem('token');
+      navigate('/login');
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError<{ error?: string; title?: string }>;
+      const msg =
+        axiosErr.response?.data?.error ||
+        axiosErr.response?.data?.title ||
+        axiosErr.message ||
+        'Failed to delete account.';
+      setError(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
@@ -218,22 +252,13 @@ export default function SettingsPage() {
     setSaving(true);
 
     try {
-      await axios.post(
-        'https://localhost:5001/api/settings',
-        {
-          oldPassword: oldPassword,
-          newPassword: newPassword,
-          name: name,
-          semesterNumber: semesterNumber,
-          programmeId: selectedProgrammeId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
+      await api.post('/settings', {
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+        name: name,
+        semesterNumber: semesterNumber,
+        programmeId: selectedProgrammeId,
+      });
 
       setSuccess('Settings updated successfully.');
       setOldPassword('');
@@ -265,7 +290,6 @@ export default function SettingsPage() {
           (data as { error?: string } | undefined)?.error ||
           axiosErr.message ||
           'Failed to update settings.';
-
         setError(errorMsg);
       }
     } finally {
@@ -384,9 +408,20 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Saving...' : 'Save settings'}
-              </button>
+              <div className="d-flex gap-2">
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save settings'}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-outline-danger ms-auto"
+                  onClick={handleDeleteUser}
+                  disabled={saving}
+                >
+                  Delete account
+                </button>
+              </div>
             </form>
           )}
         </div>
