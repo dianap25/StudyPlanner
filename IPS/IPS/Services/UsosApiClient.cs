@@ -112,7 +112,7 @@ public class UsosApiClient
         int offset = 0;
         int limit = 500;
         //bool hasNext = true;
-        int max = 50; //temporary solution
+        int max = 19999; //temporary solution
 
         while (offset <= max)
         {
