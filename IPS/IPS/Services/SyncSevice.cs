@@ -39,13 +39,13 @@ public class SyncService
             var termByName = await _db.Terms
             .ToDictionaryAsync(t => t.Name, token);
 
+            var courseById = await _db.Courses.Include(c => c.Terms)
+                .ToDictionaryAsync(c => c.Id, token);
+
             foreach (var dto in _usos.Courses)
             {
-                var course = await _db.Courses
-                    .Include(c => c.Terms)
-                    .FirstOrDefaultAsync(c => c.Id == dto.Id, token);
 
-                if (course == null)
+                if (!courseById.TryGetValue(dto.Id, out var course))
                 {
                     course = new Course
                     {
@@ -55,14 +55,15 @@ public class SyncService
                         FacultyId = dto.FacultyId,
                         Active = dto.Active
                     };
-
                     _db.Courses.Add(course);
+                    courseById[dto.Id] = course;
                 }
                 else
                 {
-                    course.Active = dto.Active;
+                    course.Name = dto.Name;
                     course.Ects = dto.Ects;
                     course.FacultyId = dto.FacultyId;
+                    course.Active = dto.Active;
                 }
 
                 course.Terms.Clear();
