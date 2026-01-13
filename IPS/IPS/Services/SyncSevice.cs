@@ -2,6 +2,8 @@ namespace IPS.Services;
 using IPS.Data;
 using IPS.Services;
 using Microsoft.EntityFrameworkCore;
+using IPS.Dtos;
+using IPS.Models;
 
 public class SyncService
 {
@@ -18,38 +20,66 @@ public class SyncService
     {
         await _usos.GetAllData(token);
         token.ThrowIfCancellationRequested();
-
-        foreach (var faculty in _usos.Faculties)
+        try
         {
-            if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
+            Console.WriteLine(_usos.Faculties.Count);
+            foreach (var faculty in _usos.Faculties)
             {
-                Console.WriteLine($"DB save={faculty}");
-                _db.Faculties.Add(faculty);
+                if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
+                {
+                    Console.WriteLine($"DB save={faculty}");
+                    _db.Faculties.Add(faculty);
+                }
             }
+
+            await _db.SaveChangesAsync(token);
+
+            token.ThrowIfCancellationRequested();
+
+            var termByName = await _db.Terms
+            .ToDictionaryAsync(t => t.Name, token);
+
+            foreach (var dto in _usos.Courses)
+            {
+                var course = await _db.Courses
+                    .Include(c => c.Terms)
+                    .FirstOrDefaultAsync(c => c.Id == dto.Id, token);
+
+                if (course == null)
+                {
+                    course = new Course
+                    {
+                        Id = dto.Id,
+                        Name = dto.Name,
+                        Ects = dto.Ects,
+                        FacultyId = dto.FacultyId,
+                        Active = dto.Active
+                    };
+
+                    _db.Courses.Add(course);
+                }
+                else
+                {
+                    course.Active = dto.Active;
+                    course.Ects = dto.Ects;
+                    course.FacultyId = dto.FacultyId;
+                }
+
+                course.Terms.Clear();
+
+                foreach (var termDto in dto.Terms)
+                {
+                    if (termByName.TryGetValue(termDto.Name, out var term))
+                        course.Terms.Add(term);
+                }
+            }
+
+            await _db.SaveChangesAsync(token);
         }
-
-        await _db.SaveChangesAsync(token);
-
-        token.ThrowIfCancellationRequested();
-
-        foreach (var course in _usos.Courses)
+        catch (Exception ex)
         {
-            var existing = await _db.Courses
-                .FirstOrDefaultAsync(c => c.Id == course.Id, token);
-
-            if (existing == null)
-            {
-                Console.WriteLine($"DB save={course}");
-                _db.Courses.Add(course);
-            }
-            else
-            {
-                existing.Active = course.Active;
-                existing.Ects = course.Ects;
-                existing.FacultyId = course.FacultyId;
-            }
+            Console.WriteLine(ex);
+            throw;
         }
-
-        await _db.SaveChangesAsync(token);
     }
 }

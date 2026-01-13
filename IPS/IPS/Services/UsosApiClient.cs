@@ -17,18 +17,16 @@ namespace IPS.Services;
 public class UsosApiClient
 {
     private readonly HttpClient _http;
-    private readonly ApplicationDbContext _db;
     public IReadOnlyList<Faculty> Faculties { get; private set; } = new List<Faculty>();
-    public IReadOnlyList<Course> Courses { get; private set; } = new List<Course>();
+    public IReadOnlyList<CourseDto> Courses { get; private set; } = new List<CourseDto>();
 
     // private List<Programme> programmes = new List<Programme>();
 
 
-    public UsosApiClient(HttpClient http, ApplicationDbContext db)
+    public UsosApiClient(HttpClient http)
     {
         _http = http;
         _http.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
-        this._db = db;
     }
 
     public async Task<List<string>> GetIds(string url, string field)
@@ -114,7 +112,7 @@ public class UsosApiClient
         int offset = 0;
         int limit = 500;
         //bool hasNext = true;
-        int max = 19558; //temporary solution
+        int max = 50; //temporary solution
 
         while (offset <= max)
         {
@@ -150,11 +148,11 @@ public class UsosApiClient
     }
 
 
-    public async Task<(List<Course>, List<string>)> GetAllCoursesAsync(List<string>? courseIds, CancellationToken token)
+    public async Task<(List<CourseDto>, List<string>)> GetAllCoursesAsync(List<string>? courseIds, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(courseIds);
 
-        var courses = new List<Course>();
+        var courses = new List<CourseDto>();
         var facultyIds = new HashSet<string>();
         
         foreach (var id in courseIds)
@@ -169,32 +167,8 @@ public class UsosApiClient
 
             if (dto != null && dto.Active)
             {
-                var course = new Course
-                {
-                    Id = dto.Id,
-                    Name = dto.Name,
-                    Ects = dto.Ects,
-                    FacultyId = dto.FacultyId,
-                    Active = dto.Active
-                };
-
-                foreach (var termDto in dto.Terms)
-                {
-                    var term = await _db.Terms.FirstOrDefaultAsync(t => t.Name == termDto.Name, token);
-                    if (term == null)
-                    {
-                        term = new Term
-                        {
-                            Name = termDto.Name
-                        };
-                        _db.Terms.Add(term);
-                        await _db.SaveChangesAsync(token);
-                    }
-                    course.Terms.Add(term);
-                }
-
-                courses.Add(course);
-                facultyIds.Add(course.FacultyId);
+                courses.Add(dto);
+                facultyIds.Add(dto.FacultyId);
             }
         }
             catch (OperationCanceledException)
@@ -222,6 +196,7 @@ public class UsosApiClient
         // courseIds.Add("103B-INIIT-ISP-PS");
         (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds, token);
         Faculties = await GetAllFacultiesAsync(facultyIds, token);
+        Console.WriteLine(Faculties.Count);
         //programmes = await GetAllProgrammesAsync();
     }
 

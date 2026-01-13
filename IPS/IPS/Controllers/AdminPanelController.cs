@@ -21,7 +21,7 @@ public class AdminPanelController : ControllerBase
     }
 
     [HttpPost("start")]
-    public IActionResult StartSync()
+    public async Task<IActionResult> StartSync()
     {
         if (_isRunning)
             return BadRequest("Synchronization in progress");
@@ -29,21 +29,16 @@ public class AdminPanelController : ControllerBase
         _cts = new CancellationTokenSource();
         _isRunning = true;
 
-        _ = Task.Run(async () =>
+        try
         {
-            try
-            {
-                await _syncService.RunAsync(_cts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-
-            }
-            finally
-            {
-                _isRunning = false;
-            }
-        });
+            using var scope = HttpContext.RequestServices.CreateScope();
+            var syncService = scope.ServiceProvider.GetRequiredService<SyncService>();
+            await syncService.RunAsync(CancellationToken.None);
+        }
+        finally
+        {
+            _isRunning = false;
+        }
 
         return Ok();
     }
