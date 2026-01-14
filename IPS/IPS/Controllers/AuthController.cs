@@ -1,10 +1,12 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using IPS.Data;
 using IPS.Models.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 namespace IPS.Controllers;
@@ -17,15 +19,17 @@ public class AuthController : ControllerBase
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IConfiguration _configuration;
+    private readonly ApplicationDbContext _context;
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
-        IConfiguration configuration)
+        IConfiguration configuration, ApplicationDbContext context)
     {
         this._userManager = userManager;
         this._signInManager = signInManager;
         this._configuration = configuration;
+        this._context = context;
     }
 
     [HttpPost("register")]
@@ -118,6 +122,48 @@ public class AuthController : ControllerBase
     [Authorize]
     public IActionResult Logout()
     {
+        return NoContent();
+    }
+    
+    [HttpDelete("delete")]
+    [Authorize]
+    public async Task<IActionResult> DeleteMe()
+    {
+        var userAuthId =
+            User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+            User.FindFirstValue("sub");
+
+        if (string.IsNullOrWhiteSpace(userAuthId))
+        {
+            return Unauthorized();
+        }
+
+        var identityUser = await _userManager.FindByIdAsync(userAuthId).ConfigureAwait(false);
+        if (identityUser is null)
+        {
+            return NotFound();
+        }
+
+        await using var tx = await _context.Database.BeginTransactionAsync().ConfigureAwait(false);
+        
+        var profile = await _context.UserProfiles
+            .SingleOrDefaultAsync(u => u.UserAuthId == userAuthId)
+            .ConfigureAwait(false);
+
+        if (profile is not null)
+        {
+            _context.UserProfiles.Remove(profile);
+            await _context.SaveChangesAsync().ConfigureAwait(false);
+        }
+        
+        var deleteResult = await _userManager.DeleteAsync(identityUser).ConfigureAwait(false);
+        if (!deleteResult.Succeeded)
+        {
+            await tx.RollbackAsync().ConfigureAwait(false);
+            return BadRequest(deleteResult.Errors);
+        }
+
+        await tx.CommitAsync().ConfigureAwait(false);
         return NoContent();
     }
 }

@@ -1,29 +1,42 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
-import axios, { type AxiosError } from 'axios';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { type AxiosError } from 'axios';
+import {
+  deleteCurrentUser,
+  getFaculties,
+  getProgrammes,
+  getUserSettings,
+  updateUserSettings,
+  type Faculty,
+  type Programme,
+} from '../../services/SettingsService';
 
-interface Faculty {
-  id: string;
-  name: string;
-}
+function extractAxiosErrorMessage(err: unknown, fallback: string): string {
+  const axiosErr = err as AxiosError<unknown>;
+  const data = axiosErr.response?.data as unknown;
 
-interface Programme {
-  id: string;
-  name: string;
-  facultyId: string;
-}
+  if (Array.isArray(data)) {
+    return data
+      .map((x: { description?: string }) => x.description ?? '')
+      .filter(Boolean)
+      .join(' | ') || fallback;
+  }
 
-interface UserSettings {
-  name: string;
-  semesterNumber: number;
-  facultyId: string;
-  programmeId: string;
+  if (data && typeof data === 'object' && 'errors' in data) {
+    const errors = (data as { errors: Record<string, string[]> }).errors;
+    const msg = Object.entries(errors)
+      .map(([field, messages]) => `${field}: ${messages.join(', ')}`)
+      .join(' | ');
+    return msg || fallback;
+  }
+
+  if (data && typeof data === 'object' && 'title' in data) {
+    const title = (data as { title?: string }).title;
+    return title || fallback;
+  }
+
+  const apiError = (data as { error?: string } | undefined)?.error;
+  return apiError || axiosErr.message || fallback;
 }
 
 export default function SettingsPage() {
@@ -32,156 +45,98 @@ export default function SettingsPage() {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [programmes, setProgrammes] = useState<Programme[]>([]);
 
-  const [name, setName] = useState<string>('');
-  const [selectedFacultyId, setSelectedFacultyId] = useState<string>('');
-  const [selectedProgrammeId, setSelectedProgrammeId] = useState<string>('');
-  const [semester, setSemester] = useState<string>('');
+  const [name, setName] = useState('');
+  const [selectedFacultyId, setSelectedFacultyId] = useState('');
+  const [selectedProgrammeId, setSelectedProgrammeId] = useState('');
+  const [semester, setSemester] = useState('');
 
-  const [oldPassword, setOldPassword] = useState<string>('');
-  const [newPassword, setNewPassword] = useState<string>('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState<string>('');
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
-  const [loading, setLoading] = useState<boolean>(true);
-  const [saving, setSaving] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  const [success, setSuccess] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
-  const fetchFaculties = useCallback(async (): Promise<Faculty[]> => {
-    setError('');
+  const isAuthenticated = useMemo(() => !!localStorage.getItem('token'), []);
 
-    try {
-      const res = await axios.get<Faculty[]>('https://localhost:5001/api/faculties');
-      setFaculties(res.data);
-      return res.data;
-    } catch (err: unknown) {
-      const axiosErr = err as AxiosError<{ error?: string }>;
-      const msg = axiosErr.response?.data?.error || axiosErr.message || 'Failed to load faculties';
-      setError(msg);
-      return [];
-    }
-  }, []);
-
-  const fetchProgrammes = useCallback(async (facultyId: string): Promise<Programme[]> => {
+  const loadProgrammes = useCallback(async (facultyId: string) => {
     if (!facultyId) {
       setProgrammes([]);
       setSelectedProgrammeId('');
-      return [];
+      return;
     }
 
-    setError('');
     try {
-      const res = await axios.get<Programme[]>('https://localhost:5001/api/programmes', {
-        params: { facultyId },
-      });
-      setProgrammes(res.data);
-      return res.data;
-    } catch (err: unknown) {
-      const axiosErr = err as AxiosError<{ error?: string }>;
-      const msg = axiosErr.response?.data?.error || axiosErr.message || 'Failed to load programmes';
-      setError(msg);
-      return [];
+      const list = await getProgrammes(facultyId);
+      setProgrammes(list);
+    } catch (e: unknown) {
+      setError(extractAxiosErrorMessage(e, 'Failed to load programmes'));
     }
   }, []);
 
-  const fetchUserSettings = useCallback(
-    async (facultiesList: Faculty[]) => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setError('You are not authenticated.');
-        return;
+  const init = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    if (!isAuthenticated) {
+      setError('You are not authenticated.');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const facultiesList = await getFaculties();
+      setFaculties(facultiesList);
+
+      const settings = await getUserSettings();
+      setName(settings.name ?? '');
+      setSemester(settings.semesterNumber?.toString() ?? '');
+
+      const currentFaculty = facultiesList.find((f) => f.name === settings.facultyId);
+
+      if (currentFaculty) {
+        setSelectedFacultyId(currentFaculty.id);
+
+        const programmesList = await getProgrammes(currentFaculty.id);
+        setProgrammes(programmesList);
+
+        const currentProgramme = programmesList.find((p) => p.name === settings.programmeId);
+        setSelectedProgrammeId(currentProgramme?.id ?? '');
+      } else {
+        setSelectedFacultyId('');
+        setSelectedProgrammeId('');
+        setProgrammes([]);
       }
-
-      try {
-        const res = await axios.get<UserSettings>('https://localhost:5001/api/settings', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        const data = res.data;
-
-        setName(data.name ?? '');
-        setSemester(data.semesterNumber?.toString() ?? '');
-
-        const currentFaculty = facultiesList.find((f) => f.name === data.facultyId);
-
-        if (currentFaculty) {
-          setSelectedFacultyId(currentFaculty.id);
-
-          const programmesList = await fetchProgrammes(currentFaculty.id);
-          const currentProgramme = programmesList.find((p) => p.name === data.programmeId);
-
-          if (currentProgramme) {
-            setSelectedProgrammeId(currentProgramme.id);
-          } else {
-            setSelectedProgrammeId('');
-          }
-        } else {
-          setSelectedFacultyId('');
-          setSelectedProgrammeId('');
-        }
-      } catch (err: unknown) {
-        const axiosErr = err as AxiosError<{ error?: string }>;
-        const msg =
-          axiosErr.response?.data?.error ||
-          axiosErr.message ||
-          'Failed to load current settings.';
-        setError(msg);
-      }
-    },
-    [fetchProgrammes],
-  );
+    } catch (e: unknown) {
+      setError(extractAxiosErrorMessage(e, 'Failed to load current settings.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
 
   useEffect(() => {
-    const init = async () => {
-      setLoading(true);
-      setError('');
-      try {
-        const facultiesList = await fetchFaculties();
-        await fetchUserSettings(facultiesList);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     void init();
-  }, [fetchFaculties, fetchUserSettings]);
+  }, [init]);
 
-  const handleFacultyChange = (e: ChangeEvent<HTMLSelectElement>) => {
+  const onFacultyChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
     setSelectedFacultyId(value);
-    void fetchProgrammes(value);
     setSelectedProgrammeId('');
+    void loadProgrammes(value);
   };
 
-  const handleProgrammeChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setSelectedProgrammeId(e.target.value);
-  };
-
-  const handleSemesterChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSemester(e.target.value);
-  };
-
-  const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setName(e.target.value);
-  };
-
-  const handleOldPasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setOldPassword(e.target.value);
-  };
-
-  const handleNewPasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setNewPassword(e.target.value);
-  };
-
-  const handleConfirmNewPasswordChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setConfirmNewPassword(e.target.value);
-  };
-
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setSuccess('');
+
+    if (!isAuthenticated) {
+      setError('You are not authenticated.');
+      return;
+    }
 
     if (!name || !selectedFacultyId || !selectedProgrammeId || !semester) {
       setError('Please fill name, faculty, programme and semester.');
@@ -196,7 +151,6 @@ export default function SettingsPage() {
         setError('Please fill all password fields to change password.');
         return;
       }
-
       if (newPassword !== confirmNewPassword) {
         setError('New passwords do not match.');
         return;
@@ -209,31 +163,16 @@ export default function SettingsPage() {
       return;
     }
 
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setError('You are not authenticated.');
-      return;
-    }
-
     setSaving(true);
 
     try {
-      await axios.post(
-        'https://localhost:5001/api/settings',
-        {
-          oldPassword: oldPassword,
-          newPassword: newPassword,
-          name: name,
-          semesterNumber: semesterNumber,
-          programmeId: selectedProgrammeId,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        },
-      );
+      await updateUserSettings({
+        oldPassword,
+        newPassword,
+        name,
+        semesterNumber,
+        programmeId: selectedProgrammeId,
+      });
 
       setSuccess('Settings updated successfully.');
       setOldPassword('');
@@ -241,33 +180,36 @@ export default function SettingsPage() {
       setConfirmNewPassword('');
 
       navigate('/');
-    } catch (err: unknown) {
-      const axiosErr = err as AxiosError<unknown>;
-      const data = axiosErr.response?.data as unknown;
+    } catch (e: unknown) {
+      setError(extractAxiosErrorMessage(e, 'Failed to update settings.'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
-      if (Array.isArray(data)) {
-        setError(
-          data
-            .map((x: { description?: string }) => x.description ?? '')
-            .filter(Boolean)
-            .join(' | '),
-        );
-      } else if (data && typeof data === 'object' && 'errors' in data) {
-        const errors = (data as { errors: Record<string, string[]> }).errors;
-        const msg = Object.entries(errors)
-          .map(([field, messages]) => `${field}: ${messages.join(', ')}`)
-          .join(' | ');
-        setError(msg);
-      } else if (data && typeof data === 'object' && 'title' in data) {
-        setError((data as { title: string }).title);
-      } else {
-        const errorMsg =
-          (data as { error?: string } | undefined)?.error ||
-          axiosErr.message ||
-          'Failed to update settings.';
+  const onDeleteUser = async () => {
+    setError('');
+    setSuccess('');
 
-        setError(errorMsg);
-      }
+    if (!isAuthenticated) {
+      setError('You are not authenticated.');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete your account? This cannot be undone.',
+    );
+    if (!confirmed) return;
+
+    setSaving(true);
+
+    try {
+      await deleteCurrentUser();
+
+      localStorage.removeItem('token');
+      navigate('/login');
+    } catch (e: unknown) {
+      setError(extractAxiosErrorMessage(e, 'Failed to delete account.'));
     } finally {
       setSaving(false);
     }
@@ -282,16 +224,13 @@ export default function SettingsPage() {
 
         <div className="card-body">
           {loading ? (
-            <div
-              className="d-flex justify-content-center align-items-center"
-              style={{ minHeight: 120 }}
-            >
+            <div className="d-flex justify-content-center align-items-center" style={{ minHeight: 120 }}>
               <div className="spinner-border" role="status">
                 <span className="visually-hidden">Loading...</span>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={onSubmit}>
               {error && <div className="alert alert-danger">{error}</div>}
               {success && <div className="alert alert-success">{success}</div>}
 
@@ -299,21 +238,12 @@ export default function SettingsPage() {
 
               <div className="mb-3">
                 <label className="form-label">Name</label>
-                <input
-                  className="form-control"
-                  type="text"
-                  value={name}
-                  onChange={handleNameChange}
-                />
+                <input className="form-control" type="text" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
 
               <div className="mb-3">
                 <label className="form-label">Faculty</label>
-                <select
-                  className="form-select"
-                  value={selectedFacultyId}
-                  onChange={handleFacultyChange}
-                >
+                <select className="form-select" value={selectedFacultyId} onChange={onFacultyChange}>
                   <option value="">-- Select faculty --</option>
                   {faculties.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -328,7 +258,7 @@ export default function SettingsPage() {
                 <select
                   className="form-select"
                   value={selectedProgrammeId}
-                  onChange={handleProgrammeChange}
+                  onChange={(e) => setSelectedProgrammeId(e.target.value)}
                   disabled={!selectedFacultyId || programmes.length === 0}
                 >
                   <option value="">-- Select programme --</option>
@@ -348,7 +278,7 @@ export default function SettingsPage() {
                   max={20}
                   className="form-control"
                   value={semester}
-                  onChange={handleSemesterChange}
+                  onChange={(e) => setSemester(e.target.value)}
                 />
               </div>
 
@@ -360,7 +290,7 @@ export default function SettingsPage() {
                   type="password"
                   className="form-control"
                   value={oldPassword}
-                  onChange={handleOldPasswordChange}
+                  onChange={(e) => setOldPassword(e.target.value)}
                 />
               </div>
 
@@ -370,7 +300,7 @@ export default function SettingsPage() {
                   type="password"
                   className="form-control"
                   value={newPassword}
-                  onChange={handleNewPasswordChange}
+                  onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
 
@@ -380,13 +310,24 @@ export default function SettingsPage() {
                   type="password"
                   className="form-control"
                   value={confirmNewPassword}
-                  onChange={handleConfirmNewPasswordChange}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
                 />
               </div>
 
-              <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Saving...' : 'Save settings'}
-              </button>
+              <div className="d-flex gap-2">
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? 'Saving...' : 'Save settings'}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn btn-outline-danger ms-auto"
+                  onClick={onDeleteUser}
+                  disabled={saving}
+                >
+                  Delete account
+                </button>
+              </div>
             </form>
           )}
         </div>
