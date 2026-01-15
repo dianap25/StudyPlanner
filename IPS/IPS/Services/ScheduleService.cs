@@ -249,9 +249,26 @@ public class ScheduleService
             .Where(er => !newRequirements.Any(nr => nr.Id == er.Id))
             .ToList();
 
+        var programmeClassesToCheck = toRemove
+            .Select(r => r.ProgrammeClass)
+            .Distinct()
+            .ToList();
+
         if (toRemove.Count != 0)
         {
             _db.Requirements.RemoveRange(toRemove);
+            await _db.SaveChangesAsync();
+        }
+
+        foreach (var prog in programmeClassesToCheck)
+        {
+            var stillUsed = await _db.Requirements
+                .AnyAsync(r => r.ProgrammeClass.Id == prog.Id);
+
+            if (!stillUsed)
+            {
+                _db.ProgrammeClasses.Remove(prog);
+            }
         }
 
         await _db.SaveChangesAsync();

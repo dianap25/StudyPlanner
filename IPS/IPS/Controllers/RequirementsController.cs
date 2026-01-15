@@ -34,7 +34,6 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Get(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
-        Console.WriteLine(currentUserId);
         if (currentUserId == null)
         {
             return Unauthorized();
@@ -59,7 +58,6 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
     {   
         var currentUserId = await GetCurrentUserIdAsync();
-        Console.WriteLine(currentUserId);
         if (currentUserId == null)
         {
             return Unauthorized();

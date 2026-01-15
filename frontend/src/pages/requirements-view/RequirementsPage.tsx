@@ -52,6 +52,10 @@ export function RequirementsPage() {
     setRows(copy);
   }
 
+  function removeRow(index: number) {
+    setRows(rows.filter((_, i) => i !== index));
+  }
+
   async function save() {
     await api.put(`/requirements/${scheduleId}`, {
       requirements: rows.map((r) => ({
@@ -102,6 +106,16 @@ export function RequirementsPage() {
                         onChange={(e) => updateRow(i, 'ects', Number(e.target.value))}
                         placeholder="ECTS"
                       />
+                    </td>
+
+                    <td className="text-center">
+                      <button
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => removeRow(i)}
+                        title="Remove requirement"
+                      >
+                        <i className="bi bi-trash"></i>
+                      </button>
                     </td>
                   </tr>
                 ))}
