@@ -1,0 +1,92 @@
+namespace IPS.Services;
+using IPS.Data;
+using IPS.Services;
+using Microsoft.EntityFrameworkCore;
+using IPS.Dtos;
+using IPS.Models;
+
+public class SyncService
+{
+    private readonly UsosApiClient _usos;
+    private readonly ApplicationDbContext _db;
+
+    public SyncService(UsosApiClient usos, ApplicationDbContext db)
+    {
+        _usos = usos;
+        _db = db;
+    }
+
+    public async Task RunAsync(CancellationToken token)
+    {
+        await _usos.GetAllData(token);
+        token.ThrowIfCancellationRequested();
+        try
+        {
+            Console.WriteLine(_usos.Faculties.Count);
+            foreach (var faculty in _usos.Faculties)
+            {
+                if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
+                {
+                    Console.WriteLine($"DB save={faculty}");
+                    _db.Faculties.Add(faculty);
+                }
+            }
+
+            await _db.SaveChangesAsync(token);
+
+            token.ThrowIfCancellationRequested();
+
+            var termByName = await _db.Terms
+            .ToDictionaryAsync(t => t.Name, token);
+
+            var courseById = await _db.Courses.Include(c => c.Terms)
+                .ToDictionaryAsync(c => c.Id, token);
+
+            foreach (var dto in _usos.Courses)
+            {
+
+                if (!courseById.TryGetValue(dto.Id, out var course))
+                {
+                    course = new Course
+                    {
+                        Id = dto.Id,
+                        Name = dto.Name,
+                        Ects = dto.Ects,
+                        FacultyId = dto.FacultyId,
+                        Active = dto.Active
+                    };
+                    _db.Courses.Add(course);
+                    courseById[dto.Id] = course;
+                }
+                else
+                {
+                    course.Name = dto.Name;
+                    course.Ects = dto.Ects;
+                    course.FacultyId = dto.FacultyId;
+                    course.Active = dto.Active;
+                }
+
+                course.Terms.Clear();
+
+                foreach (var termDto in dto.Terms)
+                {
+                    if (!termByName.TryGetValue(termDto.Name, out var term))
+                    {
+                        term = new Term { Name = termDto.Name };
+                        _db.Terms.Add(term);
+                        termByName[termDto.Name] = term;
+                    }
+
+                    course.Terms.Add(term);
+                }
+            }
+
+            await _db.SaveChangesAsync(token);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            throw;
+        }
+    }
+}
