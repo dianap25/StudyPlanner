@@ -194,7 +194,7 @@ public class ScheduleService
         return await _db.Schedules
             .Where(s => s.Id == scheduleId && s.UserId == userId)
             .Include(s => s.Requirements)
-                .ThenInclude(r => r.Class)
+                .ThenInclude(r => r.ProgrammeClass)
             .FirstOrDefaultAsync();
     }
 
@@ -211,20 +211,20 @@ public class ScheduleService
             foreach (var r in requirements)
             {
                 var progClass = await _db.ProgrammeClasses
-                    .FirstOrDefaultAsync(c => c.User == userId && c.Name == r.ClassName);
+                    .FirstOrDefaultAsync(c => c.UserId == userId && c.Name == r.ClassName);
 
                 if (progClass == null)
                 {
                     progClass = new ProgrammeClass
                     {
                         Name = r.ClassName,
-                        User = userId
+                        UserId = userId
                     };
                     _db.ProgrammeClasses.Add(progClass);
                     await _db.SaveChangesAsync();
                 }
 
-                var existingReq = currRequirements.FirstOrDefault(er => er.Class.Id == progClass.Id);
+                var existingReq = currRequirements.FirstOrDefault(er => er.ProgrammeClass.Id == progClass.Id);
 
                 if (existingReq != null)
                 {
@@ -236,7 +236,7 @@ public class ScheduleService
                     var req = new Requirement
                     {
                         ScheduleId = scheduleId,
-                        Class = progClass,
+                        ProgrammeClass = progClass,
                         Ects = r.Ects
                     };
                     newRequirements.Add(req);

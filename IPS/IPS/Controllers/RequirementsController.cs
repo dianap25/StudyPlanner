@@ -4,11 +4,12 @@ using IPS.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using IPS.Services;
 using System.Collections.ObjectModel;
+using Microsoft.AspNetCore.Authorization;
 
 
 namespace IPS.Controllers;
 
-
+[Authorize]
 [Route("api/[controller]")]
 [ApiController]
 public class RequirementsController : ControllerBase
@@ -33,6 +34,7 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Get(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
+        Console.WriteLine(currentUserId);
         if (currentUserId == null)
         {
             return Unauthorized();
@@ -46,7 +48,7 @@ public class RequirementsController : ControllerBase
             return Ok(new {
             id = schedule.Id,
             requirements = schedule.Requirements.Select(r => new {
-                className = r.Class.Name,
+                className = r.ProgrammeClass.Name,
                 ects = r.Ects
             }).ToList()
             });
@@ -57,6 +59,7 @@ public class RequirementsController : ControllerBase
     public async Task<ActionResult> Update(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
     {   
         var currentUserId = await GetCurrentUserIdAsync();
+        Console.WriteLine(currentUserId);
         if (currentUserId == null)
         {
             return Unauthorized();

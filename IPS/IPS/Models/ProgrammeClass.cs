@@ -11,6 +11,6 @@ public class ProgrammeClass
 
     [Required] [MaxLength(255)] public string Name { get; set; } = null!;
 
-    public int User { get; set; }
+    public int UserId { get; set; }
 
 }
