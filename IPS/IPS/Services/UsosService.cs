@@ -39,8 +39,10 @@ public class UsosService
     private string BuildOAuthHeader(
         string? token,
         string? tokenSecret,
+        string url,
         string? callback = null,
-        string? verifier = null)
+        string? verifier = null
+        )
     {
         var p = new SortedDictionary<string, string>
         {
@@ -55,8 +57,9 @@ public class UsosService
         if (callback != null) p["oauth_callback"] = callback;
         if (verifier != null) p["oauth_verifier"] = verifier;
 
-        var signature = ComputeSignature(p, tokenSecret);
+        var signature = ComputeSignature(p, tokenSecret, url);
         p["oauth_signature"] = signature;
+        
 
         return "OAuth " + string.Join(", ",
             p.Select(kv => $"{kv.Key}=\"{Uri.EscapeDataString(kv.Value)}\""));
@@ -64,7 +67,7 @@ public class UsosService
 
     private string ComputeSignature(
         SortedDictionary<string, string> parameters,
-        string? tokenSecret)
+        string? tokenSecret, string url)
     {
         var paramString = string.Join("&",
             parameters.Select(kv =>
@@ -72,7 +75,7 @@ public class UsosService
 
         var baseString =
             "POST&" +
-            Uri.EscapeDataString(UsosBase + "/services/oauth/request_token") +
+            Uri.EscapeDataString(url) +
             "&" +
             Uri.EscapeDataString(paramString);
 
@@ -93,7 +96,8 @@ public class UsosService
         var header = BuildOAuthHeader(
             token: null,
             tokenSecret: null,
-            callback: CallbackUrl
+            callback: CallbackUrl,
+            url: url
         );
 
         using var req = new HttpRequestMessage(HttpMethod.Post, url);
@@ -118,15 +122,17 @@ public class UsosService
         var header = BuildOAuthHeader(
             token: oauthToken,
             tokenSecret: requestTokenSecret,
-            verifier: oauthVerifier
+            verifier: oauthVerifier,
+            url: url
         );
-
-        Console.WriteLine("oauthToken: " + oauthToken);
-        Console.WriteLine("oauthVerifier: " + oauthVerifier);
-        Console.WriteLine("secret: " + requestTokenSecret);
 
         using var req = new HttpRequestMessage(HttpMethod.Post, url);
         req.Headers.Add("Authorization", header);
+        foreach (var h in req.Headers)
+        {
+            Console.WriteLine($"{h.Key}: {string.Join(", ", h.Value)}");
+        }
+
 
         var res = await _http.SendAsync(req);
         res.EnsureSuccessStatusCode();
@@ -148,7 +154,8 @@ public class UsosService
 
             var header = BuildOAuthHeader(
                 token: access.Token,
-                tokenSecret: access.Secret
+                tokenSecret: access.Secret,
+                url: url
             );
 
             using var req = new HttpRequestMessage(HttpMethod.Get, url);

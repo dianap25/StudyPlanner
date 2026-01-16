@@ -191,50 +191,50 @@ public class AuthController : ControllerBase
 
 
         var secret = HttpContext.Session.GetString("usos_secret")!;
-        // var access = await _usosService.GetAccessTokenAsync(
-        //     oauthToken,
-        //     oauthVerifier,
-        //     secret
-        // );
+        var access = await _usosService.GetAccessTokenAsync(
+            oauthToken,
+            oauthVerifier,
+            secret
+        );
         
 
-        // if (access != null)
-        // {
-        //     var usosUser = await _usosService.GetUserAsync(access);
+        if (access != null)
+        {
+            var usosUser = await _usosService.GetUserAsync(access);
 
-        //     var identityUser = await _userManager.FindByNameAsync($"usos:{usosUser.Id}");
+            var identityUser = await _userManager.FindByNameAsync($"usos:{usosUser.Id}");
 
-        //     if (identityUser == null)
-        //     {
-        //         identityUser = new IdentityUser
-        //         {
-        //             UserName = $"usos:{usosUser.Id}",
-        //             Email = usosUser.Email
-        //         };
+            if (identityUser == null)
+            {
+                identityUser = new IdentityUser
+                {
+                    UserName = $"usos:{usosUser.Id}",
+                    Email = usosUser.Email
+                };
 
-        //         await _userManager.CreateAsync(identityUser);
-        //         await _userManager.AddToRoleAsync(identityUser, "User");
-        //     }
+                await _userManager.CreateAsync(identityUser);
+                await _userManager.AddToRoleAsync(identityUser, "User");
+            }
 
-        //     var user = await _context.UserProfiles
-        //         .FirstOrDefaultAsync(u => u.UserAuthId == identityUser.Id);
+            var user = await _context.UserProfiles
+                .FirstOrDefaultAsync(u => u.UserAuthId == identityUser.Id);
 
-        //     if (user == null)
-        //     {
-        //         user = new Models.User
-        //         {
-        //             UserAuthId = identityUser.Id,
-        //             Name = usosUser.FirstName + " " + usosUser.LastName
-        //         };
+            if (user == null)
+            {
+                user = new Models.User
+                {
+                    UserAuthId = identityUser.Id,
+                    Name = usosUser.FirstName + " " + usosUser.LastName
+                };
 
-        //         _context.UserProfiles.Add(user);
-        //         await _context.SaveChangesAsync();
-        //     }
+                _context.UserProfiles.Add(user);
+                await _context.SaveChangesAsync();
+            }
 
-        //     var token = GenerateJwtToken(identityUser);
+            var token = GenerateJwtToken(identityUser);
 
-        //     return Redirect($"http://localhost:5173/usos-login-success?token={token}");
-        // }
+            return Redirect($"http://localhost:5173/usos-login-success?token={token}");
+        }
         return Unauthorized();
     }
     
