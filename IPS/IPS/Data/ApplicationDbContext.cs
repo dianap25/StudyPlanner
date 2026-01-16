@@ -26,6 +26,9 @@ public class ApplicationDbContext : IdentityDbContext
     
     public DbSet<Note> Notes { get; set; }
 
+    public DbSet<ProgrammeClass> ProgrammeClasses { get; set; } = null!;
+    public DbSet<Requirement> Requirements { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

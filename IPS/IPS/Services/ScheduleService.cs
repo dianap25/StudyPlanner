@@ -1,6 +1,8 @@
 using IPS.Data;
 using IPS.Models;
+using IPS.Dtos;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.ObjectModel;
 
 namespace IPS.Services;
 
@@ -184,5 +186,91 @@ public class ScheduleService
             .ToListAsync();
 
         return addedCourseIds;
+    }
+
+
+    public async Task<Schedule?> GetScheduleWithRequirementsAsync(int scheduleId, int userId)
+    {
+        return await _db.Schedules
+            .Where(s => s.Id == scheduleId && s.UserId == userId)
+            .Include(s => s.Requirements)
+                .ThenInclude(r => r.ProgrammeClass)
+            .FirstOrDefaultAsync();
+    }
+
+
+    public async Task UpdateRequirementsAsync(int scheduleId, int userId, Collection<RequirementInput> requirements)
+    {
+        var schedule = await this.GetScheduleWithRequirementsAsync(scheduleId, userId).ConfigureAwait(false);
+
+        if (schedule == null) return;
+
+        var currRequirements = schedule.Requirements;
+        var newRequirements = new List<Requirement>();
+        if(requirements != null){
+            foreach (var r in requirements)
+            {
+                var progClass = await _db.ProgrammeClasses
+                    .FirstOrDefaultAsync(c => c.UserId == userId && c.Name == r.ClassName);
+
+                if (progClass == null)
+                {
+                    progClass = new ProgrammeClass
+                    {
+                        Name = r.ClassName,
+                        UserId = userId
+                    };
+                    _db.ProgrammeClasses.Add(progClass);
+                    await _db.SaveChangesAsync();
+                }
+
+                var existingReq = currRequirements.FirstOrDefault(er => er.ProgrammeClass.Id == progClass.Id);
+
+                if (existingReq != null)
+                {
+                    existingReq.Ects = r.Ects;
+                    newRequirements.Add(existingReq);
+                }
+                else
+                {
+                    var req = new Requirement
+                    {
+                        ScheduleId = scheduleId,
+                        ProgrammeClass = progClass,
+                        Ects = r.Ects
+                    };
+                    newRequirements.Add(req);
+                    _db.Requirements.Add(req);
+                }
+            }
+        }
+
+        var toRemove = currRequirements
+            .Where(er => !newRequirements.Any(nr => nr.Id == er.Id))
+            .ToList();
+
+        var programmeClassesToCheck = toRemove
+            .Select(r => r.ProgrammeClass)
+            .Distinct()
+            .ToList();
+
+        if (toRemove.Count != 0)
+        {
+            _db.Requirements.RemoveRange(toRemove);
+            await _db.SaveChangesAsync();
+        }
+
+        foreach (var prog in programmeClassesToCheck)
+        {
+            var stillUsed = await _db.Requirements
+                .AnyAsync(r => r.ProgrammeClass.Id == prog.Id);
+
+            if (!stillUsed)
+            {
+                _db.ProgrammeClasses.Remove(prog);
+            }
+        }
+
+        await _db.SaveChangesAsync();
     }
 }

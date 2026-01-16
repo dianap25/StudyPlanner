@@ -4,7 +4,7 @@ public class Requirement
 {
     public int Id { get; set; }
 
-    [Required] public ProgrammeClass Class { get; set; } = null!;
+    [Required] public ProgrammeClass ProgrammeClass { get; set; } = null!;
 
     [Required]
     public int? Ects { get; set; }

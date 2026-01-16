@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import api from '../../api.ts';
+
 
 interface RequirementRow {
   className: string;
@@ -23,15 +25,14 @@ export function RequirementsPage() {
   useEffect(() => {
     async function load() {
       if (!scheduleId) return;
-      const res = await fetch(`/api/requirements/${scheduleId}`);
-      if (res.ok) {
-        const data: ScheduleResponse = await res.json();
-        const mapped = data.requirements.map((r) => ({
-          className: r.className ?? '',
-          ects: r.ects ?? 0,
+      const res = await api.get<ScheduleResponse>(`/requirements/${scheduleId}`);
+
+      const mapped = res.data.requirements.map((r) => ({
+        className: r.className ?? '',
+        ects: r.ects ?? 0,
         }));
-        setRows(mapped);
-      }
+      setRows(mapped);
+
     }
 
     load();
@@ -51,27 +52,24 @@ export function RequirementsPage() {
     setRows(copy);
   }
 
+  function removeRow(index: number) {
+    setRows(rows.filter((_, i) => i !== index));
+  }
+
   async function save() {
-    await fetch(`/api/requirements/${scheduleId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        requirements: rows.map((r) => ({
-          className: r.className,
-          ects: r.ects,
-        })),
-      }),
+    await api.put(`/requirements/${scheduleId}`, {
+      requirements: rows.map((r) => ({
+        className: r.className,
+        ects: r.ects,
+      })),
     });
 
-    const res = await fetch(`/api/requirements/${scheduleId}`);
-    if (res.ok) {
-      const data: ScheduleResponse = await res.json();
-      const mapped = data.requirements.map((r) => ({
-        className: r.className ?? '',
-        ects: r.ects ?? 0,
-      }));
-      setRows(mapped);
-    }
+    const res = await api.get<ScheduleResponse>(`/requirements/${scheduleId}`);
+    const mapped = res.data.requirements.map((r) => ({
+      className: r.className ?? '',
+      ects: r.ects ?? 0,
+    }));
+    setRows(mapped);
   }
 
   return (
@@ -108,6 +106,16 @@ export function RequirementsPage() {
                         onChange={(e) => updateRow(i, 'ects', Number(e.target.value))}
                         placeholder="ECTS"
                       />
+                    </td>
+
+                    <td className="text-center">
+                      <button
+                        className="btn btn-sm btn-outline-danger"
+                        onClick={() => removeRow(i)}
+                        title="Remove requirement"
+                      >
+                        <i className="bi bi-trash"></i>
+                      </button>
                     </td>
                   </tr>
                 ))}
