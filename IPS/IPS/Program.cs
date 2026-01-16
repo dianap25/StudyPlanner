@@ -63,10 +63,15 @@ builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddScoped<CourseService>();
 builder.Services.AddScoped<ScheduleService>();
 
+builder.Services.AddHttpClient<UsosService>();
+
+
 builder.Services.AddHttpClient<UsosApiClient>(client =>
 {
     client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
 });
+
+builder.Services.AddSession();
 
 builder.Services.AddScoped<SyncService>();
 
@@ -92,6 +97,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseSession();
 
 app.UseRouting();
 

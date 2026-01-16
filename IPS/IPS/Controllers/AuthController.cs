@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using IPS.Data;
 using IPS.Models.Auth;
+using IPS.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,16 +21,19 @@ public class AuthController : ControllerBase
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly IConfiguration _configuration;
     private readonly ApplicationDbContext _context;
+    private readonly UsosService _usosService;
+
 
     public AuthController(
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
-        IConfiguration configuration, ApplicationDbContext context)
+        IConfiguration configuration, ApplicationDbContext context, UsosService usosService)
     {
         this._userManager = userManager;
         this._signInManager = signInManager;
         this._configuration = configuration;
         this._context = context;
+        this._usosService = usosService;
     }
 
     [HttpPost("register")]
@@ -166,4 +170,72 @@ public class AuthController : ControllerBase
         await tx.CommitAsync().ConfigureAwait(false);
         return NoContent();
     }
+
+    [HttpGet("usos/login")]
+    public async Task<IActionResult> LoginUsos()
+    {
+        var token = await _usosService.GetRequestTokenAsync();
+
+        HttpContext.Session.SetString("usos_secret", token.Secret);
+
+        return Redirect(
+            $"{_configuration["Usos:BaseUrl"]}/services/oauth/authorize?oauth_token={token.Token}"
+        );
+        }
+
+    [HttpGet("usos/callback")]
+    public async Task<IActionResult> UsosCallback(
+            [FromQuery(Name = "oauth_token")] string oauthToken,
+            [FromQuery(Name = "oauth_verifier")] string oauthVerifier)
+    {
+
+
+        var secret = HttpContext.Session.GetString("usos_secret")!;
+        // var access = await _usosService.GetAccessTokenAsync(
+        //     oauthToken,
+        //     oauthVerifier,
+        //     secret
+        // );
+        
+
+        // if (access != null)
+        // {
+        //     var usosUser = await _usosService.GetUserAsync(access);
+
+        //     var identityUser = await _userManager.FindByNameAsync($"usos:{usosUser.Id}");
+
+        //     if (identityUser == null)
+        //     {
+        //         identityUser = new IdentityUser
+        //         {
+        //             UserName = $"usos:{usosUser.Id}",
+        //             Email = usosUser.Email
+        //         };
+
+        //         await _userManager.CreateAsync(identityUser);
+        //         await _userManager.AddToRoleAsync(identityUser, "User");
+        //     }
+
+        //     var user = await _context.UserProfiles
+        //         .FirstOrDefaultAsync(u => u.UserAuthId == identityUser.Id);
+
+        //     if (user == null)
+        //     {
+        //         user = new Models.User
+        //         {
+        //             UserAuthId = identityUser.Id,
+        //             Name = usosUser.FirstName + " " + usosUser.LastName
+        //         };
+
+        //         _context.UserProfiles.Add(user);
+        //         await _context.SaveChangesAsync();
+        //     }
+
+        //     var token = GenerateJwtToken(identityUser);
+
+        //     return Redirect($"http://localhost:5173/usos-login-success?token={token}");
+        // }
+        return Unauthorized();
+    }
+    
 }

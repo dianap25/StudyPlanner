@@ -4,6 +4,7 @@ import axios from 'axios';
 
 import LoginPage from './pages/auth-view/LoginPage';
 import RegisterPage from './pages/auth-view/RegisterPage';
+import UsosLoginSuccessPage from './pages/auth-view/UsosLoginSuccessPage';
 import SchedulesView from './pages/schedules-view/SchedulesView';
 import NewScheduleForm from './pages/schedules-view/NewScheduleForm';
 import { RequirementsPage } from "./pages/requirements-view/RequirementsPage";
@@ -76,6 +77,7 @@ function AppInner() {
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
         <Route path="/adminpanel" element={<AdminPanelPage />} />
+        <Route path="/usos-login-success" element={<UsosLoginSuccessPage />} />
       </Routes>
     </>
   );
