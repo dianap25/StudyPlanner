@@ -40,8 +40,10 @@ public class UsosService
         string? token,
         string? tokenSecret,
         string url,
+        string method = "POST",
         string? callback = null,
-        string? verifier = null
+        string? verifier = null,
+        SortedDictionary<string,string>? extraParams = null
         )
     {
         var p = new SortedDictionary<string, string>
@@ -57,6 +59,12 @@ public class UsosService
         if (callback != null) p["oauth_callback"] = callback;
         if (verifier != null) p["oauth_verifier"] = verifier;
 
+        if (extraParams != null)
+        {
+            foreach(var param in extraParams)
+                p[param.Key] = param.Value;
+        }
+
         var signature = ComputeSignature(p, tokenSecret, url);
         p["oauth_signature"] = signature;
         
@@ -67,17 +75,19 @@ public class UsosService
 
     private string ComputeSignature(
         SortedDictionary<string, string> parameters,
-        string? tokenSecret, string url)
+        string? tokenSecret, string url, string method = "POST")
     {
         var paramString = string.Join("&",
             parameters.Select(kv =>
                 $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"));
 
         var baseString =
-            "POST&" +
+            method +
             Uri.EscapeDataString(url) +
             "&" +
             Uri.EscapeDataString(paramString);
+        
+
 
         var key = $"{ConsumerSecret}&{tokenSecret ?? ""}";
         #pragma warning disable CA5350
@@ -128,10 +138,6 @@ public class UsosService
 
         using var req = new HttpRequestMessage(HttpMethod.Post, url);
         req.Headers.Add("Authorization", header);
-        foreach (var h in req.Headers)
-        {
-            Console.WriteLine($"{h.Key}: {string.Join(", ", h.Value)}");
-        }
 
 
         var res = await _http.SendAsync(req);
@@ -150,15 +156,20 @@ public class UsosService
     {   
         if (access!=null)
         {
-            var url = $"{UsosBase}/services/users/user?fields=id|first_name|last_name|email";
-
+            var url = $"{UsosBase}/services/users/user";
+            var queryParams = new SortedDictionary<string, string>
+            {
+                ["fields"] = "id|first_name|last_name|email"
+            };
             var header = BuildOAuthHeader(
                 token: access.Token,
                 tokenSecret: access.Secret,
-                url: url
+                url: url,
+                extraParams: queryParams,
+                method: "GET"
             );
 
-            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+            using var req = new HttpRequestMessage(HttpMethod.Get, url+$"?fields={queryParams["fields"]}");
             req.Headers.Add("Authorization", header);
 
             var res = await _http.SendAsync(req);

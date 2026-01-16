@@ -200,6 +200,8 @@ public class AuthController : ControllerBase
 
         if (access != null)
         {
+
+            Console.WriteLine(access);
             var usosUser = await _usosService.GetUserAsync(access);
 
             var identityUser = await _userManager.FindByNameAsync($"usos:{usosUser.Id}");
