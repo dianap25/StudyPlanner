@@ -77,7 +77,7 @@ function AppInner() {
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
         <Route path="/adminpanel" element={<AdminPanelPage />} />
-        <Route path="/schedules/:id/classes" element={<ProgClassesPage />} />
+        <Route path="/schedules/:scheduleId/classes" element={<ProgClassesPage />} />
       </Routes>
     </>
   );
