@@ -203,18 +203,27 @@ public class AuthController : ControllerBase
 
             var usosUser = await _usosService.GetUserAsync(access);
 
-            var identityUser = await _userManager.FindByNameAsync($"usos:{usosUser.Id}");
+            var identityUser = await _userManager.FindByNameAsync($"usos{usosUser.Id}");
 
             if (identityUser == null)
             {
                 identityUser = new IdentityUser
                 {
-                    UserName = $"usos:{usosUser.Id}",
+                    UserName = $"usos{usosUser.Id}",
                     Email = usosUser.Email
                 };
 
-                await _userManager.CreateAsync(identityUser);
-                await _userManager.AddToRoleAsync(identityUser, "User");
+                var createResult = await _userManager.CreateAsync(identityUser);
+                if (!createResult.Succeeded)
+                {
+                    return BadRequest(createResult.Errors);
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(identityUser, "User");
+                if (!roleResult.Succeeded)
+                {
+                    return BadRequest(roleResult.Errors);
+                }
             }
 
             var user = await _context.UserProfiles
