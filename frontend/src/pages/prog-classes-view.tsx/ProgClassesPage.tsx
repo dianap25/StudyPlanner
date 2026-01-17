@@ -65,6 +65,16 @@ export function ProgClassesPage() {
     <div className="container p-4">
       <div className="row">
         <div className="col-md-12">
+          {loading ? (
+            <div
+              className="d-flex justify-content-center align-items-center"
+              style={{ minHeight: 200 }}
+            >
+              <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          )  :
           <table className="table table-striped">
             <thead>
               <tr>
@@ -98,11 +108,13 @@ export function ProgClassesPage() {
               ))}
             </tbody>
           </table>
+          }
           <div className="d-flex justify-content-end mt-3">
             <button className="btn btn-primary" onClick={handleSave}>
               Save
             </button>
           </div>
+
         </div>
       </div>
     </div>
