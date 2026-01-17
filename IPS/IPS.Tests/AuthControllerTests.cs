@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using IPS.Controllers;
 using IPS.Data;
+using IPS.Services;
 using IPS.Models.Auth;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -65,9 +66,10 @@ public class AuthControllerTests
         SignInManager<IdentityUser> signInManager,
         IConfiguration configuration,
         ApplicationDbContext context,
+        UsosService usosService,
         ClaimsPrincipal? principal = null)
     {
-        var controller = new AuthController(userManager, signInManager, configuration, context);
+        var controller = new AuthController(userManager, signInManager, configuration, context, usosService);
 
         controller.ControllerContext = new ControllerContext
         {
@@ -87,8 +89,9 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
         controller.ModelState.AddModelError("Email", "Required");
 
         var result = await controller.Register(new RegisterRequest { Email = "", Password = "x" });
@@ -103,8 +106,9 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Register(null);
 
@@ -118,11 +122,12 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         um.Setup(x => x.CreateAsync(It.IsAny<IdentityUser>(), It.IsAny<string>()))
             .ReturnsAsync(IdentityResult.Failed(new IdentityError { Code = "Bad", Description = "fail" }));
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Register(new RegisterRequest { Email = "a@a.com", Password = "Pass123!" });
 
@@ -137,6 +142,7 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         um.Setup(x => x.CreateAsync(It.IsAny<IdentityUser>(), It.IsAny<string>()))
             .ReturnsAsync(IdentityResult.Success);
@@ -144,7 +150,7 @@ public class AuthControllerTests
         um.Setup(x => x.AddToRoleAsync(It.IsAny<IdentityUser>(), "User"))
             .ReturnsAsync(IdentityResult.Success);
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Register(new RegisterRequest { Email = "a@a.com", Password = "Pass123!" });
 
@@ -168,8 +174,9 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
         controller.ModelState.AddModelError("Email", "Required");
 
         var result = await controller.Login(new LoginRequest { Email = "", Password = "x" });
@@ -184,8 +191,9 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Login(null);
 
@@ -199,11 +207,12 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         um.Setup(x => x.FindByEmailAsync("a@a.com"))
             .ReturnsAsync((IdentityUser?)null);
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Login(new LoginRequest { Email = "a@a.com", Password = "Pass123!" });
 
@@ -218,6 +227,7 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         var user = new IdentityUser { Id = "u1", Email = "a@a.com", UserName = "a@a.com" };
 
@@ -227,7 +237,7 @@ public class AuthControllerTests
         sm.Setup(x => x.CheckPasswordSignInAsync(user, "bad", false))
             .ReturnsAsync(SignInResult.Failed);
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Login(new LoginRequest { Email = "a@a.com", Password = "bad" });
 
@@ -242,6 +252,7 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         await using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         var user = new IdentityUser { Id = "u1", Email = "a@a.com", UserName = "a@a.com" };
 
@@ -251,7 +262,7 @@ public class AuthControllerTests
         sm.Setup(x => x.CheckPasswordSignInAsync(user, "Pass123!", false))
             .ReturnsAsync(SignInResult.Success);
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object);
 
         var result = await controller.Login(new LoginRequest { Email = "a@a.com", Password = "Pass123!" });
 
@@ -273,12 +284,13 @@ public class AuthControllerTests
         var um = CreateUserManagerMock();
         var sm = CreateSignInManagerMock(um.Object);
         using var db = CreateInMemoryDb();
+        var usos = new Mock<UsosService>();
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             new[] { new Claim(ClaimTypes.NameIdentifier, "u1") },
             authenticationType: "TestAuth"));
 
-        var controller = CreateController(um.Object, sm.Object, cfg, db, principal);
+        var controller = CreateController(um.Object, sm.Object, cfg, db, usos.Object, principal);
 
         var result = controller.Logout();
 

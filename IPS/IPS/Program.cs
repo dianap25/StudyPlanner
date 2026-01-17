@@ -63,17 +63,22 @@ builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddScoped<CourseService>();
 builder.Services.AddScoped<ScheduleService>();
 
+builder.Services.AddHttpClient<UsosService>();
+
+
 builder.Services.AddHttpClient<UsosApiClient>(client =>
 {
     client.BaseAddress = new Uri("https://apps.usos.pw.edu.pl/");
 });
+
+builder.Services.AddSession();
 
 builder.Services.AddScoped<SyncService>();
 
 var app = builder.Build();
 
 using var scope = app.Services.CreateScope();
-string[] roles = new[] { "User", "Admin" };
+string[] roles = new[] { "User", "Admin", "UsosUser" };
 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
 foreach (var role in roles)
@@ -92,6 +97,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseSession();
 
 app.UseRouting();
 
