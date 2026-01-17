@@ -21,6 +21,7 @@ export function ProgClassesPage() {
     const [courses, setCourses] = useState<CourseWithClass[]>([]);
     const [classes, setClasses] = useState<IProgrammeClass[]>([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
 
     useEffect(() => {
         async function fetchCourses() {
@@ -110,8 +111,11 @@ export function ProgClassesPage() {
           </table>
           }
           <div className="d-flex justify-content-end mt-3">
-            <button className="btn btn-primary" onClick={handleSave}>
+            <button className="btn btn-primary me-2" onClick={handleSave}>
               Save
+            </button>
+            <button onClick={() => navigate(-1)} className="btn btn-secondary">
+              <i className="bi bi-arrow-left me-2"></i>Back
             </button>
           </div>
 
