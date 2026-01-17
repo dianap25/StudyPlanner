@@ -42,7 +42,9 @@ export function ProgClassesPage() {
         try {
             const res = await api.get(`/progclasses/${scheduleId}/classes`);
             setClasses(res.data);
-        } catch {}
+        } catch (error) {
+            console.error(error);
+        }
         }
 
         fetchClasses();
