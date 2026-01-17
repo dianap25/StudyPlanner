@@ -34,6 +34,7 @@ public class AuthController : ControllerBase
         this._configuration = configuration;
         this._context = context;
         this._usosService = usosService;
+        
     }
 
     [HttpPost("register")]
@@ -196,7 +197,8 @@ public class AuthController : ControllerBase
 
 
         var secret = HttpContext.Session.GetString("usos_secret")!;
-        var access = await _usosService.GetAccessTokenAsync(
+        
+        var access  =  await _usosService.GetAccessTokenAsync(
             oauthToken,
             oauthVerifier,
             secret

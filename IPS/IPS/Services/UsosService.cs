@@ -2,8 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.Configuration;
-using System.Net.Http;
 using System.Globalization;
 
 
@@ -29,7 +27,7 @@ public class UsosService
     private string ConsumerKey => _config["Usos:ConsumerKey"]!;
     private string ConsumerSecret => _config["Usos:ConsumerSecret"]!;
     private string CallbackUrl => _config["Usos:CallbackUrl"]!;
-
+    
     public UsosService(IConfiguration config, HttpClient http)
     {
         _config = config;
@@ -124,7 +122,7 @@ public class UsosService
         );
     }
 
-    public async Task<OAuthToken> GetAccessTokenAsync(string oauthToken, string oauthVerifier, string requestTokenSecret)
+    public async Task<OAuthToken?> GetAccessTokenAsync(string oauthToken, string oauthVerifier, string requestTokenSecret)
 
     {
         var url = $"{UsosBase}/services/oauth/access_token";
@@ -151,7 +149,7 @@ public class UsosService
         );
     }
 
-    public async Task<UsosUserDto> GetUserAsync(OAuthToken access)
+    public async Task<UsosUserDto> GetUserAsync(OAuthToken? access)
     {   
         if (access!=null)
         {
