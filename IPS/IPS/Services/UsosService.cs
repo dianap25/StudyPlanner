@@ -59,13 +59,12 @@ public class UsosService
         if (callback != null) p["oauth_callback"] = callback;
         if (verifier != null) p["oauth_verifier"] = verifier;
 
+        var allParams = new SortedDictionary<string, string>(p);
         if (extraParams != null)
-        {
-            foreach(var param in extraParams)
-                p[param.Key] = param.Value;
-        }
+            foreach (var kv in extraParams)
+                allParams[kv.Key] = kv.Value;
 
-        var signature = ComputeSignature(p, tokenSecret, url);
+        var signature = ComputeSignature(allParams, tokenSecret, url, method);
         p["oauth_signature"] = signature;
         
 
@@ -82,12 +81,10 @@ public class UsosService
                 $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"));
 
         var baseString =
-            method +
+            method + "&" +
             Uri.EscapeDataString(url) +
             "&" +
             Uri.EscapeDataString(paramString);
-        
-
 
         var key = $"{ConsumerSecret}&{tokenSecret ?? ""}";
         #pragma warning disable CA5350
@@ -112,6 +109,8 @@ public class UsosService
 
         using var req = new HttpRequestMessage(HttpMethod.Post, url);
         req.Headers.Add("Authorization", header);
+
+
 
         var res = await _http.SendAsync(req);
         res.EnsureSuccessStatusCode();
@@ -168,9 +167,12 @@ public class UsosService
                 extraParams: queryParams,
                 method: "GET"
             );
-
-            using var req = new HttpRequestMessage(HttpMethod.Get, url+$"?fields={queryParams["fields"]}");
+            var queryString = string.Join("&", queryParams.Select(kv => $"{kv.Key}={Uri.EscapeDataString(kv.Value)}"));
+            using var req = new HttpRequestMessage(HttpMethod.Get, $"{url}?{queryString}");
             req.Headers.Add("Authorization", header);
+            
+            Console.WriteLine(header);
+            
 
             var res = await _http.SendAsync(req);
             res.EnsureSuccessStatusCode();
