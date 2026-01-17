@@ -82,18 +82,22 @@ public class ProgClassesController : ControllerBase
         return Ok();
     }
 
-    [HttpPut("{scheduleCourseId}/assign-class")]
-    public async Task<ActionResult> AssignClass(int scheduleCourseId, [FromBody] int programmeClassId)
+    [HttpPut("{scheduleId}/assign-class")]
+    public async Task<ActionResult> AssignClass(int scheduleId, ICollection<AssignClassDto> payload)
     {
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null) return Unauthorized();
-        var sc = await _db.ScheduleCourses
-            .Include(s => s.Schedule)
-            .FirstOrDefaultAsync(s => s.Id == scheduleCourseId && s.Schedule.UserId == currentUserId.Value);
+        if(payload == null)
+            return Ok();
+        foreach(var p in payload) 
+        {
+            var sc = await _db.ScheduleCourses
+                .Include(s => s.Schedule)
+                .FirstOrDefaultAsync(s => s.CourseId == p.CourseId && s.Schedule.Id == scheduleId && s.Schedule.UserId == currentUserId.Value);
 
-        if (sc == null) return NotFound();
-
-        sc.CourseGroupId = programmeClassId;
+            if (sc != null) 
+                sc.CourseGroupId = p.ProgClassId;
+        }
         await _db.SaveChangesAsync();
         return Ok();
     }

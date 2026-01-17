@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api.ts';
-import {CourseService} from "../../services/CourseService.ts"
 
 interface CourseWithClass {
   id: string;
@@ -50,17 +49,18 @@ export function ProgClassesPage() {
 
     const handleClassChange = (courseId: string, classId: number) => {
         setCourses(prev =>
-        prev.map(c => (c.id === courseId ? { ...c, selectedClassId: classId } : c))
+        prev.map(c => (c.id === courseId ? { ...c, progClassId: classId } : c))
         );
     };
 
     const handleSave = async () => {
         const payload = courses.map(c => ({
-        courseId: c.id,
-        programmeClassId: c.progClassId ?? null,
+        CourseId: c.id,
+        ProgClassId: c.progClassId ?? null,
         }));
         await api.put(`/progclasses/${scheduleId}/assign-class`, payload)
     };
+
     return (
     <div className="container p-4">
       <div className="row">
