@@ -171,7 +171,6 @@ public class UsosService
             using var req = new HttpRequestMessage(HttpMethod.Get, $"{url}?{queryString}");
             req.Headers.Add("Authorization", header);
             
-            Console.WriteLine(header);
             
 
             var res = await _http.SendAsync(req);
