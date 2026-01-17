@@ -71,6 +71,12 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           <button type="submit" className="auth-button btn btn-primary">
             Login
           </button>
+
+          <button className="nav-button btn btn-primary"
+          onClick={() => window.location.href =
+            "https://localhost:5001/api/auth/usos/login"}>
+          Login with USOS
+        </button>
         </form>
 
         <p className="auth-footer">
