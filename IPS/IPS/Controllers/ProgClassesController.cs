@@ -96,7 +96,7 @@ public class ProgClassesController : ControllerBase
                 .FirstOrDefaultAsync(s => s.CourseId == p.CourseId && s.Schedule.Id == scheduleId && s.Schedule.UserId == currentUserId.Value);
 
             if (sc != null) 
-                sc.CourseGroupId = p.ProgClassId;
+                sc.CourseGroupId = (p.ProgClassId == 0) ? null : p.ProgClassId;
         }
         await _db.SaveChangesAsync();
         return Ok();
