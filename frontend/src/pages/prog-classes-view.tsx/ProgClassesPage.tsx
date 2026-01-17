@@ -7,9 +7,7 @@ interface CourseWithClass {
   id: string;
   name: string;
   ects: number;
-  faculty: string;
-  terms: string[];
-  selectedClassId?: number;
+  progClassId?: number;
 }
 
 interface IProgrammeClass {
@@ -29,8 +27,8 @@ export function ProgClassesPage() {
         async function fetchCourses() {
         setLoading(true);
         try {
-            const res = await CourseService.getCourses(scheduleId);
-            setCourses(res.map(c => ({ ...c, selectedClassId: undefined })));
+            const res = await api.get(`/progclasses/${scheduleId}/courses`);
+            setCourses(res.data);
         } finally {
             setLoading(false);
         }
@@ -59,7 +57,7 @@ export function ProgClassesPage() {
     const handleSave = async () => {
         const payload = courses.map(c => ({
         courseId: c.id,
-        programmeClassId: c.selectedClassId ?? null,
+        programmeClassId: c.progClassId ?? null,
         }));
         await api.put(`/progclasses/${scheduleId}/assign-class`, payload)
     };
@@ -80,11 +78,10 @@ export function ProgClassesPage() {
                 <tr key={course.id}>
                   <td>{course.name}</td>
                   <td>{course.ects}</td>
-                  <td>{course.faculty}</td>
                   <td>
                     <select
                       className="form-select form-select-sm"
-                      value={course.selectedClassId ?? ""}
+                      value={course.progClassId ?? ""}
                       onChange={e =>
                         handleClassChange(course.id, Number(e.target.value))
                       }

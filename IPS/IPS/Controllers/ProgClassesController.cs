@@ -23,7 +23,6 @@ public class ProgClassesController : ControllerBase
     {
         _scheduleService = scheduleService;
         _db = db;
-        Console.WriteLine($"init {db}");
     }
 
     private async Task<int?> GetCurrentUserIdAsync()
@@ -35,12 +34,40 @@ public class ProgClassesController : ControllerBase
         return await _scheduleService.GetUserByAuthIdAsync(authId);
     }
 
+    [HttpGet("{scheduleId}/courses")]
+    public async Task<ActionResult> GetCoursesForSchedule(int scheduleId)
+    {
+        var userId = await GetCurrentUserIdAsync();
+        if (userId == null) return Unauthorized();
+
+        var schedule = await _db.Schedules
+            .Include(s => s.ScheduleCourses)
+                .ThenInclude(sc => sc.Course)
+                    .ThenInclude(c => c.Name)
+            .Include(s => s.ScheduleCourses)
+                .ThenInclude(sc => sc.Course)
+                    .ThenInclude(c => c.Faculty)
+            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
+
+        if (schedule == null) return NotFound();
+
+        var result = schedule.ScheduleCourses.Select(sc => new
+        {
+            id = sc.Course.Id,
+            name = sc.Course.Name.Pl,
+            ects = sc.Course.Ects,
+            progClassId = sc.CourseGroupId
+        });
+
+        return Ok(result);
+    }
+
+
     [HttpGet("{scheduleId}/classes")]
     public async Task<ActionResult> GetClassesForSchedule(int scheduleId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null) return Unauthorized();
-        Console.WriteLine($"assign class{currentUserId}");
         var schedule = await _scheduleService.GetScheduleWithRequirementsAsync(scheduleId, currentUserId.Value);
         if(schedule!=null){
         var requirements = schedule.Requirements; 
@@ -60,7 +87,6 @@ public class ProgClassesController : ControllerBase
     {
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null) return Unauthorized();
-        Console.WriteLine($"assign class{currentUserId}");
         var sc = await _db.ScheduleCourses
             .Include(s => s.Schedule)
             .FirstOrDefaultAsync(s => s.Id == scheduleCourseId && s.Schedule.UserId == currentUserId.Value);
