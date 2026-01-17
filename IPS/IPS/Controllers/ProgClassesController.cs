@@ -23,6 +23,7 @@ public class ProgClassesController : ControllerBase
     {
         _scheduleService = scheduleService;
         _db = db;
+        Console.WriteLine($"init {db}");
     }
 
     private async Task<int?> GetCurrentUserIdAsync()
@@ -39,7 +40,7 @@ public class ProgClassesController : ControllerBase
     {
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null) return Unauthorized();
-
+        Console.WriteLine($"assign class{currentUserId}");
         var schedule = await _scheduleService.GetScheduleWithRequirementsAsync(scheduleId, currentUserId.Value);
         if(schedule!=null){
         var requirements = schedule.Requirements; 
@@ -54,12 +55,12 @@ public class ProgClassesController : ControllerBase
         return Ok();
     }
 
-    [HttpPut("/{scheduleCourseId}/assign-class")]
+    [HttpPut("{scheduleCourseId}/assign-class")]
     public async Task<ActionResult> AssignClass(int scheduleCourseId, [FromBody] int programmeClassId)
     {
         var currentUserId = await GetCurrentUserIdAsync();
         if (currentUserId == null) return Unauthorized();
-
+        Console.WriteLine($"assign class{currentUserId}");
         var sc = await _db.ScheduleCourses
             .Include(s => s.Schedule)
             .FirstOrDefaultAsync(s => s.Id == scheduleCourseId && s.Schedule.UserId == currentUserId.Value);

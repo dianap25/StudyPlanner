@@ -42,7 +42,7 @@ export function ProgClassesPage() {
     useEffect(() => {
         async function fetchClasses() {
         try {
-            const res = await api.get(`/ProgClasses/${scheduleId}/classes`);
+            const res = await api.get(`/api/ProgClasses/${scheduleId}/classes`);
             setClasses(res.data);
         } catch {}
         }
@@ -61,7 +61,7 @@ export function ProgClassesPage() {
         courseId: c.id,
         programmeClassId: c.selectedClassId ?? null,
         }));
-        await api.put(`/ProgClasses/${scheduleId}/assign-class`, payload)
+        await api.put(`/api/ProgClasses/${scheduleId}/assign-class`, payload)
     };
     return (
     <div className="container p-4">
