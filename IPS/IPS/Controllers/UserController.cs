@@ -24,7 +24,7 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("settings")]
-    [Authorize]
+    [Authorize(Roles = "User")]
     public async Task<ActionResult<UpdateProfileDto>> GetSettings()
     {
         var user = await _userManager.GetUserAsync(User).ConfigureAwait(false);
@@ -77,7 +77,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("settings")]
-    [Authorize]
+    [Authorize(Roles = "User")]
     public async Task<IActionResult> ChangePassword([FromBody] UserProfileUpdates? dto)
     {
         if (dto is null)

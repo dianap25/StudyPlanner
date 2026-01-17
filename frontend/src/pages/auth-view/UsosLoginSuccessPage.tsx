@@ -1,7 +1,11 @@
 import {useNavigate} from 'react-router-dom';
 import { useEffect } from 'react';
 
-export default function UsosLoginSuccessPage()
+type UsosLoginSuccessPageProps = {
+  onLogin: () => void;
+};
+
+export default function UsosLoginSuccessPage({ onLogin }: UsosLoginSuccessPageProps)
 {
     const navigate = useNavigate();
 
@@ -11,8 +15,9 @@ export default function UsosLoginSuccessPage()
 
         if (token) {
         localStorage.setItem("token", token);
-        }
 
+        }
+      onLogin();
     navigate("/");
     }, [navigate]);
 

@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import { hasRole } from "../utils/jwt";
 
 type NavbarProps = {
   isLoggedIn: boolean;
@@ -7,6 +8,9 @@ type NavbarProps = {
 
 export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
   if (!isLoggedIn) return null;
+
+  const token = localStorage.getItem("token");
+  const isUser = token ? hasRole(token, "User") : false;
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -19,11 +23,15 @@ export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
               Home
             </Link>
           </li>
-          <li className="nav-item">
-            <Link className="nav-link px-3" to="/settings">
-              My Profile
-            </Link>
-          </li>
+
+          {isUser && (
+            <li className="nav-item">
+              <Link className="nav-link px-3" to="/settings">
+                My Profile
+              </Link>
+            </li>
+          )}
+
           <li className="nav-item">
             <Link className="nav-link px-3" to="/schedules">
               My Schedules

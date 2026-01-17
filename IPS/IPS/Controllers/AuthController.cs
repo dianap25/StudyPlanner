@@ -94,23 +94,28 @@ public class AuthController : ControllerBase
             return this.Unauthorized("Invalid credentials");
         }
 
-        var token = this.GenerateJwtToken(user);
+        var token = await GenerateJwtToken(user).ConfigureAwait(false);
         return this.Ok(new { token });
     }
 
-    private string GenerateJwtToken(IdentityUser user)
+    private async Task<string> GenerateJwtToken(IdentityUser user)
     {
-        var jwtSettings = this._configuration.GetSection("Jwt");
+        var jwtSettings = _configuration.GetSection("Jwt");
         var keyValue = jwtSettings["Key"] ?? throw new InvalidOperationException("JWT key not configured.");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(keyValue));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
+        var roles = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
+        
+        var claims = new List<Claim>
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
-            new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
+            new(JwtRegisteredClaimNames.Sub, user.Id),
+            new(ClaimTypes.NameIdentifier, user.Id), 
+            new(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
+            new(ClaimTypes.Name, user.UserName ?? string.Empty),
         };
+        
+        claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
 
         var token = new JwtSecurityToken(
             issuer: jwtSettings["Issuer"],
@@ -241,7 +246,7 @@ public class AuthController : ControllerBase
                 await _context.SaveChangesAsync();
             }
 
-            var token = GenerateJwtToken(identityUser);
+            var token = await GenerateJwtToken(identityUser);
 
             return Redirect($"http://localhost:5173/usos-login-success?token={token}");
         }
