@@ -219,7 +219,7 @@ public class AuthController : ControllerBase
                     return BadRequest(createResult.Errors);
                 }
 
-                var roleResult = await _userManager.AddToRoleAsync(identityUser, "User");
+                var roleResult = await _userManager.AddToRoleAsync(identityUser, "UsosUser");
                 if (!roleResult.Succeeded)
                 {
                     return BadRequest(roleResult.Errors);

@@ -78,7 +78,7 @@ builder.Services.AddScoped<SyncService>();
 var app = builder.Build();
 
 using var scope = app.Services.CreateScope();
-string[] roles = new[] { "User", "Admin" };
+string[] roles = new[] { "User", "Admin", "UsosUser" };
 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
 foreach (var role in roles)
