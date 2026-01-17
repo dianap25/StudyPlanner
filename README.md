@@ -35,3 +35,8 @@ Connection info: appsettings.json -> back
 dotnet format
 #
 dotnet build
+
+# Usos login
+Enter proper values of ConsumerKey and ConsumerSecret in appsettings.json
+#
+You can acquire your own keys here https://apps.usos.pw.edu.pl/developers/
