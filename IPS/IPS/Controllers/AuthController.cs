@@ -250,7 +250,7 @@ public class AuthController : ControllerBase
 
             var token = await GenerateJwtToken(identityUser);
 
-            return Redirect($"http://localhost:5173/usos-login-success?token={token}");
+            return Redirect($"http://localhost/usos-login-success?token={token}");
         }
         return Unauthorized();
     }

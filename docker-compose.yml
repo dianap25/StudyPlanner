@@ -1,0 +1,20 @@
+services:
+  backend:
+    build:
+      context: ./IPS
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://0.0.0.0:8080"
+    networks: [appnet]
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks: [appnet]
+
+networks:
+  appnet:

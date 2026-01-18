@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { apiPost } from '../../api';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -7,7 +8,6 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
-  const navigate = useNavigate();
 
   const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -19,29 +19,20 @@ export default function RegisterPage() {
     }
 
     try {
-      const response = await fetch('https://localhost:5001/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+      const data = await apiPost<{ token: string }, { email: string; password: string }>(
+        "/auth/register",
+        { email, password }
+      );
 
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        if (Array.isArray(data)) {
-          setError(data.map((item: { description: string }) => item.description).join(' | '));
-        } else if (data?.title) {
-          setError(data.title);
-        } else {
-          setError('Registration failed');
-        }
-        return;
-      }
-
-      localStorage.setItem('token', data.token);
-      navigate('/selection');
-    } catch {
-      setError('Network error');
+      localStorage.setItem("token", data.token);
+      alert("Registration successful!");
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.title ||
+        (Array.isArray(err?.response?.data)
+          ? err.response.data.map((x: { description: string }) => x.description).join(" | ")
+          : "Registration failed");
+      setError(msg);
     }
   };
 

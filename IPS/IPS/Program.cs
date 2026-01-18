@@ -8,14 +8,14 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("https://localhost:5001");
+//builder.WebHost.UseUrls("https://localhost:5001");
 
 var corsPolicy = "AllowFrontend";
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicy, policy =>
-        policy.WithOrigins("http://localhost:5173")
+        policy.WithOrigins("http://localhost")
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -95,7 +95,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseSession();

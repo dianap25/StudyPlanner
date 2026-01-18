@@ -6,9 +6,6 @@ type LoginPageProps = {
   onLogin: () => void;
 };
 
-interface LoginResponse {
-  token: string;
-}
 
 export default function LoginPage({ onLogin }: LoginPageProps) {
   const [email, setEmail] = useState('');
@@ -21,10 +18,10 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
     setError('');
 
     try {
-      const result = await apiPost<LoginResponse>('https://localhost:5001/api/auth/login', {
-        email,
-        password,
-      });
+      const result = await apiPost<{ token: string }, { email: string; password: string }>(
+        "/auth/login",
+        { email, password }
+      );
 
       localStorage.setItem('token', result.token);
       onLogin();
@@ -72,11 +69,15 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             Login
           </button>
 
-          <button className="nav-button btn btn-primary"
-          onClick={() => window.location.href =
-            "https://localhost:5001/api/auth/usos/login"}>
-          Login with USOS
-        </button>
+          <button
+            type="button"
+            className="nav-button btn btn-primary"
+            onClick={() => {
+              window.location.href = "/api/auth/usos/login";
+            }}
+          >
+            Login with USOS
+          </button>
         </form>
 
         <p className="auth-footer">
