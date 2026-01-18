@@ -78,8 +78,9 @@ function AppInner() {
         <Route path="/settings" element={<SettingPage />} />
         <Route path="/selection" element={<SelectionPage />} />
         <Route path="/adminpanel" element={<AdminPanelPage />} />
+        <Route path="/usos-login-success" element={<UsosLoginSuccessPage onLogin={handleLogin} />} />
         <Route path="/schedules/:scheduleId/classes" element={<ProgClassesPage />} />
-        <Route path="/usos-login-success" element={<UsosLoginSuccessPage />} />
+
       </Routes>
     </>
   );

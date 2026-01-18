@@ -1,21 +1,24 @@
-import {useNavigate} from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 
-export default function UsosLoginSuccessPage()
-{
-    const navigate = useNavigate();
+type UsosLoginSuccessPageProps = {
+  onLogin: () => void;
+};
 
-    useEffect(() => {
+export default function UsosLoginSuccessPage({ onLogin }: UsosLoginSuccessPageProps) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
 
-        if (token) {
-        localStorage.setItem("token", token);
-        }
+    if (token) {
+      localStorage.setItem("token", token);
+    }
 
+    onLogin();
     navigate("/");
-    }, [navigate]);
+  }, [navigate, onLogin]);
 
   return null;
-
 }
