@@ -40,27 +40,13 @@ public class ScheduleService
                     .ThenInclude(c => c.Terms)
             .Include(s => s.ScheduleCourses)
                 .ThenInclude(sc => sc.Note)
+            .Include(s => s.ScheduleCourses)
+                .ThenInclude(sc => sc.ProgrammeClass)
             .AsSplitQuery()
             .FirstOrDefaultAsync();
 
         return schedule;
     }
-
-    public async Task<List<ScheduleCourse>> GetCoursesWithProgClasses(int scheduleId, int userId)
-    {
-        var courses = await _db.ScheduleCourses
-            .Where(sc =>
-                sc.ScheduleId == scheduleId &&
-                sc.Schedule.UserId == userId &&
-                sc.CourseGroupId != null)
-            .Include(sc => sc.ProgrammeClass)
-            .Include(sc => sc.Course)
-                .ThenInclude(c => c.Name)
-            .ToListAsync();
-
-        return courses;
-    }
-
     public async Task<List<ScheduleSummaryDto>> GetScheduleClassSummary(int scheduleId, int userId)
     {
         return await _db.ScheduleCourses

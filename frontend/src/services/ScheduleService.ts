@@ -3,6 +3,7 @@ import type { AxiosError } from 'axios';
 import type { ScheduleInput } from '../pages/schedules-view/NewScheduleForm';
 import type { ISchedule } from '../pages/schedules-view/ScheduleItem';
 import type { IScheduleDetails } from '../pages/schedule-detail/ScheduleDetails';
+import type { IProgrammeClassSummaryDto } from '../pages/schedule-detail/SummaryTable';
 
 export function extractErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
@@ -80,6 +81,17 @@ async function removeCourseFromSchedule(id: number | string, courseId: string) {
   }
 }
 
+async function getScheduleSummary(
+  id: number | string | undefined,
+): Promise<IProgrammeClassSummaryDto> {
+  try {
+    const res = await api.get(`/schedules/${id}/summary-check`);
+    return res.data as IProgrammeClassSummaryDto;
+  } catch (error: unknown) {
+    throw new Error(extractErrorMessage(error));
+  }
+}
+
 export const ScheduleService = {
   getSchedules,
   copySchedule,
@@ -88,4 +100,5 @@ export const ScheduleService = {
   getScheduleById,
   addCourseToSchedule,
   removeCourseFromSchedule,
+  getScheduleSummary,
 };

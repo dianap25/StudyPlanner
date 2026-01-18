@@ -45,6 +45,7 @@ public class MappingProfile : Profile
                     {
                         dto.Note = sc.Note?.Value;
                         dto.NoteType = sc.Note?.Type;
+                        dto.ProgrammeClassName = sc.ProgrammeClass?.Name;
                     }
                 }
             });
@@ -65,11 +66,5 @@ public class MappingProfile : Profile
 
                 return false;
             }));
-
-        CreateMap<ScheduleCourse, CourseProgClassDto>()
-            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Course.Id))
-            .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Course.Name.Pl))
-            .ForMember(dest => dest.Ects, opt => opt.MapFrom(src => src.Course.Ects))
-            .ForMember(dest => dest.ProgrammeClass, opt => opt.MapFrom(src => src.ProgrammeClass!.Name));
     }
 }

@@ -324,23 +324,7 @@ public class SchedulesController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id}/summary-courses")]
-    public async Task<ActionResult<CourseProgClassDto>> GetCoursesWithProgClasses(int id)
-    {
-        var currentUserId = await GetCurrentUserIdAsync();
-        if (currentUserId == null)
-        {
-            return Unauthorized();
-        }
-
-        var courses = await _scheduleService
-            .GetCoursesWithProgClasses(id, currentUserId.Value);
-
-        var response = this._mapper.Map<List<CourseProgClassDto>>(courses);
-        return Ok(response);
-    }
-
-    [HttpGet("{id}/summary-check")]
+    [HttpGet("{id}/summary")]
     public async Task<ActionResult<ScheduleSummaryDto>> GetScheduleSummary(int id)
     {
         var currentUserId = await GetCurrentUserIdAsync();
