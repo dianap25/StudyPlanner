@@ -225,11 +225,12 @@ public class UsosApiClient
         return (courses, facultyIds.ToList());
     }
 
-    public async Task<List<ProgrammeDto>> GetAllProgrammesAsync(List<string>? progIds, CancellationToken token)
+    public async Task<(List<ProgrammeDto>, List<string>)> GetAllProgrammesAsync(List<string>? progIds, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(progIds);
 
         var programmes = new List<ProgrammeDto>();
+        var facultyIds = new HashSet<string>();
         
         foreach (var id in progIds)
         {
@@ -241,9 +242,10 @@ public class UsosApiClient
                 $"services/progs/programme?programme_id={id}&fields=id|name|all_faculties", token
             );
 
-            if (dto != null)
+            if (dto != null && dto.Faculties.Count > 0)
             {
                 programmes.Add(dto);
+                facultyIds.Add(dto.Faculties.First().Id);
             }
         }
             catch (OperationCanceledException)
@@ -260,7 +262,7 @@ public class UsosApiClient
             }
             await Task.Delay(50, token);
         }
-        return programmes;
+        return (programmes, facultyIds.ToList());
     }
 
     public async Task GetAllData(CancellationToken token)
@@ -268,11 +270,14 @@ public class UsosApiClient
         token.ThrowIfCancellationRequested();
         var courseIds = await ScrapeCourseIdsAsync(token);
 
-        (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds, token);
-        Faculties = await GetAllFacultiesAsync(facultyIds, token);
+        (Courses, var courseFacultyIds) = await GetAllCoursesAsync(courseIds, token);
+        
         var programmeIds = await ScrapeProgramIdsAsync(token);
         Console.WriteLine(programmeIds.Count);
-        Programmes = await GetAllProgrammesAsync(programmeIds, token);
+        (Programmes, var progFacultyIds) = await GetAllProgrammesAsync(programmeIds, token);
+        var facultyIds = new HashSet<string>(courseFacultyIds);
+        facultyIds.UnionWith(progFacultyIds);
+        Faculties = await GetAllFacultiesAsync(facultyIds.ToList(), token);
 
     }
 

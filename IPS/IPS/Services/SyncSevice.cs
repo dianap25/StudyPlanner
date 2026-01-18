@@ -27,7 +27,7 @@ public class SyncService
             {
                 if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
                 {
-                    Console.WriteLine($"DB save={faculty}");
+                    Console.WriteLine($"DB save={faculty.Id}");
                     _db.Faculties.Add(faculty);
                 }
             }
@@ -78,6 +78,23 @@ public class SyncService
                     }
 
                     course.Terms.Add(term);
+                }
+            }
+
+            await _db.SaveChangesAsync(token);
+
+            Console.WriteLine(_usos.Programmes.Count);
+            foreach (var prog in _usos.Programmes)
+            {
+                if (!await _db.Programmes.AnyAsync(p => p.Id == prog.Id, token))
+                {
+                    Console.WriteLine($"DB save={prog.Id}");
+                    var dbProgramme = new Programme {
+                        Id = prog.Id,
+                        Name = prog.Name,
+                        FacultyId = prog.Faculties.First().Id
+                    };
+                    _db.Programmes.Add(dbProgramme);
                 }
             }
 
