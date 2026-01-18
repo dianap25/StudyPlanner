@@ -4,11 +4,12 @@ import type { ICourse } from '../courses-view/CoursesView';
 import ScheduleCourseItem from './ScheduleCourseItem';
 import { useSchedule } from '../../hooks/useSchedule';
 import { NoteService, type NoteType } from '../../services/NoteService';
+import SummaryTable from './SummaryTable';
 
 export interface IScheduleCourse extends ICourse {
   note?: string;
   noteType?: string;
-  courseGroup?: string;
+  programmeClassName?: string;
 }
 
 export interface IScheduleDetails extends ISchedule {
@@ -55,8 +56,12 @@ export default function ScheduleDetails() {
           ) : (
             <>
               <div className="d-flex justify-content-center gap-2 mb-3">
-                <button className="btn btn-primary" onClick={() => navigate(`/schedules/${id}/classes`)}>
-                  Define Course Groups</button>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => navigate(`/schedules/${id}/classes`)}
+                >
+                  Define Course Groups
+                </button>
                 <button className="btn btn-primary" onClick={() => navigate(`/requirements/${id}`)}>
                   Define Requirements
                 </button>
@@ -85,7 +90,13 @@ export default function ScheduleDetails() {
 
               <div>
                 <h4 className="text-muted">Summary</h4>
-                <div className="border rounded p-3">{}</div>
+                <div className="border rounded p-3">
+                  <SummaryTable
+                    scheduleId={id!}
+                    courses={schedule?.courses ?? []}
+                    loading={loading}
+                  />
+                </div>
               </div>
             </>
           )}

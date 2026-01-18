@@ -9,14 +9,14 @@ public class MappingProfile : Profile
     {
         CreateMap<ScheduleInput, Schedule>();
         CreateMap<Schedule, ScheduleDto>();
-        
+
         this.CreateMap<Schedule, ScheduleDetails>()
             .ForMember(dest => dest.Courses, opt => opt
                 .MapFrom(src => src.ScheduleCourses
                     .Select(sc => sc.Course)));
 
 
-       
+
         CreateMap<Course, CourseDetails>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name.Pl))
             .ForMember(dest => dest.Ects, opt => opt.MapFrom(src => src.Ects ?? 0))
@@ -45,14 +45,15 @@ public class MappingProfile : Profile
                     {
                         dto.Note = sc.Note?.Value;
                         dto.NoteType = sc.Note?.Type;
+                        dto.ProgrammeClassName = sc.ProgrammeClass?.Name;
                     }
                 }
             });
-      
+
         CreateMap<Course, ScheduleCourseDto>()
             .IncludeBase<Course, CourseDetails>();
-        
-        
+
+
         CreateMap<Course, CourseView>()
             .IncludeBase<Course, CourseDetails>()
             .ForMember(dest => dest.IsAdded, opt => opt.MapFrom((src, _, _, context) =>
