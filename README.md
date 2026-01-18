@@ -40,3 +40,14 @@ dotnet build
 Enter proper values of ConsumerKey and ConsumerSecret in appsettings.json
 #
 You can acquire your own keys here https://apps.usos.pw.edu.pl/developers/
+
+
+# Uruchomienie - Docker
+
+
+docker compose build
+#
+docker compose up
+#
+
+front: http://localhost

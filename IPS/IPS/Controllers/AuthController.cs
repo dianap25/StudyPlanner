@@ -249,8 +249,9 @@ public class AuthController : ControllerBase
             }
 
             var token = await GenerateJwtToken(identityUser);
-
-            return Redirect($"http://localhost/usos-login-success?token={token}");
+            
+            var feBase = _configuration["Frontend:BaseUrl"];
+            return Redirect($"{feBase}/usos-login-success?token={token}");
         }
         return Unauthorized();
     }
