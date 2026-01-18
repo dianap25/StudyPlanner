@@ -28,21 +28,60 @@ public class ScheduleService
     public async Task<Schedule?> GetScheduleById(int scheduleId, int userId)
     {
         var schedule = await _db.Schedules
+            .AsNoTracking()
+            .Where(s => s.Id == scheduleId && s.UserId == userId)
             .Include(s => s.ScheduleCourses)
                 .ThenInclude(sc => sc.Course)
                     .ThenInclude(c => c.Name)
             .Include(s => s.ScheduleCourses)
                 .ThenInclude(sc => sc.Course)
-                    .ThenInclude(c => c.Faculty)
-                        .ThenInclude(f => f.Name)
             .Include(s => s.ScheduleCourses)
                 .ThenInclude(sc => sc.Course)
                     .ThenInclude(c => c.Terms)
             .Include(s => s.ScheduleCourses)
-                    .ThenInclude(n => n.Note)
-            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
+                .ThenInclude(sc => sc.Note)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync();
 
         return schedule;
+    }
+
+    public async Task<List<ScheduleSummaryDto>> GetScheduleClassSummary(int scheduleId, int userId)
+    {
+        return await _db.ScheduleCourses
+        .Where(sc =>
+            sc.ScheduleId == scheduleId &&
+            sc.Schedule.UserId == userId &&
+            sc.CourseGroupId != null)
+        .GroupBy(sc => new
+        {
+            sc.CourseGroupId,
+            sc.ProgrammeClass!.Name
+        })
+        .Select(g => new ScheduleSummaryDto
+        {
+            ProgrammeClassId = g.Key.CourseGroupId!.Value,
+            ProgrammeClassName = g.Key.Name,
+
+            SumEcts = g.Sum(x => x.Course.Ects ?? 0f),
+
+            RequiredEcts = _db.Requirements
+                .Where(r =>
+                    r.ScheduleId == scheduleId &&
+                    r.ProgrammeClass.Id == g.Key.CourseGroupId)
+                .Select(r => r.Ects ?? 0)
+                .FirstOrDefault(),
+
+            IsRequirementMet =
+                g.Sum(x => x.Course.Ects) >=
+                _db.Requirements
+                    .Where(r =>
+                        r.ScheduleId == scheduleId &&
+                        r.ProgrammeClass.Id == g.Key.CourseGroupId)
+                    .Select(r => r.Ects ?? 0)
+                    .FirstOrDefault()
+        })
+        .ToListAsync();
     }
 
     public async Task<bool> AddCourseToSchedule(int scheduleId, string courseId, int userId, int? parentScheduleId = null)

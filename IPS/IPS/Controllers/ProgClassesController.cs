@@ -70,7 +70,7 @@ public class ProgClassesController : ControllerBase
         if (currentUserId == null) return Unauthorized();
         var schedule = await _scheduleService.GetScheduleWithRequirementsAsync(scheduleId, currentUserId.Value);
         if(schedule!=null){
-        var requirements = schedule.Requirements; 
+        var requirements = schedule.Requirements;
             if(requirements !=null){
                 return Ok(requirements.Select(r => new
                 {
@@ -89,13 +89,13 @@ public class ProgClassesController : ControllerBase
         if (currentUserId == null) return Unauthorized();
         if(payload == null)
             return Ok();
-        foreach(var p in payload) 
+        foreach(var p in payload)
         {
             var sc = await _db.ScheduleCourses
                 .Include(s => s.Schedule)
                 .FirstOrDefaultAsync(s => s.CourseId == p.CourseId && s.Schedule.Id == scheduleId && s.Schedule.UserId == currentUserId.Value);
 
-            if (sc != null) 
+            if (sc != null)
                 sc.CourseGroupId = (p.ProgClassId == 0) ? null : p.ProgClassId;
         }
         await _db.SaveChangesAsync();

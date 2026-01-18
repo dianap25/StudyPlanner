@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace IPS.Models;
 
@@ -16,6 +17,9 @@ public class ScheduleCourse
 
     public int? CourseGroupId { get; set; }
 
+    [ForeignKey("CourseGroupId")]
+    public ProgrammeClass? ProgrammeClass { get; set; }
+
     public int? NoteId { get; set; }
-    public Note? Note { get; set; } 
+    public Note? Note { get; set; }
 }

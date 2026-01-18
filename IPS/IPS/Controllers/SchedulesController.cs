@@ -324,4 +324,19 @@ public class SchedulesController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("{id}/programme-class-summary")]
+    public async Task<IActionResult> GetScheduleSummary(int id)
+    {
+        var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _scheduleService
+            .GetScheduleClassSummary(id, currentUserId.Value);
+
+        return Ok(result);
+    }
+
 }
