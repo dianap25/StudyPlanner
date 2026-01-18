@@ -17,6 +17,14 @@ public class SyncService
         _db = db;
     }
 
+    public async Task<int?> GetUserByAuthIdAsync(string authId)
+    {
+        return await _db.UserProfiles
+            .Where(u => u.UserAuthId == authId)
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+    }
+
     public async Task RunAsync(CancellationToken token)
     {
         await _usos.GetAllData(token);
