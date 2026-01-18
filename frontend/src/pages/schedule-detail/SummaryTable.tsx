@@ -1,3 +1,5 @@
+import type { IScheduleCourse } from './ScheduleDetails';
+
 export interface IProgrammeClassSummaryDto {
   programmeClassId: number;
   programmeClassName: string;
@@ -8,6 +10,7 @@ export interface IProgrammeClassSummaryDto {
 
 interface Props {
   summaries: IProgrammeClassSummaryDto[];
+  courses: IScheduleCourse[];
   loading?: boolean;
 }
 
