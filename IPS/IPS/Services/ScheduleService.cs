@@ -176,6 +176,43 @@ public class ScheduleService
 
     public async Task<bool> CopySchedule(int sourceScheduleId, int newScheduleId, int userId)
     {
+        using var tx = await _db.Database.BeginTransactionAsync();
+
+        var sourceProgrammeClasses = await _db.ProgrammeClasses
+            .Where(pc => pc.UserId == userId)
+            .Where(pc => _db.Requirements.Any(r =>
+                r.ScheduleId == sourceScheduleId && r.ProgrammeClass.Id == pc.Id))
+            .ToListAsync();
+
+        var programmeClassMap = new Dictionary<int, int>();
+        foreach (var pc in sourceProgrammeClasses)
+        {
+            var newPc = new ProgrammeClass
+            {
+                Name = pc.Name,
+                UserId = userId
+            };
+
+            _db.ProgrammeClasses.Add(newPc);
+            await _db.SaveChangesAsync();
+
+            programmeClassMap[pc.Id] = newPc.Id;
+        }
+
+        var sourceRequirements = await _db.Requirements
+            .Include(r => r.ProgrammeClass)
+            .Where(r => r.ScheduleId == sourceScheduleId)
+            .ToListAsync();
+
+        var newRequirements = sourceRequirements.Select(r => new Requirement
+        {
+            ScheduleId = newScheduleId,
+            Ects = r.Ects,
+            ProgrammeClass = _db.ProgrammeClasses.Find(programmeClassMap[r.ProgrammeClass.Id])!
+        }).ToList();
+
+        await _db.Requirements.AddRangeAsync(newRequirements);
+
         var sourceCourses = await _db.ScheduleCourses
             .Where(sc => sc.Schedule.UserId == userId && sc.ScheduleId == sourceScheduleId)
             .Include(sc => sc.Note)
@@ -185,16 +222,27 @@ public class ScheduleService
         {
             ScheduleId = newScheduleId,
             CourseId = sc.CourseId,
-            Note = sc.Note != null ? new Note { Type = sc.Note.Type, Value = sc.Note.Value } : null
+            Note = sc.Note != null ? new Note { Type = sc.Note.Type, Value = sc.Note.Value } : null,
+            CourseGroupId = sc.CourseGroupId.HasValue ? programmeClassMap.GetValueOrDefault(sc.CourseGroupId.Value) : null,
         }).ToList();
 
         await _db.ScheduleCourses.AddRangeAsync(newScheduleCourses);
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+
         return true;
     }
 
     public async Task<bool> DeleteSchedule(int scheduleId, int userId)
     {
+        using var tx = await _db.Database.BeginTransactionAsync();
+
+        var schedule = await _db.Schedules
+            .FirstOrDefaultAsync(s => s.Id == scheduleId && s.UserId == userId);
+
+        if (schedule == null)
+            return false;
+
         var scheduleCourses = await _db.ScheduleCourses
             .Where(sc => sc.Schedule.UserId == userId && sc.ScheduleId == scheduleId)
             .Include(sc => sc.Note)
@@ -204,7 +252,30 @@ public class ScheduleService
         _db.Notes.RemoveRange(notesToDelete);
         _db.ScheduleCourses.RemoveRange(scheduleCourses);
 
+        var requirements = await _db.Requirements
+            .Where(r => r.ScheduleId == scheduleId)
+            .Include(r => r.ProgrammeClass)
+            .ToListAsync();
+        _db.Requirements.RemoveRange(requirements);
+
+        var programmeClassIds = requirements
+            .Select(r => r.ProgrammeClass.Id)
+            .Distinct()
+            .ToList();
+
+        var programmeClassesToDelete = await _db.ProgrammeClasses
+            .Where(pc =>
+                programmeClassIds.Contains(pc.Id) &&
+                pc.UserId == userId)
+            .ToListAsync();
+
+        _db.ProgrammeClasses.RemoveRange(programmeClassesToDelete);
+
+        _db.Schedules.Remove(schedule);
+
         await _db.SaveChangesAsync();
+        await tx.CommitAsync();
+
         return true;
     }
 
