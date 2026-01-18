@@ -83,10 +83,10 @@ async function removeCourseFromSchedule(id: number | string, courseId: string) {
 
 async function getScheduleSummary(
   id: number | string | undefined,
-): Promise<IProgrammeClassSummaryDto> {
+): Promise<IProgrammeClassSummaryDto[]> {
   try {
-    const res = await api.get(`/schedules/${id}/summary-check`);
-    return res.data as IProgrammeClassSummaryDto;
+    const res = await api.get(`/schedules/${id}/summary`);
+    return res.data as IProgrammeClassSummaryDto[];
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error));
   }
