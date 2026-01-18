@@ -1,40 +1,67 @@
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { apiPost } from '../../api';
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { apiPost } from "../../api";
+import { type AxiosError } from "axios";
+
+type RegisterResponse = { token: string };
+
+
+function isRegisterResponse(x: unknown): x is RegisterResponse {
+  return (
+    typeof x === "object" &&
+    x !== null &&
+    "token" in x &&
+    typeof (x as { token?: unknown }).token === "string"
+  );
+}
 
 export default function RegisterPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   const handleRegister = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return;
     }
 
     try {
-      const data = await apiPost<{ token: string }, { email: string; password: string }>(
+      const data = await apiPost<RegisterResponse, { email: string; password: string }>(
         "/auth/register",
-        { email, password }
+        { email, password },
       );
 
+
+      if (!isRegisterResponse(data)) {
+        setError("Backend returned unexpected response (missing token).");
+        return;
+      }
+
       localStorage.setItem("token", data.token);
-      navigate('/selection');
-      alert("Registration successful!");
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.title ||
-        (Array.isArray(err?.response?.data)
-          ? err.response.data.map((x: { description: string }) => x.description).join(" | ")
-          : "Registration failed");
-      setError(msg);
+      navigate("/selection");
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError<unknown>;
+      const resp = axiosErr.response?.data;
+
+      if (Array.isArray(resp)) {
+        setError(
+          resp
+            .map((x: { description?: string }) => x.description ?? "")
+            .filter(Boolean)
+            .join(" | "),
+        );
+      } else if (resp && typeof resp === "object" && "title" in resp) {
+        setError((resp as { title: string }).title);
+      } else {
+        setError("Registration failed");
+      }
     }
   };
 

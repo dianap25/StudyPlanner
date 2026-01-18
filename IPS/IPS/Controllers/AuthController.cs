@@ -65,7 +65,8 @@ public class AuthController : ControllerBase
 
         await this._userManager.AddToRoleAsync(user, "User").ConfigureAwait(false);
 
-        var token = this.GenerateJwtToken(user);
+        var token = await GenerateJwtToken(user).ConfigureAwait(false);;
+        Console.WriteLine(token);
         return this.Ok(new { token });
     }
 
