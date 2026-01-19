@@ -3,5 +3,5 @@ public class ScheduleCourseDto: CourseDetails
 {
     public string? Note { get; set; }
     public string? NoteType { get; set; }
-    public string? CourseGroup { get; set; }
+    public string? ProgrammeClassName { get; set; }
 }
