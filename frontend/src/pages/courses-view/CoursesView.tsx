@@ -3,7 +3,7 @@ import { CourseService } from '../../services/CourseService';
 import type { AxiosError } from 'axios';
 import SearchBar from './SearchBar';
 import CourseItem from './CourseItem';
-import { defaultFilter, type SearchFilters } from './SearchUtils';
+import { defaultFilter, type ISearchDto, type SearchFilters } from './SearchUtils';
 
 export interface ICourse {
   id: string;
@@ -27,6 +27,8 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
     ...defaultFilter,
     scheduleId: scheduleId ? Number(scheduleId) : undefined,
   }));
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -37,12 +39,16 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
     }));
   }, [scheduleId]);
 
-  const fetchCourses = async (activeFilters: SearchFilters) => {
+  const fetchCourses = async (activeFilters: ISearchDto) => {
     setLoading(true);
     setError('');
 
     try {
-      const result = await CourseService.getCoursesFiltered(activeFilters);
+      const result = await CourseService.getCoursesFiltered({
+        ...activeFilters,
+        page,
+        pageSize,
+      });
       setCourses(result);
     } catch (err: unknown) {
       if (typeof err === 'object' && err !== null && 'response' in err) {
@@ -59,20 +65,26 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
   };
 
   useEffect(() => {
-    fetchCourses(filters);
-  }, [filters]);
+    fetchCourses({
+      ...filters,
+      page,
+      pageSize,
+    });
+  }, [filters, page]);
 
   const updateCourses = (courseId: string, isAdded: boolean) => {
     setCourses((prev) => prev.map((c) => (c.id === courseId ? { ...c, isAdded } : c)));
   };
 
-  const filteredCourses = filters.courseName
-    ? courses.filter((c) => c.name.toLowerCase().includes(filters.courseName!.toLowerCase()))
-    : courses;
-
   return (
     <div className="container p-3">
-      <SearchBar scheduleId={scheduleId ? Number(scheduleId) : undefined} onSearch={setFilters} />
+      <SearchBar
+        scheduleId={scheduleId ? Number(scheduleId) : undefined}
+        onSearch={(newFilters) => {
+          setFilters(newFilters);
+          setPage(1);
+        }}
+      />
       <div className="card shadow-sm">
         <div className="card-header bg-light d-flex justify-content-between align-items-center">
           <h5 className="mb-0 text-dark">Available Courses</h5>
@@ -106,7 +118,7 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredCourses.map((course) => (
+                  {courses.map((course) => (
                     <CourseItem
                       key={course.id}
                       {...course}
@@ -118,6 +130,25 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
               </table>
             </div>
           )}
+          <div className="d-flex justify-content-center gap-5 align-items-center mt-3">
+            <button
+              className="btn btn-outline-primary"
+              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+              disabled={page === 1}
+            >
+              Prev
+            </button>
+
+            <span>Page {page}</span>
+
+            <button
+              className="btn btn-outline-primary"
+              onClick={() => setPage((prev) => prev + 1)}
+              disabled={courses.length < pageSize} // ostatnia strona
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </div>
