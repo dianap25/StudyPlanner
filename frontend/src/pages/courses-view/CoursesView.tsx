@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CourseService } from '../../services/CourseService';
 import type { AxiosError } from 'axios';
 import SearchBar from './SearchBar';
@@ -39,30 +39,33 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
     }));
   }, [scheduleId]);
 
-  const fetchCourses = async (activeFilters: ISearchDto) => {
-    setLoading(true);
-    setError('');
+  const fetchCourses = useCallback(
+    async (activeFilters: ISearchDto) => {
+      setLoading(true);
+      setError('');
 
-    try {
-      const result = await CourseService.getCoursesFiltered({
-        ...activeFilters,
-        page,
-        pageSize,
-      });
-      setCourses(result);
-    } catch (err: unknown) {
-      if (typeof err === 'object' && err !== null && 'response' in err) {
-        const axiosErr = err as AxiosError<{ error?: string }>;
-        setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load courses');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to load courses');
+      try {
+        const result = await CourseService.getCoursesFiltered({
+          ...activeFilters,
+          page,
+          pageSize,
+        });
+        setCourses(result);
+      } catch (err: unknown) {
+        if (typeof err === 'object' && err !== null && 'response' in err) {
+          const axiosErr = err as AxiosError<{ error?: string }>;
+          setError(axiosErr.response?.data?.error || axiosErr.message || 'Failed to load courses');
+        } else if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError('Failed to load courses');
+        }
+      } finally {
+        setLoading(false);
       }
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [page, pageSize],
+  );
 
   useEffect(() => {
     fetchCourses({
@@ -70,7 +73,7 @@ export default function CoursesView({ scheduleId }: CourseViewProps) {
       page,
       pageSize,
     });
-  }, [filters, page]);
+  }, [filters, page, fetchCourses]);
 
   const updateCourses = (courseId: string, isAdded: boolean) => {
     setCourses((prev) => prev.map((c) => (c.id === courseId ? { ...c, isAdded } : c)));

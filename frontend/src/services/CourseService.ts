@@ -1,7 +1,7 @@
 import api from '../api';
 import type { ICourseItem } from '../pages/courses-view/CoursesView';
 import { extractErrorMessage } from './ScheduleService';
-import type { ISearchDto, SearchFilters } from '../pages/courses-view/SearchUtils';
+import type { ISearchDto } from '../pages/courses-view/SearchUtils';
 
 async function getCourses(scheduleId?: number | string): Promise<ICourseItem[]> {
   try {
