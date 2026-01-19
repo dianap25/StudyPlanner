@@ -21,9 +21,9 @@ export default function ScheduleItem(props: ScheduleItemProps) {
     setIsDeleting(true);
     try {
       await ScheduleService.deleteSchedule(props.id);
-      props.refresh();
     } finally {
       setIsDeleting(false);
+      props.refresh();
     }
   };
 
@@ -31,9 +31,9 @@ export default function ScheduleItem(props: ScheduleItemProps) {
     setIsCopying(true);
     try {
       await ScheduleService.copySchedule(props.id);
-      props.refresh();
     } finally {
       setIsCopying(false);
+      props.refresh();
     }
   };
 
