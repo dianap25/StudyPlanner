@@ -18,14 +18,17 @@ interface ScheduleResponse {
 }
 
 export function SimilarRequirementsPage() {
-  const { scheduleId } = useParams<{ scheduleId: string }>();
-  const { id } = useParams<{ id: string }>();
+  const { scheduleId, id } = useParams<{
+    scheduleId: string;
+    id: string;
+  }>();
   const [rows, setRows] = useState<RequirementRow[]>([{ className: '', ects: 0 }]);
   const navigate = useNavigate();
+  
 
   useEffect(() => {
     async function load() {
-      if (!scheduleId) return;
+      if (!id) return;
       const res = await api.get<ScheduleResponse>(`/requirements/${id}`);
 
       const mapped = res.data.requirements.map((r) => ({
@@ -37,7 +40,7 @@ export function SimilarRequirementsPage() {
     }
 
     load();
-  }, [scheduleId]);
+  }, [id]);
 
 async function copyall() {
     await api.put(`/requirements/copy/${scheduleId}`, {
