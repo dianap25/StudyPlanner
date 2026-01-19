@@ -385,18 +385,20 @@ public class ScheduleService
         await _db.SaveChangesAsync();
     }
 
-    public async Task<List<BrowseScheduleDto>> GetSimilarSchedules(int scheduleId)
+    public async Task<List<BrowseScheduleDto>> GetSimilarSchedules(int scheduleId, int userId)
     {
         var currSchedule = await _db.Schedules
+            .Where(s => s.Id == scheduleId && s.UserId == userId)
             .Include(s => s.User)
-            .FirstOrDefaultAsync(s => s.Id == scheduleId);
+            .FirstOrDefaultAsync();
+       
 
         if (currSchedule == null) return new List<BrowseScheduleDto>();
-
+        Console.WriteLine(currSchedule.Id);
         var schedules = await _db.Schedules
             .Where(s =>
                 s.Id != scheduleId &&
-                s.User.Major == currSchedule.User.Major &&
+                s.User.MajorId == currSchedule.User.MajorId &&
                 s.SemesterNumber == currSchedule.SemesterNumber)
             .Select(s => new BrowseScheduleDto {
                 Id = s.Id,

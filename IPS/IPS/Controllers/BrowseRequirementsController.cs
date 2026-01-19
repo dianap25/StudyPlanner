@@ -40,7 +40,7 @@ public class BrowseRequirementsController : ControllerBase
         }
         else
         {
-            var schedules = await this._scheduleService.GetSimilarSchedules(scheduleId).ConfigureAwait(false);
+            var schedules = await this._scheduleService.GetSimilarSchedules(scheduleId, currentUserId.Value).ConfigureAwait(false);
             return Ok(schedules);
         }
     }
