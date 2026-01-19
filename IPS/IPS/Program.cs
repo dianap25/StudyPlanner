@@ -2,6 +2,7 @@ using System.Text;
 using IPS.Data;
 using IPS.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,12 +13,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 var corsPolicy = "AllowFrontend";
 
+var frontendBaseUrl = builder.Configuration["Frontend:BaseUrl"];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicy, policy =>
-        policy.WithOrigins("http://localhost")
-              .AllowAnyHeader()
-              .AllowAnyMethod());
+        policy.WithOrigins(frontendBaseUrl!)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -108,7 +111,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
+});
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
