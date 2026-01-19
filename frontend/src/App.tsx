@@ -21,6 +21,7 @@ import CourseSelection from './pages/courses-view/CourseSelection';
 import AdminPanelPage from './pages/admin-view/AdminPanelPage';
 import { ProgClassesPage } from './pages/prog-classes-view.tsx/ProgClassesPage';
 import {BrowseRequirementsPage} from './pages/requirements-view/BrowseRequirementsPage';
+import {SimilarRequirementsPage} from './pages/requirements-view/SimilarRequirementsPage';
 
 function AppInner() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
@@ -82,6 +83,7 @@ function AppInner() {
         <Route path="/usos-login-success" element={<UsosLoginSuccessPage onLogin={handleLogin} />} />
         <Route path="/schedules/:scheduleId/classes" element={<ProgClassesPage />} />
         <Route path="/requirements/:scheduleId/browse" element={<BrowseRequirementsPage />} />
+        <Route path="/requirements/:scheduleId/similar/:id" element={<SimilarRequirementsPage />} />
 
       </Routes>
     </>

@@ -53,6 +53,7 @@ return (
                       <button
                         className="btn btn-sm btn-secondary"
                         title="View"
+                        onClick={() => navigate(`/requirements/${scheduleId}/similar/${s.id}`)}
                       >
                         View
                       </button>

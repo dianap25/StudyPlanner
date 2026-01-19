@@ -303,7 +303,7 @@ public class ScheduleService
     public async Task<Schedule?> GetScheduleWithRequirementsAsync(int scheduleId, int userId)
     {
         return await _db.Schedules
-            .Where(s => s.Id == scheduleId && s.UserId == userId)
+            .Where(s => s.Id == scheduleId)
             .Include(s => s.Requirements)
                 .ThenInclude(r => r.ProgrammeClass)
             .FirstOrDefaultAsync();
@@ -382,6 +382,54 @@ public class ScheduleService
             }
         }
 
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task CopyRequirementsAsync(int scheduleId, int userId, Collection<RequirementInput> requirements)
+    {
+        var schedule = await this.GetScheduleWithRequirementsAsync(scheduleId, userId).ConfigureAwait(false);
+
+        if (schedule == null) return;
+
+        var currRequirements = schedule.Requirements;
+        var newRequirements = new List<Requirement>();
+        if(requirements != null){
+            foreach (var r in requirements)
+            {
+                var progClass = await _db.ProgrammeClasses
+                    .FirstOrDefaultAsync(c => c.UserId == userId && c.Name == r.ClassName);
+
+                if (progClass == null)
+                {
+                    progClass = new ProgrammeClass
+                    {
+                        Name = r.ClassName,
+                        UserId = userId
+                    };
+                    _db.ProgrammeClasses.Add(progClass);
+                    await _db.SaveChangesAsync();
+                }
+
+                var existingReq = currRequirements.FirstOrDefault(er => er.ProgrammeClass.Id == progClass.Id);
+
+                if (existingReq != null)
+                {
+                    existingReq.Ects = r.Ects;
+                    newRequirements.Add(existingReq);
+                }
+                else
+                {
+                    var req = new Requirement
+                    {
+                        ScheduleId = scheduleId,
+                        ProgrammeClass = progClass,
+                        Ects = r.Ects
+                    };
+                    newRequirements.Add(req);
+                    _db.Requirements.Add(req);
+                }
+            }
+        }
         await _db.SaveChangesAsync();
     }
 
