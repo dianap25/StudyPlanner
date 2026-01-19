@@ -4,8 +4,8 @@ import api from '../../api.ts';
 
 interface SimilarSchedule 
 {
-    Id: number;
-    Username: string;
+    id: number;
+    username: string;
 }
 
 export function BrowseRequirementsPage() {
@@ -25,25 +25,28 @@ return (
         <div className="card-header bg-light">
             <h2 className="text-dark mb-0">Browse requirements</h2>
         </div>                   
-        <table className="table table-hover">
+        <table className="table table-hover table-bordered">
             <thead className="table-light">
             <tr>
-                <th className="text-dark">User</th>
-                <th className="text-dark">Requirements</th>
+                <th className="text-dark p-4 ms-3">User</th>
+                <th className="text-dark p-4 ms-3">Requirements</th>
             </tr>
             </thead>
               <tbody>
                 {schedules.map(s =>
-                  <tr key={s.Id}>
-                    <td className="p-0">
-                        {s.Username}
+                  <tr key={s.id}>
+                    <td className="p-3 text-center">
+                        {s.username}
                     </td>
-                    <td className="p-0">
+                    <td className="p-3 d-flex justify-content-end">
+                      <div className="button-container me-5">
                       <button
-                        className="btn btn-sm"
+                        className="btn btn-sm btn-secondary"
                         title="View"
                       >
+                        View
                       </button>
+                      </div>
                     </td>
                   </tr>
                 )}
