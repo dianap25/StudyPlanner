@@ -6,6 +6,8 @@ interface SimilarSchedule
 {
     id: number;
     username: string;
+    name: string;
+    dateCreated: string;
 }
 
 export function BrowseRequirementsPage() {
@@ -29,6 +31,8 @@ return (
             <thead className="table-light">
             <tr>
                 <th className="text-dark p-4 ms-3">User</th>
+                <th className="text-dark p-4 ms-3">Schedule name</th>
+                <th className="text-dark p-4 ms-3">Created</th>
                 <th className="text-dark p-4 ms-3">Requirements</th>
             </tr>
             </thead>
@@ -38,7 +42,13 @@ return (
                     <td className="p-3 text-center">
                         {s.username}
                     </td>
-                    <td className="p-3 d-flex justify-content-end">
+                    <td className="p-3 text-center">
+                        {s.name}
+                    </td>
+                    <td className="p-3 text-center">
+                        {new Date(s.dateCreated).toLocaleDateString()}
+                    </td>
+                    <td className="p-3 d-flex justify-content-center">
                       <div className="button-container me-5">
                       <button
                         className="btn btn-sm btn-secondary"

@@ -394,7 +394,7 @@ public class ScheduleService
        
 
         if (currSchedule == null) return new List<BrowseScheduleDto>();
-        Console.WriteLine(currSchedule.Id);
+
         var schedules = await _db.Schedules
             .Where(s =>
                 s.Id != scheduleId &&
@@ -403,6 +403,8 @@ public class ScheduleService
             .Select(s => new BrowseScheduleDto {
                 Id = s.Id,
                 Username = s.User.Name,
+                Name = s.Name,
+                DateCreated = s.DateCreated,
             })
             .ToListAsync();
 
