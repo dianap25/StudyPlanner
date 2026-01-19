@@ -51,7 +51,7 @@ return (
                     <td className="p-3 d-flex justify-content-center">
                       <div className="button-container me-5">
                       <button
-                        className="btn btn-sm btn-secondary"
+                        className="btn btn-sm btn-outline-info"
                         title="View"
                         onClick={() => navigate(`/requirements/${scheduleId}/similar/${s.id}`)}
                       >

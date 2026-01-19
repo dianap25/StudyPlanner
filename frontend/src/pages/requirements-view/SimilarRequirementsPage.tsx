@@ -39,10 +39,6 @@ export function SimilarRequirementsPage() {
     load();
   }, [scheduleId]);
 
-  function addRow() {
-    setRows([...rows, { className: '', ects: 0 }]);
-  }
-
 async function copyall() {
     await api.put(`/requirements/copy/${scheduleId}`, {
       requirements: rows.map((r) => ({
