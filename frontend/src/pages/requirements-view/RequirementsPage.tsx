@@ -149,7 +149,7 @@ export function RequirementsPage() {
             <button onClick={save} className="btn btn-primary">
               <i className="bi bi-check me-2"></i>Save
             </button>
-            <button className="btn btn-primary">
+            <button onClick={() => navigate(`/requirements/${scheduleId}/browse`)} className="btn btn-primary">
               <i className="bi bi-search me-2"></i>Browse requirements
             </button>
           </div>
