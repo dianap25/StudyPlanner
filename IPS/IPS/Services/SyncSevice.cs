@@ -1,9 +1,10 @@
 namespace IPS.Services;
+
 using IPS.Data;
-using IPS.Services;
-using Microsoft.EntityFrameworkCore;
 using IPS.Dtos;
 using IPS.Models;
+using IPS.Services;
+using Microsoft.EntityFrameworkCore;
 
 public class SyncService
 {
@@ -16,6 +17,14 @@ public class SyncService
         _db = db;
     }
 
+    public async Task<int?> GetUserByAuthIdAsync(string authId)
+    {
+        return await _db.UserProfiles
+            .Where(u => u.UserAuthId == authId)
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+    }
+
     public async Task RunAsync(CancellationToken token)
     {
         await _usos.GetAllData(token);
@@ -23,13 +32,15 @@ public class SyncService
         try
         {
             Console.WriteLine(_usos.Faculties.Count);
+            var existingFacultyIds = await _db.Faculties
+                .Select(f => f.Id)
+                .ToHashSetAsync(token);
             foreach (var faculty in _usos.Faculties)
             {
-                if (!await _db.Faculties.AnyAsync(f => f.Id == faculty.Id, token))
-                {
-                    Console.WriteLine($"DB save={faculty}");
-                    _db.Faculties.Add(faculty);
-                }
+                if (existingFacultyIds.Contains(faculty.Id))
+                    continue;
+                Console.WriteLine($"DB save={faculty.Id}");
+                _db.Faculties.Add(faculty);
             }
 
             await _db.SaveChangesAsync(token);
@@ -79,6 +90,28 @@ public class SyncService
 
                     course.Terms.Add(term);
                 }
+            }
+
+            await _db.SaveChangesAsync(token);
+
+            Console.WriteLine(_usos.Programmes.Count);
+
+            var existingProgIds = await _db.Programmes
+                .Select(p => p.Id)
+                .ToHashSetAsync(token);
+
+            foreach (var prog in _usos.Programmes)
+            {
+                if (existingProgIds.Contains(prog.Id))
+                    continue;
+                Console.WriteLine($"DB save={prog.Id}");
+                var dbProgramme = new Programme
+                {
+                    Id = prog.Id,
+                    Name = prog.Name,
+                    FacultyId = prog.Faculties.First().Id
+                };
+                _db.Programmes.Add(dbProgramme);
             }
 
             await _db.SaveChangesAsync(token);

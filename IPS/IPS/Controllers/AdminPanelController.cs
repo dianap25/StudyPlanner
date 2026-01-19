@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading;
 using System.Threading.Tasks;
 using IPS.Services;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
-
+[Authorize(Roles = "Admin")]
 [ApiController]
 [Route("api/sync")]
 public class AdminPanelController : ControllerBase
@@ -20,9 +22,23 @@ public class AdminPanelController : ControllerBase
         _syncService = syncService;
     }
 
+    private async Task<int?> GetCurrentUserIdAsync()
+    {
+        var authId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (authId == null)
+            return null;
+
+        return await _syncService.GetUserByAuthIdAsync(authId);
+    }
+
     [HttpPost("start")]
     public async Task<IActionResult> StartSync()
     {
+        var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
         if (_isRunning)
             return BadRequest("Synchronization in progress");
 
@@ -46,6 +62,11 @@ public class AdminPanelController : ControllerBase
     [HttpPost("cancel")]
     public IActionResult CancelSync()
     {
+        var currentUserId = GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
         _cts?.Cancel();
         return Ok();
     }
