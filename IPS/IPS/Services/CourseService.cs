@@ -21,7 +21,15 @@ public class CourseService
             .Include(c => c.Terms)
             .Include(c => c.Faculty) .ThenInclude(f => f.Name)
             .Include(c => c.Name);
-        
+
+        var courseName = filter?.CourseName;
+        if (!string.IsNullOrWhiteSpace(courseName))
+        {
+            var q = courseName.Trim();
+            query = query.Where(c =>
+                EF.Functions.Like(c.Name.Pl ?? string.Empty, $"%{q}%"));
+        }
+
         var facultyQuery = filter?.FacultyId;
         if (!string.IsNullOrWhiteSpace(facultyQuery))
         {
@@ -31,7 +39,7 @@ public class CourseService
                     f.Id == c.FacultyId &&
                     EF.Functions.Like(f.Name.Pl ?? string.Empty, $"%{q}%")));
         }
-        
+
         var term = filter?.Term;
         if (!string.IsNullOrWhiteSpace(term))
         {
@@ -59,7 +67,15 @@ public class CourseService
             query = query.Where(c => c.Ects.Equals(ects.Value));
         }
 
-        return await query.ToListAsync();
+        var pageSize = filter?.PageSize ?? 20;
+        var page = filter?.Page ?? 1;
+
+        var courses = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return courses;
     }
     public async Task<List<Course>> GetAllAsync()
     {

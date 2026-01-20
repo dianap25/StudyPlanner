@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 export default function AdminPanelPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     let timer: number;
@@ -18,49 +18,55 @@ export default function AdminPanelPage() {
   }, [isRunning]);
 
   const check = setInterval(async () => {
-    const res = await fetch("/api/sync/running");
+    const res = await fetch('/api/sync/running');
     const running = await res.json();
 
     if (!running) {
       setIsRunning(false);
-      setMessage("Synchronization finished.");
+      setMessage('Synchronization finished.');
       clearInterval(check);
     }
   }, 2000);
 
-
   const startSync = async () => {
-    setMessage("");
+    setMessage('');
     setSeconds(0);
     setIsRunning(true);
 
-    await fetch("/api/sync/start", { method: "POST" });
+    await fetch('/api/sync/start', { method: 'POST' });
   };
 
   const cancelSync = async () => {
-    await fetch("/api/sync/cancel", { method: "POST" });
+    await fetch('/api/sync/cancel', { method: 'POST' });
     setIsRunning(false);
-    setMessage("Synchronization cancelled.");
+    setMessage('Synchronization cancelled.');
   };
 
   return (
-    <div style={{ padding: 30 }}>
-      <h1>Admin Panel</h1>
+    <div className="container p-3">
+      <div className="card shadow-sm">
+        <div className="card-header bg-light d-flex justify-content-between align-items-center">
+          <h1 className="mb-0 text-dark">Admin Panel</h1>
+        </div>
+        <div className="card-body">
+          {!isRunning && (
+            <button className="btn btn-primary" onClick={startSync}>
+              Begin USOS synchronization
+            </button>
+          )}
 
-      {!isRunning && (
-        <button onClick={startSync}>
-          Begin USOS synchronization
-        </button>
-      )}
+          {isRunning && (
+            <>
+              <p>Duration: {seconds}s</p>
+              <button className="btn btn-primary" onClick={cancelSync}>
+                Cancel
+              </button>
+            </>
+          )}
 
-      {isRunning && (
-        <>
-          <p>Duration: {seconds}s</p>
-          <button onClick={cancelSync}>Cancel</button>
-        </>
-      )}
-
-      {message && <p>{message}</p>}
+          {message && <p>{message}</p>}
+        </div>
+      </div>
     </div>
   );
 }

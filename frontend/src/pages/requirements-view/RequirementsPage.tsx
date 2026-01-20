@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api.ts';
 
-
 interface RequirementRow {
   className: string;
   ects: number;
@@ -31,9 +30,8 @@ export function RequirementsPage() {
       const mapped = res.data.requirements.map((r) => ({
         className: r.className ?? '',
         ects: r.ects ?? 0,
-        }));
+      }));
       setRows(mapped);
-
     }
 
     load();
@@ -58,9 +56,9 @@ export function RequirementsPage() {
     setRows(rows.filter((_, i) => i !== index));
   }
 
-  function validate() : boolean {
+  function validate(): boolean {
     for (const row of rows) {
-      if (!row.className.trim() || row.ects < 0){
+      if (!row.className.trim() || row.ects < 0) {
         return false;
       }
     }
@@ -68,8 +66,8 @@ export function RequirementsPage() {
   }
 
   async function save() {
-    if (!validate()){
-      setError("Invalid input");
+    if (!validate()) {
+      setError('Invalid input');
       return;
     }
     setError('');
@@ -139,19 +137,28 @@ export function RequirementsPage() {
             </table>
           </div>
           <div>{error && <p className="alert alert-danger mt-3">{error}</p>}</div>
-          <div className="button-container mt-3">
-            <button onClick={() => navigate(-1)} className="btn btn-secondary">
-              <i className="bi bi-arrow-left me-2"></i>Back
-            </button>
-            <button onClick={addRow} className="btn btn-outline-primary">
-              <i className="bi bi-plus me-2"></i>Add Row
-            </button>
-            <button onClick={save} className="btn btn-primary">
-              <i className="bi bi-check me-2"></i>Save
-            </button>
-            <button onClick={() => navigate(`/requirements/${scheduleId}/browse`)} className="btn btn-primary">
-              <i className="bi bi-search me-2"></i>Browse requirements
-            </button>
+
+          <div className="d-flex align-items-center justify-content-between">
+            <div className="button-container mt-3">
+              <button onClick={() => navigate(-1)} className="btn btn-secondary">
+                <i className="bi bi-arrow-left me-2"></i>Back
+              </button>
+              <button onClick={save} className="btn btn-primary">
+                <i className="bi bi-check me-2"></i>Save
+              </button>
+            </div>
+
+            <div className="button-container mt-3">
+              <button onClick={addRow} className="btn btn-outline-primary">
+                <i className="bi bi-plus me-2"></i>Add Row
+              </button>
+              <button
+                onClick={() => navigate(`/requirements/${scheduleId}/browse`)}
+                className="btn btn-primary"
+              >
+                <i className="bi bi-search me-2"></i>Browse requirements
+              </button>
+            </div>
           </div>
         </div>
       </div>
