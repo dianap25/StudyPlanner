@@ -111,10 +111,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.UseForwardedHeaders(new ForwardedHeadersOptions
+var fwd = new ForwardedHeadersOptions
 {
-    ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor
-});
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+//fwd.KnownNetworks.Clear();
+//fwd.KnownProxies.Clear();
+
+app.UseForwardedHeaders(fwd);
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
