@@ -11,6 +11,7 @@ export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
 
   const token = localStorage.getItem("token");
   const isUser = token ? hasRole(token, "User") : false;
+  const isAdmin = token ? hasRole(token, "Admin") : false;
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -37,6 +38,14 @@ export default function Navbar({ isLoggedIn, onLogout }: NavbarProps) {
               My Schedules
             </Link>
           </li>
+
+          {isAdmin && (
+            <li className="nav-item">
+              <Link className="nav-link px-3" to="/adminpanel">
+                Admin panel
+              </Link>
+            </li>
+          )}
         </ul>
 
         <button className="btn btn-outline-secondary ms-auto" onClick={onLogout}>

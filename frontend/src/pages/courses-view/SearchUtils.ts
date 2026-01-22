@@ -1,12 +1,16 @@
 import type { ICourseItem } from './CoursesView';
 
-
 export interface SearchFilters {
   scheduleId?: number;
   courseName?: string;
   faculty?: string;
   term?: string;
   ects?: number;
+}
+
+export interface ISearchDto extends SearchFilters {
+  page: number;
+  pageSize: number;
 }
 
 export const defaultFilter: SearchFilters = {
@@ -41,4 +45,3 @@ export function filterCourses(courses: ICourseItem[], filters: SearchFilters) {
     }
   });
 }
-

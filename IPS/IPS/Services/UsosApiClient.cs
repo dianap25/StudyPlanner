@@ -19,8 +19,7 @@ public class UsosApiClient
     private readonly HttpClient _http;
     public IReadOnlyList<Faculty> Faculties { get; private set; } = new List<Faculty>();
     public IReadOnlyList<CourseDto> Courses { get; private set; } = new List<CourseDto>();
-
-    // private List<Programme> programmes = new List<Programme>();
+    public IReadOnlyList<ProgrammeDto> Programmes { get; private set; } = new List<ProgrammeDto>();
 
 
     public UsosApiClient(HttpClient http)
@@ -111,10 +110,9 @@ public class UsosApiClient
         using var usoswebClient = new HttpClient();
         int offset = 0;
         int limit = 500;
-        //bool hasNext = true;
-        int max = 19999; //temporary solution
+        bool hasMore = true;
 
-        while (offset <= max)
+        while (hasMore)
         {
             Console.WriteLine($"Scraping offset={offset}");
 
@@ -134,18 +132,57 @@ public class UsosApiClient
                 var match = System.Text.RegularExpressions.Regex.Match(href, @"prz_kod=([\w\-]+)");
                 if (match.Success)
                     courseIds.Add(match.Groups[1].Value);
-                //Console.WriteLine(match.Groups[1].Value);
             }
 
+            hasMore = nodes != null && nodes.Count >= limit;
             offset += limit;
-            // if (offset > max)
-            // {
-            //     break;
-            // }
         }
 
         return courseIds.Distinct().ToList();
     }
+
+    public async Task<List<string>> ScrapeProgramIdsAsync(CancellationToken token)
+    {
+        var codes = new List<string>();
+        using var client = new HttpClient();
+        
+        int offset = 0;
+        int limit = 500;
+        bool hasMore = true;
+
+        while (hasMore)
+        {
+            token.ThrowIfCancellationRequested();
+
+            var url = $"https://usosweb.usos.pw.edu.pl/kontroler.php?_action=katalog2/programy/szukajProgramu&_pattern=&pattern=&tab_offset={offset}&tab_limit={limit}&tab_order=2a1a";
+            var html = await client.GetStringAsync(url, token);
+
+            var doc = new HtmlDocument();
+            doc.LoadHtml(html);
+
+            var nodes = doc.DocumentNode.SelectNodes("//a[contains(@href,'_action=katalog2/programy/pokazProgram')]");
+            if (nodes != null)
+            {
+                foreach (var node in nodes)
+                {
+                    var href = node.GetAttributeValue("href", "");
+                    var match = System.Text.RegularExpressions.Regex.Match(href, @"prg_kod=([\w\-]+)");
+                    if (match.Success)
+                    {
+                        codes.Add(match.Groups[1].Value);
+                    }
+                }
+            }
+
+            hasMore = nodes != null && nodes.Count >= limit;
+            offset += limit;
+
+            await Task.Delay(150, token);
+        }
+
+        return codes.Distinct().ToList();
+    }
+
 
 
     public async Task<(List<CourseDto>, List<string>)> GetAllCoursesAsync(List<string>? courseIds, CancellationToken token)
@@ -188,15 +225,60 @@ public class UsosApiClient
         return (courses, facultyIds.ToList());
     }
 
+    public async Task<(List<ProgrammeDto>, List<string>)> GetAllProgrammesAsync(List<string>? progIds, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(progIds);
+
+        var programmes = new List<ProgrammeDto>();
+        var facultyIds = new HashSet<string>();
+        
+        foreach (var id in progIds)
+        {
+            token.ThrowIfCancellationRequested();
+            Console.WriteLine($"programme{id}");
+        try
+        {
+            var dto = await _http.GetFromJsonAsync<ProgrammeDto>(
+                $"services/progs/programme?programme_id={id}&fields=id|name|all_faculties", token
+            );
+
+            if (dto != null && dto.Faculties.Count > 0)
+            {
+                programmes.Add(dto);
+                facultyIds.Add(dto.Faculties.First().Id);
+            }
+        }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"[HTTP SKIPPED] {id}: {ex.Message}");
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine($"[JSON SKIPPED] {id}: {ex.Message}");
+            }
+            await Task.Delay(50, token);
+        }
+        return (programmes, facultyIds.ToList());
+    }
+
     public async Task GetAllData(CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var courseIds = await ScrapeCourseIdsAsync(token);
 
-        // courseIds.Add("103B-INIIT-ISP-PS");
-        (Courses, var facultyIds) = await GetAllCoursesAsync(courseIds, token);
-        Faculties = await GetAllFacultiesAsync(facultyIds, token);
-        //programmes = await GetAllProgrammesAsync();
+        (Courses, var courseFacultyIds) = await GetAllCoursesAsync(courseIds, token);
+        
+        var programmeIds = await ScrapeProgramIdsAsync(token);
+        Console.WriteLine(programmeIds.Count);
+        (Programmes, var progFacultyIds) = await GetAllProgrammesAsync(programmeIds, token);
+        var facultyIds = new HashSet<string>(courseFacultyIds);
+        facultyIds.UnionWith(progFacultyIds);
+        Faculties = await GetAllFacultiesAsync(facultyIds.ToList(), token);
+
     }
 
     public Task<List<string>> GetIds(Uri url, string field)

@@ -77,4 +77,28 @@ public class RequirementsController : ControllerBase
 
         return Ok();
     }
+
+    [HttpPut("copy/{scheduleId}")]
+    public async Task<ActionResult> Copy(int scheduleId, [FromBody] ScheduleRequirementsInput? newReq)
+    {   
+        var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId == null)
+        {
+            return Unauthorized();
+        }
+        else
+        {
+            if (newReq!=null &&newReq.Requirements!=null)
+            {
+                var inputs = new Collection<RequirementInput>(newReq.Requirements.Select(r => new RequirementInput
+                {
+                    ClassName = r.ClassName,
+                    Ects = r.Ects
+                }).ToList());
+                await _scheduleService.CopyRequirementsAsync(scheduleId, currentUserId.Value, inputs);
+            }
+        }
+
+        return Ok();
+    }
 }
