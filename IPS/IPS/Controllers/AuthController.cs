@@ -65,7 +65,8 @@ public class AuthController : ControllerBase
 
         await this._userManager.AddToRoleAsync(user, "User").ConfigureAwait(false);
 
-        var token = this.GenerateJwtToken(user);
+        var token = await GenerateJwtToken(user).ConfigureAwait(false);;
+        Console.WriteLine(token);
         return this.Ok(new { token });
     }
 
@@ -249,8 +250,9 @@ public class AuthController : ControllerBase
             }
 
             var token = await GenerateJwtToken(identityUser);
-
-            return Redirect($"http://localhost:5173/usos-login-success?token={token}");
+            
+            var feBase = _configuration["Frontend:BaseUrl"];
+            return Redirect($"{feBase}/usos-login-success?token={token}");
         }
         return Unauthorized();
     }

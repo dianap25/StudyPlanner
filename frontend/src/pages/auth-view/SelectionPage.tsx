@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import axios, { type AxiosError } from "axios";
+import { type AxiosError } from "axios";
 import { useNavigate } from "react-router-dom";
+import api from "../../api";
 
 interface Faculty {
     id: string;
@@ -11,6 +12,17 @@ interface Programme {
     id: string;
     name: string;
     facultyId: string;
+}
+
+function getTokenOrNull(): string | null {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+
+    if (token === "[object Object]" || token.trim().length < 20) {
+        return null;
+    }
+
+    return token;
 }
 
 export default function SettingsPage() {
@@ -34,14 +46,14 @@ export default function SettingsPage() {
         setError("");
 
         try {
-            const res = await axios.get<Faculty[]>("https://localhost:5001/api/faculties");
+            const res = await api.get<Faculty[]>("/faculties");
             setFaculties(res.data);
         } catch (err: unknown) {
             const axiosErr = err as AxiosError<{ error?: string }>;
             setError(
                 axiosErr.response?.data?.error ||
                 axiosErr.message ||
-                "Failed to load faculties"
+                "Failed to load faculties",
             );
         } finally {
             setLoading(false);
@@ -57,10 +69,9 @@ export default function SettingsPage() {
 
         setError("");
         try {
-            const res = await axios.get<Programme[]>(
-                "https://localhost:5001/api/programmes",
-                { params: { facultyId } }
-            );
+            const res = await api.get<Programme[]>("/programmes", {
+                params: { facultyId },
+            });
             setProgrammes(res.data);
             setSelectedProgrammeId("");
         } catch (err: unknown) {
@@ -68,7 +79,7 @@ export default function SettingsPage() {
             setError(
                 axiosErr.response?.data?.error ||
                 axiosErr.message ||
-                "Failed to load programmes"
+                "Failed to load programmes",
             );
         }
     };
@@ -105,35 +116,29 @@ export default function SettingsPage() {
             return;
         }
 
-        const token = localStorage.getItem("token");
+        const token = getTokenOrNull();
         if (!token) {
-            setError("You are not authenticated.");
+            localStorage.removeItem("token");
+            setError("Invalid or missing token. Please login again.");
+            navigate("/login");
             return;
         }
 
         setSaving(true);
 
         try {
-            await axios.post(
-                "https://localhost:5001/api/select-faculty-programme",
-                {
-                    name,
-                    semesterNumber: Number(semester),
-                    facultyId: selectedFacultyId,
-                    programmeId: selectedProgrammeId
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
+            await api.post("/select-faculty-programme", {
+                name,
+                semesterNumber: Number(semester),
+                facultyId: selectedFacultyId,
+                programmeId: selectedProgrammeId,
+            });
 
             setSuccess("Profile updated successfully.");
             navigate("/login");
         } catch (err: unknown) {
             const axiosErr = err as AxiosError<unknown>;
+
             const data = axiosErr.response?.data;
 
             if (Array.isArray(data)) {
@@ -141,17 +146,12 @@ export default function SettingsPage() {
                     data
                         .map((x: { description?: string }) => x.description ?? "")
                         .filter(Boolean)
-                        .join(" | ")
+                        .join(" | "),
                 );
             } else if (data && typeof data === "object" && "title" in data) {
                 setError((data as { title: string }).title);
             } else {
-                const errorMsg =
-                    (data as { error?: string } | undefined)?.error ||
-                    axiosErr.message ||
-                    "Failed to update profile.";
-
-                setError(errorMsg);
+                setError(axiosErr.message || "Failed to update profile.");
             }
         } finally {
             setSaving(false);
@@ -235,11 +235,7 @@ export default function SettingsPage() {
                                 />
                             </div>
 
-                            <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={saving}
-                            >
+                            <button type="submit" className="btn btn-primary" disabled={saving}>
                                 {saving ? "Saving..." : "Save profile"}
                             </button>
                         </form>

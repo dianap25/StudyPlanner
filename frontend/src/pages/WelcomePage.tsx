@@ -18,9 +18,13 @@ export default function WelcomePage({ isLoggedIn }: NavbarProps) {
         <button className="nav-button btn btn-primary" onClick={() => navigate('/register')}>
           Register
         </button>
-        <button className="nav-button btn btn-primary"
-          onClick={() => window.location.href =
-            "https://localhost:5001/api/auth/usos/login"}>
+        <button
+          type="button"
+          className="nav-button btn btn-primary"
+          onClick={() => {
+            window.location.href = "/api/auth/usos/login";
+          }}
+        >
           Login with USOS
         </button>
 

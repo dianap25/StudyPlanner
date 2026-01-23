@@ -2,22 +2,25 @@ using System.Text;
 using IPS.Data;
 using IPS.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("https://localhost:5001");
+//builder.WebHost.UseUrls("https://localhost:5001");
 
 var corsPolicy = "AllowFrontend";
+
+var frontendBaseUrl = builder.Configuration["Frontend:BaseUrl"];
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(corsPolicy, policy =>
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod());
+        policy.WithOrigins(frontendBaseUrl!)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
 });
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -95,7 +98,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseSession();
@@ -108,7 +111,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+var fwd = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+//fwd.KnownNetworks.Clear();
+//fwd.KnownProxies.Clear();
 
+app.UseForwardedHeaders(fwd);
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

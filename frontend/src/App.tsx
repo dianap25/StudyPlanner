@@ -49,7 +49,7 @@ function AppInner() {
     try {
       if (token) {
         await axios.post(
-          'https://localhost:5001/api/auth/logout',
+          "/api/auth/logout",
           {},
           { headers: { Authorization: `Bearer ${token}` } },
         );
